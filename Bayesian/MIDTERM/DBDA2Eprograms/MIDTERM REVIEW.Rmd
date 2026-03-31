@@ -1,0 +1,495 @@
+---
+title: "Midterm Review"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Island Problem
+
+$$T = \begin{bmatrix}
+        P(\theta -2\rightarrow \theta -2) & P(\theta -2\rightarrow \theta -1) & 0 & 0 & 0\\
+        P(\theta - 1 \rightarrow \theta -2) & P(\theta - 1 \rightarrow \theta - 1) & P(\theta -1 \rightarrow \theta) & 0 & 0\\
+        0 & P(\theta  \rightarrow \theta - 1) & P(\theta \rightarrow \theta) & P(\theta \rightarrow \theta + 1) & 0\\
+        0 & 0 & P(\theta +1 \rightarrow \theta) & P(\theta +1 \rightarrow \theta + 1) & P(\theta +1 \rightarrow \theta + 2)\\
+        0 & 0 & 0 & P(\theta +2 \rightarrow \theta + 1) & P(\theta +2 \rightarrow \theta +2)\\
+        \end{bmatrix}$$
+        
+$$=
+        \begin{bmatrix}
+        1- (0.5 + 0) & 0.5 * 1 & 0 & 0 & 0\\
+        0.5(1/2) & 1 - (1/4 + 1/2) & 0.5 * 1 & 0 & 0\\
+        0 & 0.5(2/3) & 1 - (1/3 + 1/2)  & 0.5 * 1 & 0\\
+        0 & 0 & 0.5(3/4) & 1 - (1/2 + 3/8) & 0.5 * 1\\
+        0 & 0 & 0 & 0.5(4/5) & 1 - (4/10)\\
+        \end{bmatrix}$$
+
+```{r}
+T <- matrix(c(1/2, 1/2, 0, 0, 0,
+              1/4, 1/4, 1/2, 0, 0,
+              0, 1/3, 1/6, 1/2, 0,
+              0, 0, 3/8, 1/8, 1/2,
+              0, 0, 0, 4/10, 6/10), ncol = 5, byrow = TRUE)
+T
+
+v <- eigen(t(T))
+v
+
+barplot(v$vectors[,1]/sum(v$vectors[,1]))
+```
+
+
+# Beta Function
+
+## Reperameterization
+
+a and b by:
+mu and k, omega and k, or mu and sigma^2.
+
+## Beta Functions
+
+*Beta*
+
+```{r}
+Betafun <- function(x, n, a, b) {
+  Theta <- seq(0, 1, by = 0.01)
+  alpha <- x + a
+  beta <- n - x + b
+  Density_Beta <- dbeta(x = Theta,
+                        shape1 = alpha,
+                        shape2 = beta)
+  plot(Theta, Density_Beta,
+       ylab = "P(Theta | X)",
+       main = "Conjugate Posterior: Beta Distribution")
+}
+
+Betafun(x = 10,
+        n = 10,
+        a = 15,
+        b = 4)
+```
+
+*Gamma*
+
+```{r}
+Gammafun <- function(x, n, a, b) {
+  Lambda <- seq(0, 1, by = 0.01)
+  alpha <- a + x
+  beta <- b + n
+  Density_Gamma <- dgamma(x = Lambda,
+                          shape = alpha,
+                          scale = 1/beta)
+  plot(Lambda, Density_Gamma,
+       ylab = "P(Lambda | X)",
+       main = "Conjugate Posterior: Gamma Distribution")
+}
+
+Gammafun(x = 10,
+         n = 10,
+         a = 15,
+         b = 4)
+```
+
+## More Reparameterization
+
+```{r}
+# Data for likelihood
+myData = c(rep(0,6),rep(1,14))
+
+# Likelihood function for the condition probability
+likelihood = function( theta , data ) {
+  z = sum( data )
+  N = length( data )
+  pDataGivenTheta = theta^z * (1-theta)^(N-z)
+# Ensures the values aren't less than 0 or greater than 1
+  pDataGivenTheta[ theta > 1 | theta < 0 ] = 0
+  return( pDataGivenTheta )
+}
+
+# Prior function
+prior = function( theta ) {
+  pTheta = dbeta( theta , 1 , 1 )
+# Same as previously mentioned
+  pTheta[ theta > 1 | theta < 0 ] = 0
+  return( pTheta )
+}
+
+# Posterior distribution before it is normalized
+targetRelProb = function( theta , data ) {
+  targetRelProb =  likelihood( theta , data ) * prior( theta )
+  return( targetRelProb )
+}
+```
+
+# ROPE, Hypothesis Testing, & HDI Versus ETI
+
+Model comparison is less informative than estimation since the comparison using Bayes’ factor only provides information regarding which model is the better option. Estimation provides information about the model and the parameters that went into it. From the Haldane and mildly informed, the mildly informed seems like it holds some credible, real-world applications while the Haldane seems to just be a theoretical test of extreme values.
+
+This prior statement about Haldane and mildly informed was later supported in the provided answers where it says Haldane is not a theoretically meaningful hypothesis.
+
+The data-generating hypothesis could provide a prior that contributes a lot of information that might seem biased. The book discussed various ways in which hypothesis testing could be skewed by a tester’s motivations, if the individual conducting the experiment has prior knowledge then trying to present to an audience might have results that appear skewed towards the tester. If an audience prior was used, more credibility to the results and less scrutiny would come of it.
+
+## HDI VS ETI
+
+A skewed distribution has a different ETI than HDI where an ETI might involve areas of higher density. 
+
+## Region of Practical Equivalence (ROPE) & HDI
+
+*Bayes' factor accepts null with more precision*
+
+A parameter value is declared to be not credible, or rejected, if its entire ROPE lies outside the 95%
+highest density interval (HDI) of the posterior distribution of that parameter.
+
+H0 (null): theta = 0.5
+
+For example, suppose that we want to know whether a coin is fair, and we establish a
+ROPE that goes from 0.45 to 0.55. We flip the coin 500 times and observe 325 heads.
+If the prior is uniform, the posterior has a 95% HDI from 0.608 to 0.691, which falls
+completely outside the ROPE. Therefore we declare that the null value of 0.5 is rejected
+for practical purposes. 
+
+Notice that when the HDI excludes the ROPE, we are not rejecting all
+values within the ROPE; we are rejecting only the null value.
+
+A parameter value is declared to be accepted for practical purposes if that value’s ROPE completely
+contains the 95% HDI of the posterior of that parameter.
+
+**Entire HDI needs to be within Rope**
+
+## Function for z/N and P value/BF
+
+```
+myfun <- function(N, theta, hyp, a, b){
+  values <- sample(c(0,1), 
+                   size = N, 
+                   replace=TRUE, 
+                   prob = c( 1 - theta,theta)) # Page 75 discusses using the proportion of heads based on the probability
+  z <- cumsum(values)
+  Nseq <- 1:N
+  zN <- z/Nseq
+  plot1 <- plot(Nseq, zN, 
+           ylab = "z/N", 
+           xlab = "",
+           pch = 16, 
+           cex = 0.5, 
+           col = 'black');abline(h = theta, lty = "dashed")
+  
+  p_values <- matrix(ncol = 1)
+  
+  for (i in 1:N){
+   lowerTail <- pbinom(z[i], Nseq[i], prob = hyp) # Similar to the last lab where upper and lower tails are calculated
+    upperTail <- 1 - pbinom(z[i] - 1, Nseq[i], prob = hyp)
+    one_tailed <- min(c(lowerTail, upperTail))
+    p_values[i] <- 2 * one_tailed # 2 times the one tailed forms the two-tailed probability
+  }
+  
+  plot2 <- plot(Nseq, p_values,
+                ylab = "P Value",
+                xlab = "",
+                ylim = c(0, 1),
+                pch = 16,
+                cex = 0.5,
+                col = 'black');abline(h = 0.05, lty = 'dashed')
+            points(Nseq[p_values < 0.05], p_values[p_values < 0.05], # Subsetting matrix for values below alpha
+                   pch = 16,
+                   cex = 0.5,
+                   col = 'blue')
+  
+  # Bayes' factor calculations were conducted earlier in the assignment and on pg. 344:
+  
+  Bayes <- (exp(lbeta(a + z, b + Nseq - z) - lbeta(a, b)) / (hyp^z * (1 - hyp)^(Nseq - z)))
+  max <- max(abs(log(Bayes))) 
+  plot3 <- plot(Nseq, log(Bayes),
+                ylab = "log(BF)",
+                xlab = "",
+                ylim = c(-max, max),
+                pch = 16,
+                cex = 0.5,
+                col = 'black')
+            abline(h = c(log(1/3),log(3)), lty = 'dashed') # Using log 3 and log 1/3 mentioned on page 385
+            points(Nseq[Bayes > 3], log(Bayes[Bayes > 3]), col = 'blue', pch = 16, cex = 0.5) # Similar to the p value plot
+            points(Nseq[Bayes < 1/3], log(Bayes[Bayes < 1/3]), col = 'blue', pch = 16, cex = 0.5)
+            text(50, -max, "Accept Null")
+            text(50, max, "Reject Null")
+            
+  aPrior <- a # required for JK's function
+  bPrior <- b
+  
+  HDI <- matrix(ncol = N, nrow = 2)
+  
+  for (i in 1:N) {
+    HDI[,i] <- HDIofICDF(qbeta, shape1=aPrior+z[i] , shape2=bPrior+Nseq[i]-z[i]) # From JK's scripts
+  }
+  
+  dif <- HDI[2,] - HDI[1,] # Difference in rows
+  
+    plot4 <- plot(Nseq, HDI[1,], 
+                  ylab="95% HDI", xlab = "",
+                  ylim = c(0, 1),
+                  type = "n")
+              segments(x0 = Nseq, y0 = HDI[1,], # Manipulating segments to create the exact graph required some help from JK, it appears the easiest way is to define the values outside of the rope and inside of the rope and then color code accordingly. 
+                       x1 = Nseq, y1 = HDI[2,],
+                       col = 'grey')
+              outside <- Nseq[HDI[1,] > 0.55 | HDI[2,] < 0.45] # Rope specified on page 385 is 0.45 to 0.55
+              inside <- Nseq[HDI[1,] > 0.45 & HDI[2,] < 0.55]
+              segments(x0 = Nseq[inside], y0 = HDI[1, inside], 
+                       x1 = Nseq[inside], y1 = HDI[2, inside],
+                       col = 'blue')
+              segments(x0 = Nseq[outside], y0 = HDI[1, outside], 
+                       x1 = Nseq[outside], y1 = HDI[2, outside],
+                       col = 'grey')
+              abline(h = 0.55,lty = "dashed")
+              abline(h = 0.45,lty = "dashed")
+  plot5 <- plot(Nseq, dif, 
+                ylab = "HDI Width", xlab = "",
+                pch = 16, cex = 0.5, col = 'black')
+            abline(h = 0.08, lty = "dashed")
+            points(Nseq[dif < 0.08], dif[dif < 0.08], pch = 16, cex = 0.5, col = 'blue') # 0.08 for width mentioned on page 388
+}
+
+myfun(N = 700,
+      theta = 0.5,
+      hyp = 0.5,
+      a = 1,
+      b = 1)
+```
+
+
+## Confidence Intervals: Lab 5
+
+```{r}
+N <- 45 # 45 dice rolls
+z <- 3 # 3 rolls had 6 dots
+theta <- 1/6 # Proposed probability of a single roll if the dice is fair
+lowTailZ <- 0:z # All values from 0 until the number of rolled 6 dots observed (in this case it is 0-3) which will be used in the choose calculation. 
+2 * sum(choose(N,lowTailZ) * theta^lowTailZ * (1-theta)^(N-lowTailZ)) # Binomial Probability Distribution found on pg. 303
+
+# Increment with high tail
+
+highTailZ = z:N
+for ( theta in seq( 0.005 , 0.020 , 0.001) ) { # A new theta sequence from 0.005 to 0.02 incremented by 0.001
+# This uses the high tailed probability since the range of thetas is less than z/N (0.066)
+show( c( 
+theta ,
+2*sum( choose(N,highTailZ) * theta^highTailZ * (1-theta)^(N-highTailZ) ) # Also a binomial (two-tailed)
+))
+}
+
+# Negative Binom
+
+new_z <- z:(N - 1)
+for ( theta in seq( 0.170 , 0.190 , 0.001) ) { 
+show( c(
+theta ,
+2 * (1 - sum((z/new_z) * choose(new_z,z) * theta^z * (1 - theta)^(new_z - z))) # Lower tailed probability as 2 * 1 - the negative binomial
+))
+}
+
+highTailZ = z:N # Goes from z - N on the high tail and doesn't need to be 1 minus the probabiilty
+for ( theta in seq( 0.005 , 0.020 , 0.001) ) {
+show( c(
+theta ,
+2 * (sum((z/highTailZ) * choose(highTailZ,z) * theta^z * (1 - theta)^(highTailZ - z))) # The high tailed probability doesn't need the " 1 - " 
+))
+}
+
+# Total Probability
+
+N = 45 ; z = 3 ; theta = 1/6 # Same N value, z, and theta as exercise 11.1
+Nposs = 40:50 # Specifies possible N values between 40 and 50
+Nprob = rep(1,length(Nposs)) # Generates a list of repeated 1s (probability of 1)
+Nprob = Nprob/sum(Nprob) # Normalizes the probabilities from the previous line
+totalP = 0 # sets total probability to 0
+for ( i in 1:length(Nposs) ) { # goes through values as an index for the length of Nposs
+thisN = Nposs[i] # Associates the Nposs value at a specific index to the "thisN" object
+thisZ = max( (0:thisN)[ (0:thisN)/thisN <= z/N ] ) # Finds the maximum Z value associated with this specified N value that is indexed by the expression from 0 to the N value over that N being less than or equal to z over N 
+lowTailZ = 0:thisZ # Creates lower tail based on the value of z
+thisP = 2*sum( choose(thisN,lowTailZ) * theta^lowTailZ * (1-theta)^(thisN-lowTailZ) ) # Performs probability calculation using a binomial and the specific N and Z values previously in the for loop to display the two-tailed calculation.
+totalP = totalP + Nprob[i] * thisP # Uses the probability from the binomial along with the normalized probability of Nprob to create the total probability.
+show( c( thisN , thisP ) ) # Shows the N value and binomial probability
+}
+
+show(totalP)
+```
+
+
+# Posterior of Coin
+
+## Intro to Coin Flip:
+
+```{r}
+N = 500 # Specify the total number of flips, denoted N.
+pHeads = 0.5 # Specify underlying probability of heads.
+# Generate a random sample of N flips (heads=1, tails=0):
+flipSequence = sample( x=c(0,1), prob=c(1-pHeads,pHeads), size=N, replace=TRUE)
+# Compute the running proportion of heads:
+r = cumsum( flipSequence ) # Cumulative sum: Number of heads at each step.
+n = 1:N # Number of flips at each step.
+runProp = r / n # Component by component division.
+# Graph the running proportion:
+plot( n , runProp , type="o" , log="x" , col="skyblue" ,
+xlim=c(1,N) , ylim=c(0.0,1.0) , cex.axis=1.5 ,
+xlab="Flip Number" , ylab="Proportion Heads" , cex.lab=1.5 ,
+main="Running Proportion of Heads" , cex.main=1.5 )
+# Plot a dotted horizontal reference line:
+abline( h=pHeads , lty="dotted" )
+# Display the beginning of the flip sequence:
+flipLetters = paste( c("T","H")[flipSequence[1:10]+1] , collapse="" )
+displayString = paste0( "Flip Sequence = " , flipLetters , "..." )
+text( N , .9 , displayString , adj=c(1,0.5) , cex=1.3 )
+# Display the relative frequency at the end of the sequence.
+text( N , .8 , paste("End Proportion =",runProp[N]) , adj=c(1,0.5) , cex=1.3 )
+```
+
+## Normal Distribution (Lab 1)
+
+```{r}
+# Graph of normal probability density function, with comb of intervals.
+meanval = 0.0               # Specify mean of distribution.
+sdval = 0.2                 # Specify standard deviation of distribution.
+xlow  = meanval - 3.5*sdval # Specify low end of x-axis.
+xhigh = meanval + 3.5*sdval # Specify high end of x-axis.
+dx = sdval/10               # Specify interval width on x-axis
+# Specify comb of points along the x axis:
+x = seq( from = xlow , to = xhigh , by = dx )
+# Compute y values, i.e., probability density at each value of x:
+y = ( 1/(sdval*sqrt(2*pi)) ) * exp( -.5 * ((x-meanval)/sdval)^2 )
+# Plot the function. "plot" draws the intervals. "lines" draws the bell curve.
+#openGraph(width=7,height=5)
+plot( x , y , type="h" , lwd=1 , cex.axis=1.5
+    , xlab="x" , ylab="p(x)" , cex.lab=1.5 
+    , main="Normal Probability Density" , cex.main=1.5 )
+lines( x , y , lwd=3 ,  col="skyblue" )
+# Approximate the integral as the sum of width * height for each interval.
+area = sum( dx * y )
+# Display info in the graph.
+text( meanval-sdval , .9*max(y) , bquote( paste(mu ," = " ,.(meanval)) )
+      , adj=c(1,.5) , cex=1.5 )
+text( meanval-sdval , .75*max(y) , bquote( paste(sigma ," = " ,.(sdval)) )
+      , adj=c(1,.5) , cex=1.5 )
+text( meanval+sdval , .9*max(y) , bquote( paste(Delta , "x = " ,.(dx)) )
+      , adj=c(0,.5) , cex=1.5 )
+text( meanval+sdval , .75*max(y) ,
+      bquote( sum({},x,{}) *" "* Delta *"x p(x) = "* .(signif(area,3)) ) ,
+      adj=c(0,.5) , cex=1.5 )
+```
+
+# Random Useful Functions
+
+## z/N From cumsum
+
+```{r}
+N = 500 # Specify the total number of flips, denoted N.
+pHeads = 0.5 # Specify underlying probability of heads.
+# Generate a random sample of N flips (heads=1, tails=0):
+flipSequence = sample( x=c(0,1), prob=c(1-pHeads,pHeads), size=N, replace=TRUE)
+# Compute the running proportion of heads:
+r = cumsum( flipSequence ) # Cumulative sum: Number of heads at each step.
+n = 1:N # Number of flips at each step.
+runProp = r / n # Component by component division.
+```
+
+## Triangular Prior 
+
+```{r}
+Theta = seq( 0 , 1 , length=5 )  # Sparse teeth for Theta.
+pTheta = pmin( Theta , 1-Theta ) # Triangular shape for pTheta.
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,0),rep(1,1))      # Single flip with 1 head
+
+Theta = seq( 0 , 1 , length=1001 )  # Fine teeth for Theta.
+pTheta = pmin( Theta , 1-Theta ) # Triangular shape for pTheta.
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+pTheta = pTheta^10               # Sharpen pTheta !
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,3),rep(1,1))      # 25% heads, N=4
+```
+
+## Uniform Prior
+
+```{r}
+Theta = seq( 0 , 1 , length=1001 ) # Fine teeth for Theta.
+pTheta = rep(1,length(Theta))      # Uniform (horizontal) shape for pTheta.
+pTheta = pTheta/sum(pTheta)        # Make pTheta sum to 1.0
+Data = c(rep(0,0),rep(1,1))        # Single flip with 1 head
+```
+
+## Extreme Prior
+
+```{r}
+Theta = seq( 0 , 1 , length=1001 ) # Fine teeth for Theta.
+pTheta = rep(0,length(Theta))      # Only extremes are possible!
+pTheta[2] = 1                      # Only extremes are possible!
+pTheta[length(pTheta)-1] = 1       
+pTheta = pTheta/sum(pTheta)        # Make pTheta sum to 1.0
+Data = c(rep(0,0),rep(1,1))        # Single flip with 1 head
+```
+
+## Prior/Likelihood/Posterior Function
+
+```{r}
+coin <- function(theta, prior, n, z, alpha){
+  
+  likelihood <- dbinom(z, n, prob = theta)
+  
+  if (prior == "uniform"){
+    pTheta <- rep(1, length(theta))
+    pTheta <- pTheta / sum(pTheta)
+  }
+  else {
+    pTheta <- pmin(theta, 1- theta)
+    pTheta <- pTheta / sum(pTheta)
+  }
+  
+  data <- pTheta * likelihood
+  posterior <- data/sum(data)
+  
+  mat <- matrix(c(theta, pTheta, likelihood, data, posterior),
+                nrow = length(theta),
+                ncol = 5,
+                byrow = FALSE)
+  
+  colnames(mat) <- c("Theta", "Prior", "Likelihood", "Data", "Posterior")
+  df <- as.data.frame(mat)
+  table <- xtable(df)
+  
+  cpos <- cumsum(posterior)
+  Prior_mean <- sum(df$Prior*theta)
+  Posterior_mean <- sum(df$Posterior*theta)
+  
+  Lower <-  max(which(cpos < alpha / 2))
+  Upper <-  min(which(cpos > 1 - alpha / 2))
+  BCI <- df$Theta[c(Lower,Upper)]
+  
+  plt <- df |>
+    ggplot(aes(x = Theta, color = "Theta")) +
+    geom_point(aes(y = Prior, color = "Prior")) +
+    geom_point(aes(y = Likelihood, color = "Likelihood")) +
+    geom_point(aes(y = Posterior, color = "Posterior")) +
+    ylab("Prior/Likelihood/Posterior") +
+    ggtitle("Alex Force's Bayesian Plot")
+  
+  list <- list(Posterior_Probabilities = df$Posterior,
+               BCI = BCI, 
+               Prior_mean = Prior_mean,
+               Posterior_mean = Posterior_mean,
+               plt = plt)
+  invisible(list)
+}
+```
+
+```{r}
+library(xtable)
+library(ggplot2)
+library(dplyr)
+u <- coin(theta = seq(0,1,length = 101), prior = "uniform", n = 10, z = 4, alpha = 0.05)
+u
+```
+

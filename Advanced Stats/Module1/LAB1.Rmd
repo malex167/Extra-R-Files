@@ -1,0 +1,229 @@
+---
+title: 'Lab 1: Aspects of Multivariate Analysis'
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(JWREAD)
+library(ggplot2)
+library(ggExtra)
+library(GGally)
+library(car)
+```
+
+
+# Task 1: JW 1.2
+
+```{r}
+# While some of the later exercises are found in the data for the textbook, to the best of my knowledge, I could not find this problem's table/problem specifically.
+
+x1 <- c(1, 2, 3, 3, 4, 5, 6, 8, 9, 11)
+x2 <- c(18.95, 19, 17.95, 15.54, 14, 12.95, 8.94, 7.49, 6, 3.99)
+df <- matrix(data = c(x1, x2),
+            ncol = 2)
+df <- as.data.frame(df)
+```
+
+## (A)
+
+```{r}
+plt <- ggplot(df, aes(x1, x2)) +
+  geom_point() +
+  geom_smooth(formula = y ~ x,
+              method = "lm", 
+              se = FALSE) +
+  labs(x = "Age (Years)",
+       y = "Selling Price (Thousands of Dollars)")
+
+plt
+
+ggMarginal(plt, type = "boxplot")
+```
+
+## (B)
+
+The decreasing trend (negative slope) would indicate that the covariance of s12 is negative.
+
+## (C)
+
+```{r}
+mu1 <- mean(x1)
+mu2 <- mean(x2)
+var1 <- sum((x1 - mu1)^2)/length(x1) # Calculated using the textbook formula
+var2 <- sum((x2 - mu2)^2)/length(x2)
+mu1
+mu2
+var1
+var2
+var(x1) * (length(x1) - 1) / length(x1)
+var(x2) * (length(x2) - 1) / length(x2)
+s12 <- sum((x1 - mu1) * (x2 - mu2))/length(x1)
+s12
+cov(x1, x2) * (length(x1) - 1) / length(x1)
+
+r <- s12/(sqrt(var1) * sqrt(var2))
+r
+```
+
+The mean of the ages is 5.2 years while the mean of the cost is 12.481 thousand dollars. The variance of the age is 9.56 yrs squared while the variance of the cost is 27.768929 thousands of dollars squared. The covariance, demonstrating the extent of the variation of both variables, is -15.9392 which is a negative relationship as previously predicted due to the negative slope of the scatter plot. The correlation coefficient, which indicates how strongly the variables are correlated (scaled from -1 to 1), is at -0.978 indicating a strong negative correlation.
+
+## (D)
+
+$$\bar X = \begin{bmatrix}
+            5.2\\
+            12.481
+            \end{bmatrix}$$
+
+$$ S_n = \begin{bmatrix}
+          9.56 & -15.9392\\
+          -15.9392 & 27.768929
+          \end{bmatrix}$$
+          
+$$ R = \begin{bmatrix}
+          1 & -0.9783\\
+          -0.9783 & 1
+          \end{bmatrix}$$
+          
+# Task 2: JW 1.4
+
+```{r}
+df <- jwread("P1-4.DAT")
+df
+```
+
+## (A)
+
+```{r}
+plt <- ggplot(df, aes(V1, V2)) +
+  geom_point() +
+  geom_smooth(formula = y ~ x,
+              method = "lm",
+              se = FALSE) +
+  labs(x = "Sales",
+      y = "Profits")
+ggMarginal(plt, type = "boxplot")
+  
+```
+
+## (B)
+
+```{r}
+mu1 <- mean(df$V1)
+mu2 <- mean(df$V2)
+
+mu1
+mu2
+
+var1 <- var(df$V1) * (length(df$V1) - 1) / length(df$V1)
+var2 <- var(df$V2) * (length(df$V2) - 1) / length(df$V2)
+
+var1
+var2
+
+
+s12 <- cov(df$V1, df$V2) * (length(df$V1) - 1) / length(df$V1)
+
+r <- s12/(sqrt(var1) * sqrt(var2))
+r
+```
+
+The covariance is positive indicating a positive correlation, this is supported by the correlation coefficient which is 0.686. This value isn't as strong as the correlation shwon in exercise 1.2 but it is still demonstrates moderate to strong relations between the variables. 
+
+# Task 3: JW 1.6
+
+```{r}
+df <- jwread("T1-5.DAT")
+df
+```
+
+## (A)
+
+To the best of my knowledge, there wasn't a way to use various well known packages to create scatterplot matrices that each include marginal plots too. The reference figures in the book also show similar scatterplot and density matrices without showing an excessive amount of individual scatterplots with marginal dot diagrams. Accordingly, I did the same but maybe I'm wrong. 
+
+```{r}
+ggpairs(df, columns = c(1:7))
+```
+
+## (B)
+
+```{r}
+n <- length(df$V1)
+X <- apply(df, 
+           MARGIN = 2,
+           FUN = mean)
+var <- diag(var(df) * (n - 1)/n)
+cov <- cov(df) * (n - 1)/n
+cor <- cor(df)
+
+X <- matrix(X)
+colnames(X) <- c("Xbar")
+X
+Sn <- matrix(cov,
+             ncol = 7,
+             byrow = FALSE)
+Sn
+
+correlation <- matrix(cor,
+                      ncol = 7,
+                      byrow = FALSE)
+correlation
+```
+
+# Task 4: JW 1.8
+
+```{r}
+df <- data.frame(c("P", "Q"),
+                 c(-1, 1),
+                 c(-1, 0))
+colnames(df) <- c("Point","x", "y")
+df
+df <- df[,-1]
+df
+Euclidean <- sqrt((df[1,1] - df[1,2])^2 + (df[2,1] - df[2,2])^2)
+Euclidean
+a11 <- 1/3
+a22 <- 4/27
+a12 <- 1/9
+stat_dist <- sqrt(a11 * (df[1,1] - df[1,2])^2 + 2 * a12 * (df[1,1] - df[1,2])*(df[2,1] - df[2,2]) + a22 * (df[2,1] - df[2,2])^2)
+stat_dist
+```
+
+```{r}
+plot(1, 0, 
+     xlim = c(-2, 4),
+     ylim = c(-2, 2),
+     xlab = "x",
+     ylab = "y",
+     main = "Constant Squared Statistical Distance")
+ellipse(center = c(1, 0),
+        shape = matrix(c(4, 0, 0 ,1), nrow = 2),
+        radius = 1)
+text(1, 0.5, "Q(1,0)")
+```
+
+# Task 5: JW 1.10
+
+## (A)
+
+$$x_1^2 + 4x_2^2 + x_1x_2=(Distance)^2$$
+
+This equation is identical to equation (1-19) from the textbook which is used to describe the distance of the origin to the following point:
+
+$$P = (\tilde x_1, \tilde x_2)$$
+
+Indicating it is a valid function for distance.
+
+## (B)
+
+This is not a valid distance function since the x components are being subtracted. if it was x1^2 + 2x2^2 then it could be assumed that the y component of both points was 0 but since it is subtraction you could potentially require the square root of a negative value. 
+
+$$x_1^2 - 2x_2^2=(Distance)^2$$

@@ -1,0 +1,187 @@
+---
+title: "Lab 11"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Task 1: Exercise 9.1
+
+```{r}
+rho <- matrix(c(1, 0.63, 0.45,
+                0.63, 1, 0.35,
+                0.45, 0.35, 1), ncol = 3, byrow = TRUE)
+rho
+```
+
+
+```{r}
+psi <- matrix(c(0.19, 0, 0,
+                0, 0.51, 0,
+                0, 0, 0.75), ncol = 3, byrow = TRUE)
+psi
+L <- matrix(c(0.9, 0,
+              0.7, 0,
+              0.5, 0), ncol = 2, byrow = TRUE)
+L
+mat <- L %*% t(L) + psi
+mat
+```
+
+*Confirmed*
+
+```{r}
+rho == mat
+```
+
+# Task 2: Exercise 9.2
+
+## (A)
+
+$$h_i^2 = \ell_{i1}^2 +\ell_{i2}^2 $$
+
+Communality refers to the variance of each variable contributed by each of the "m" common factors; in this instance, the first variable has the majority of the variance coming from the "m" common factor while little is coming from specific factor. The second variable is approximately evenly split and then the third variable has a quarter of the variance from the common factors. 
+
+```{r}
+h1 <- L[1,1]^2 # Second column is all zeroes so nothing is added; it's just the first column's squared values
+h2 <- L[2,1]^2
+h3 <- L[3,1]^2
+h1
+h2
+h3
+```
+
+## (B)
+
+Since Var(F1) = 0:
+
+$$\ell_{i1} = Cov(Z_i, F_1) = Corr(Z_i, F_1) \\
+Corr(Z_1,F_1) = 0.9 \\
+Corr(Z_2,F_1) = 0.7 \\
+Corr(Z_3, F_1) = 0.5$$
+
+The first variable demonstrates the strongest correlation indicating it has the greatest weight for the common factor; this decreases from 1-2 and then decreases again from 2-3. This could be attributed to the first variable contributing the greatest variance (and having the largest principle component) which would also indicate it contributes the greatest weight for the common factors.
+
+# Task 3: Exercise 9.3
+
+## (A)
+
+```{r}
+lambda <- matrix(c(1.96,
+                   0.68,
+                   0.36), ncol = 1)
+e1 <- matrix(c(0.625,
+               0.593,
+               0.507), ncol = 1)
+L <- sqrt(lambda[1]) * e1
+L
+rho <- matrix(c(1, 0.63, 0.45,
+                0.63, 1, 0.35,
+                0.45, 0.35, 1), ncol = 3, byrow = TRUE)
+psi <- rho - L %*% t(L)
+psi # All negative values will be zero, so:
+
+psi <- matrix(c(0.234375, 0, 0,
+                0, 0.310768, 0,
+                0, 0, 0.496184), ncol = 3, byrow = TRUE)
+psi
+```
+
+From Exercise 9.1:
+
+```{r}
+psi <- matrix(c(0.19, 0, 0,
+                0, 0.51, 0,
+                0, 0, 0.75), ncol = 3, byrow = TRUE)
+psi
+```
+
+The results do not match but this would make sense since the loading factor differs.
+
+## (B)
+
+65.33% is explained by the first common factor. 
+
+```{r}
+lambda[1]/sum(lambda)
+```
+
+# Task 4: Exercise 9.4
+
+```{r}
+rho <- matrix(c(1, 0.63, 0.45,
+                0.63, 1, 0.35,
+                0.45, 0.35, 1), ncol = 3, byrow = TRUE)
+psi <- matrix(c(0.19, 0, 0,
+                0, 0.51, 0,
+                0, 0, 0.75), ncol = 3, byrow = TRUE)
+reduced <- rho - psi
+reduced
+```
+
+The reduced matrix is the same the matrix produced in exercise 9.1 indicating L would also be:
+
+```{r}
+L <- matrix(c(0.9,
+              0.7,
+              0.5), ncol = 1, byrow = TRUE)
+L
+```
+
+This makes sense though since the principle factor solution solved here for the reduced model worked backwards from the already provided factor model in the first exercise. 
+
+# Task 5: Exercise 9.5
+
+![](C:/Users\tcaal\Downloads\20250329_084927.jpg){}
+
+# Task 6: Exercise 9.6
+
+![](C:/Users\tcaal\Downloads\20250329_104233.jpg){}
+
+# Task 7
+
+```{r}
+library(JWREAD)
+```
+
+```{r}
+df <- jwread("E9-6.DAT")
+R <- as.matrix(df)
+R
+```
+
+```{r}
+myFPC <- function(mat, m){
+  p <- dim(mat)[1]
+  e <- eigen(mat)
+  vec <- e$vectors
+  val <- e$values
+  L <- matrix(nrow = p, 
+              ncol = p)
+  
+  for(i in 1:p){
+    L[,i] <- vec[,i] * sqrt(val[i])
+  }
+  
+  list(L = L[,1:m],
+       cprop = cumsum(val)/sum(val))
+}
+
+myFPC(mat = R,
+      m = 4)
+```
+
+
+```{r}
+factanal(covmat = R,
+         factors = 4,
+         rotation = "none")
+```
+

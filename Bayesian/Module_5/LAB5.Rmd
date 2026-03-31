@@ -1,0 +1,113 @@
+---
+title: "Lab 5"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Task 1: Exercise 10.1
+
+From page 269:
+
+$$\theta \sim beta(\theta | \omega_1(\kappa - 2) + 1, (1 - \omega_1)(\kappa - 2) + 1)$$
+$$\theta \sim beta(\theta | \omega_2(\kappa - 2) + 1, (1 - \omega_2)(\kappa - 2) + 1)$$
+
+## (A)
+
+```{r}
+z <- 7
+N <- 10
+k <- 6
+w1 <- 0.25
+w2 <- 0.75
+
+a1 <- w1 * (k - 2) + 1
+b1 <- (1 - w1) * (k - 2) + 1
+a2 <- w2 * (k - 2) + 1
+b2 <- (1 - w2) * (k - 2) + 1
+```
+
+From section 10.2.1:
+
+```{r}
+pD <-  function(z,N,a,b){ 
+  exp( lbeta(z+a,N-z+b) - lbeta(a,b) ) 
+}
+```
+
+```{r}
+pd1 <- pD(z = z,
+          N = N, 
+          a = a1,
+          b = b1)
+pd1
+
+pd2 <- pD(z = z,
+          N = N, 
+          a = a2,
+          b = b2)
+pd2
+
+ratio <- pd1/pd2
+ratio
+```
+
+```{r}
+p1 <- 0.5
+p2 <- 1 - p1
+
+prior <- ratio * (p1/p2)
+prior
+
+pos1 <- prior / (1 + prior)
+pos1
+pos2 <- 1 - pos1
+pos2
+```
+
+## (B)
+
+```{r}
+k <- 202
+a1 <- w1 * (k - 2) + 1
+b1 <- (1 - w1) * (k - 2) + 1
+a2 <- w2 * (k - 2) + 1
+b2 <- (1 - w2) * (k - 2) + 1
+
+pd1 <- pD(z = z,
+          N = N, 
+          a = a1,
+          b = b1)
+pd1
+
+pd2 <- pD(z = z,
+          N = N, 
+          a = a2,
+          b = b2)
+pd2
+
+ratio <- pd1/pd2
+ratio
+
+p1 <- 0.5
+p2 <- 1 - p1
+
+prior <- ratio * (p1/p2)
+prior
+
+pos1 <- prior / (1 + prior)
+pos1
+pos2 <- 1 - pos1
+pos2
+```
+
+## (C)
+
+As shown in the initial equations, the alpha and beta values that dictate the lbeta distribution are dependent on the value of kappa. Even though the number of heads (z), the sample size (N), and the omega values remained the same, dramatically increasing the value of kappa altered the distribution. As mentioned on page 271, the greater the consistency (larger kappa value), only a small amount of data is required to strongly prefer one model over the other. Here, beliefs were reallocated to the second factory having a posterior head-biased credibility of 98.4%. 

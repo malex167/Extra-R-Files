@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Lab2</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Lab2</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(LAB2AFORCEDSA5403)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; Warning: package &#39;ggplot2&#39; was built under R version 4.4.1</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">library</span>(xtable)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; Warning: package &#39;xtable&#39; was built under R version 4.4.1</span></span></code></pre></div>
+<div id="task-1-exercise-5.1" class="section level1">
+<h1>Task 1: Exercise 5.1</h1>
+<p><span class="math display">\[P(Present \space | \space +) = \frac{P(+
+\space | \space Present) * P(Present)}{P(+ \space | \space Present) *
+P(Present) + P(+ \space | \space Absent) * P(Absent)}\]</span></p>
+<p><span class="math display">\[P(Present \space | \space + , -) =
+\frac{P(- \space | \space Present) * P(Present \space | \space +)}{P(-
+\space | \space Absent) * P(Absent) + P(- \space | \space Present) *
+P(Present)}\]</span></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>Present <span class="ot">&lt;-</span> <span class="fl">0.001</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>Absent <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> Present</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>PositiveGivenPresent <span class="ot">&lt;-</span> <span class="fl">0.99</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>NegativeGivenPresent <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> PositiveGivenPresent</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>PositiveGivenAbsent <span class="ot">&lt;-</span> <span class="fl">0.05</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>NegativeGivenAbsent <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> PositiveGivenAbsent</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>PresentGivenPositive <span class="ot">&lt;-</span> (PositiveGivenPresent <span class="sc">*</span> Present) <span class="sc">/</span> (PositiveGivenPresent <span class="sc">*</span> Present <span class="sc">+</span> PositiveGivenAbsent <span class="sc">*</span> Absent)</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>PresentGivenPositive</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; [1] 0.01943463</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>PresentGiven_NP <span class="ot">&lt;-</span> (NegativeGivenPresent <span class="sc">*</span> PresentGivenPositive) <span class="sc">/</span> (NegativeGivenAbsent <span class="sc">*</span> Absent <span class="sc">+</span> NegativeGivenPresent <span class="sc">*</span> Present)</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>PresentGiven_NP</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; [1] 0.0002047777</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>Positive <span class="ot">&lt;-</span> (PositiveGivenPresent <span class="sc">*</span> Present <span class="sc">+</span> PositiveGivenAbsent <span class="sc">*</span> Absent)</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>Negative <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">-</span> Positive</span></code></pre></div>
+</div>
+<div id="task-2-exercise-5.2" class="section level1">
+<h1>Task 2: Exercise 5.2</h1>
+<div id="a" class="section level2">
+<h2>(A)</h2>
+<p><span class="math display">\[P(+ \space | \space Absent)*P(Absent) *
+N = 0.05 * (1 - 0.001) * 100,000 = 4995\]</span> <span class="math display">\[P(- \space | \space Absent)*P(Absent) * N = (1 -
+0.05) * (1 - 0.001) * 100,000 = 94905\]</span> <span class="math display">\[P(+)*N = 0.05094 * 100,000 = 5094\]</span> <span class="math display">\[P(-)*N = 0.94906 * 100,000 = 94906\]</span></p>
+</div>
+<div id="b" class="section level2">
+<h2>(B)</h2>
+<p><span class="math display">\[P(Present \space | \space +) = \frac{P(+
+\space | \space Present)P(Present)}{P(+)}\]</span></p>
+<p>Intuitively this follows the previous problem where the probability
+of having the disease given you test positive is the same as having the
+disease given you initially tested positive and then retested and were
+positive.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>PresentGivenPositive <span class="ot">&lt;-</span> (PositiveGivenPresent <span class="sc">*</span> Present) <span class="sc">/</span> Positive</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>PresentGivenPositive</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; [1] 0.01943463</span></span></code></pre></div>
+</div>
+<div id="c" class="section level2">
+<h2>(C)</h2>
+<p><span class="math display">\[P(+ \space | Present, Present) =
+9,900\]</span> <span class="math display">\[P(+ \space | Absent, Absent)
+= 100\]</span> <span class="math display">\[P(+ \space | Absent, Absent)
+= 499,500\]</span> <span class="math display">\[P(- \space | Absent,
+Absent) = 9,490,500\]</span></p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>PositiveGivenPresent <span class="sc">*</span> <span class="dv">10000</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; [1] 9900</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>PositiveGivenAbsent <span class="sc">*</span> <span class="dv">9990000</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; [1] 499500</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>NegativeGivenPresent <span class="sc">*</span> PositiveGivenPresent <span class="sc">*</span> <span class="dv">10000</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; [1] 99</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>NegativeGivenAbsent <span class="sc">*</span> PositiveGivenAbsent <span class="sc">*</span> <span class="dv">9990000</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; [1] 474525</span></span></code></pre></div>
+<p><span class="math display">\[P(- \space | +, Present) = 99\]</span>
+<span class="math display">\[P(- \space | +, Absent) =
+474,525\]</span></p>
+</div>
+<div id="d" class="section level2">
+<h2>(D)</h2>
+<p>This value is identical to the one shown in the first problem.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>(NegativeGivenPresent <span class="sc">*</span> PositiveGivenPresent <span class="sc">*</span> <span class="dv">10000</span>) <span class="sc">/</span> (NegativeGivenPresent <span class="sc">*</span> PositiveGivenPresent <span class="sc">*</span> <span class="dv">10000</span> <span class="sc">+</span> NegativeGivenAbsent <span class="sc">*</span> PositiveGivenAbsent <span class="sc">*</span> <span class="dv">9990000</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; [1] 0.0002085862</span></span></code></pre></div>
+</div>
+</div>
+<div id="task-3-exercise-5.3" class="section level1">
+<h1>Task 3: Exercise 5.3</h1>
+<div id="a-1" class="section level2">
+<h2>(A)</h2>
+<p><span class="math display">\[P(Present | -) =
+\frac{P(-|Present)P(Present)}{P(-)}\]</span></p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>PresentGivenNegative <span class="ot">&lt;-</span> (NegativeGivenPresent <span class="sc">*</span> Present) <span class="sc">/</span> Negative</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>PresentGivenNegative</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; [1] 1.053674e-05</span></span></code></pre></div>
+</div>
+<div id="b-1" class="section level2">
+<h2>(B)</h2>
+<p><span class="math display">\[P(Present |-, +) =
+\frac{P(+|Present)P(Present|-)}{P(+)}=\frac{P(+|Present)P(Present|-)}{P(+
+\space | \space Absent) * P(Absent) + P(+ \space | \space Present) *
+P(Present)}\]</span></p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>PresentGiven_PN <span class="ot">&lt;-</span> (PresentGivenNegative <span class="sc">*</span> PositiveGivenPresent) <span class="sc">/</span> Positive</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>PresentGiven_PN</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; [1] 0.0002047777</span></span></code></pre></div>
+</div>
+</div>
+<div id="task-4-exercise-5.4" class="section level1">
+<h1>Task 4: Exercise 5.4</h1>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;DBDA2E-utilities.R&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;BernGrid.R&quot;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co"># The first example illustrates a single coin flip with theta being split into 5 &quot;teeth&quot;, the prior has the largest p(theta) value at 0.5 and looks normally distributed/symmetrical. The prior influences the posterior mostly with some influence from the likelihood shown in the posterior favoring 0.75 as slightly higher than 0.25. </span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">5</span> )  <span class="co"># Sparse teeth for Theta.</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">pmin</span>( Theta , <span class="dv">1</span><span class="sc">-</span>Theta ) <span class="co"># Triangular shape for pTheta.</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">0</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">1</span>))      <span class="co"># Single flip with 1 head</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;None&quot;</span> , <span class="at">showHDI=</span><span class="cn">FALSE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co"># The second example is virtually identical to the first in that it is a single coin flip with a distribution similar to that of example one except there are now 11 teeth which provides a more definitive prior. Similar observations were made from the first example to the second in regard to the prior and likelihood influencing the posterior. </span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">11</span> )  <span class="co"># Sparse teeth for Theta.</span></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">pmin</span>( Theta , <span class="dv">1</span><span class="sc">-</span>Theta ) <span class="co"># Triangular shape for pTheta.</span></span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">0</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">1</span>))      <span class="co"># Single flip with 1 head</span></span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;None&quot;</span> , <span class="at">showHDI=</span><span class="cn">FALSE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a></span>
+<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a><span class="co"># This is also a single coin flip where substantially more teeth for theta and a uniform shape for pTheta lead to an overall uniform distribution for the prior. The likelihood then is linear and contributes the most to the posterior.</span></span>
+<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a></span>
+<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">1001</span> ) <span class="co"># Fine teeth for Theta.</span></span>
+<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">rep</span>(<span class="dv">1</span>,<span class="fu">length</span>(Theta))      <span class="co"># Uniform (horizontal) shape for pTheta.</span></span>
+<span id="cb9-28"><a href="#cb9-28" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)        <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-29"><a href="#cb9-29" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">0</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">1</span>))        <span class="co"># Single flip with 1 head</span></span>
+<span id="cb9-30"><a href="#cb9-30" tabindex="-1"></a></span>
+<span id="cb9-31"><a href="#cb9-31" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-32"><a href="#cb9-32" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;None&quot;</span> , <span class="at">showHDI=</span><span class="cn">FALSE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span>
+<span id="cb9-33"><a href="#cb9-33" tabindex="-1"></a></span>
+<span id="cb9-34"><a href="#cb9-34" tabindex="-1"></a><span class="co"># This demonstrates a single coin flip with many iterations for theta but only extreme values for p(Theta), this leads to a greater influence from the prior on the posterior compared to the previous example even though the likelihoods are both linear. </span></span>
+<span id="cb9-35"><a href="#cb9-35" tabindex="-1"></a></span>
+<span id="cb9-36"><a href="#cb9-36" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">1001</span> ) <span class="co"># Fine teeth for Theta.</span></span>
+<span id="cb9-37"><a href="#cb9-37" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">rep</span>(<span class="dv">0</span>,<span class="fu">length</span>(Theta))      <span class="co"># Only extremes are possible!</span></span>
+<span id="cb9-38"><a href="#cb9-38" tabindex="-1"></a>pTheta[<span class="dv">2</span>] <span class="ot">=</span> <span class="dv">1</span>                      <span class="co"># Only extremes are possible!</span></span>
+<span id="cb9-39"><a href="#cb9-39" tabindex="-1"></a>pTheta[<span class="fu">length</span>(pTheta)<span class="sc">-</span><span class="dv">1</span>] <span class="ot">=</span> <span class="dv">1</span>       </span>
+<span id="cb9-40"><a href="#cb9-40" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)        <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-41"><a href="#cb9-41" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">0</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">1</span>))        <span class="co"># Single flip with 1 head</span></span>
+<span id="cb9-42"><a href="#cb9-42" tabindex="-1"></a></span>
+<span id="cb9-43"><a href="#cb9-43" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-44"><a href="#cb9-44" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;None&quot;</span> , <span class="at">showHDI=</span><span class="cn">FALSE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span>
+<span id="cb9-45"><a href="#cb9-45" tabindex="-1"></a></span>
+<span id="cb9-46"><a href="#cb9-46" tabindex="-1"></a><span class="co"># This is a more complex example with 4 coins flips consisting of only a single heads which is observed in the likelihood graph, theta is still broken into many fine teeth. P(Theta) uses pmin to create a triangular shape that has somewhat of an influence on the posterior although the asymetric likelihood appears to be having the predominant influence. </span></span>
+<span id="cb9-47"><a href="#cb9-47" tabindex="-1"></a></span>
+<span id="cb9-48"><a href="#cb9-48" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">1001</span> )  <span class="co"># Fine teeth for Theta.</span></span>
+<span id="cb9-49"><a href="#cb9-49" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">pmin</span>( Theta , <span class="dv">1</span><span class="sc">-</span>Theta ) <span class="co"># Triangular shape for pTheta.</span></span>
+<span id="cb9-50"><a href="#cb9-50" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-51"><a href="#cb9-51" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">3</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">1</span>))      <span class="co"># 25% heads, N=4</span></span>
+<span id="cb9-52"><a href="#cb9-52" tabindex="-1"></a></span>
+<span id="cb9-53"><a href="#cb9-53" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-54"><a href="#cb9-54" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;Mode&quot;</span> , <span class="at">showHDI=</span><span class="cn">TRUE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span>
+<span id="cb9-55"><a href="#cb9-55" tabindex="-1"></a></span>
+<span id="cb9-56"><a href="#cb9-56" tabindex="-1"></a><span class="co"># This is virtually identical to the prior example except raising pTheta to the power of 10 dramatically increases the fine point observed in the prior leading to a greater influence on the posterior as shown in a fine peak present here as well. </span></span>
+<span id="cb9-57"><a href="#cb9-57" tabindex="-1"></a></span>
+<span id="cb9-58"><a href="#cb9-58" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">1001</span> )  <span class="co"># Fine teeth for Theta.</span></span>
+<span id="cb9-59"><a href="#cb9-59" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">pmin</span>( Theta , <span class="dv">1</span><span class="sc">-</span>Theta ) <span class="co"># Triangular shape for pTheta.</span></span>
+<span id="cb9-60"><a href="#cb9-60" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-61"><a href="#cb9-61" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">^</span><span class="dv">10</span>               <span class="co"># Sharpen pTheta !</span></span>
+<span id="cb9-62"><a href="#cb9-62" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-63"><a href="#cb9-63" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">3</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">1</span>))      <span class="co"># 25% heads, N=4</span></span>
+<span id="cb9-64"><a href="#cb9-64" tabindex="-1"></a></span>
+<span id="cb9-65"><a href="#cb9-65" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-66"><a href="#cb9-66" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;Mode&quot;</span> , <span class="at">showHDI=</span><span class="cn">TRUE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span>
+<span id="cb9-67"><a href="#cb9-67" tabindex="-1"></a></span>
+<span id="cb9-68"><a href="#cb9-68" tabindex="-1"></a><span class="co"># Flattening pTheta over a uniform distribution, even over 4 coin flips, results in a similar graph that was observed earlier from a flattened distribution. Here, the majority of the contribution on the posterior comes from the likelihood. </span></span>
+<span id="cb9-69"><a href="#cb9-69" tabindex="-1"></a></span>
+<span id="cb9-70"><a href="#cb9-70" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">1001</span> )  <span class="co"># Fine teeth for Theta.</span></span>
+<span id="cb9-71"><a href="#cb9-71" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">pmin</span>( Theta , <span class="dv">1</span><span class="sc">-</span>Theta ) <span class="co"># Triangular shape for pTheta.</span></span>
+<span id="cb9-72"><a href="#cb9-72" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-73"><a href="#cb9-73" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">^</span><span class="fl">0.1</span>              <span class="co"># Flatten pTheta !</span></span>
+<span id="cb9-74"><a href="#cb9-74" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-75"><a href="#cb9-75" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">3</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">1</span>))      <span class="co"># 25% heads, N=4</span></span>
+<span id="cb9-76"><a href="#cb9-76" tabindex="-1"></a></span>
+<span id="cb9-77"><a href="#cb9-77" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-78"><a href="#cb9-78" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;Mode&quot;</span> , <span class="at">showHDI=</span><span class="cn">TRUE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span>
+<span id="cb9-79"><a href="#cb9-79" tabindex="-1"></a></span>
+<span id="cb9-80"><a href="#cb9-80" tabindex="-1"></a><span class="co"># Even with a triangular shape, the overall flattened prior doesn&#39;t influence substantially on the posterior where it is shown that the likelihood and posterior resemble each other significantly particularly since the likelihood consists of 40 iterations of coin flips. </span></span>
+<span id="cb9-81"><a href="#cb9-81" tabindex="-1"></a></span>
+<span id="cb9-82"><a href="#cb9-82" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">1001</span> )  <span class="co"># Fine teeth for Theta.</span></span>
+<span id="cb9-83"><a href="#cb9-83" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">pmin</span>( Theta , <span class="dv">1</span><span class="sc">-</span>Theta ) <span class="co"># Triangular shape for pTheta.</span></span>
+<span id="cb9-84"><a href="#cb9-84" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-85"><a href="#cb9-85" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">30</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">10</span>))    <span class="co"># 25% heads, N=40</span></span>
+<span id="cb9-86"><a href="#cb9-86" tabindex="-1"></a></span>
+<span id="cb9-87"><a href="#cb9-87" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-88"><a href="#cb9-88" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;Mode&quot;</span> , <span class="at">showHDI=</span><span class="cn">TRUE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span>
+<span id="cb9-89"><a href="#cb9-89" tabindex="-1"></a></span>
+<span id="cb9-90"><a href="#cb9-90" tabindex="-1"></a><span class="co"># Sharpening the peak observed on the prior has a greater effect on the posterior compared to the prior example where the posterior has a tighter shape although, because there are 40 iterations of flips, the likelihood is still greatly influencing the posterior. </span></span>
+<span id="cb9-91"><a href="#cb9-91" tabindex="-1"></a></span>
+<span id="cb9-92"><a href="#cb9-92" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">1001</span> )  <span class="co"># Fine teeth for Theta.</span></span>
+<span id="cb9-93"><a href="#cb9-93" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">pmin</span>( Theta , <span class="dv">1</span><span class="sc">-</span>Theta ) <span class="co"># Triangular shape for pTheta.</span></span>
+<span id="cb9-94"><a href="#cb9-94" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-95"><a href="#cb9-95" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">^</span><span class="dv">10</span>               <span class="co"># Sharpen pTheta !</span></span>
+<span id="cb9-96"><a href="#cb9-96" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-97"><a href="#cb9-97" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">30</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">10</span>))    <span class="co"># 25% heads, N=40</span></span>
+<span id="cb9-98"><a href="#cb9-98" tabindex="-1"></a></span>
+<span id="cb9-99"><a href="#cb9-99" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-100"><a href="#cb9-100" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;Mode&quot;</span> , <span class="at">showHDI=</span><span class="cn">TRUE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span>
+<span id="cb9-101"><a href="#cb9-101" tabindex="-1"></a></span>
+<span id="cb9-102"><a href="#cb9-102" tabindex="-1"></a><span class="co"># This is another example of how a flattened prior contributes little information to the posterior where the likelihood appears to contribute the most. </span></span>
+<span id="cb9-103"><a href="#cb9-103" tabindex="-1"></a></span>
+<span id="cb9-104"><a href="#cb9-104" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">1001</span> )  <span class="co"># Fine teeth for Theta.</span></span>
+<span id="cb9-105"><a href="#cb9-105" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">pmin</span>( Theta , <span class="dv">1</span><span class="sc">-</span>Theta ) <span class="co"># Triangular shape for pTheta.</span></span>
+<span id="cb9-106"><a href="#cb9-106" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-107"><a href="#cb9-107" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">^</span><span class="fl">0.1</span>              <span class="co"># Flatten pTheta !</span></span>
+<span id="cb9-108"><a href="#cb9-108" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-109"><a href="#cb9-109" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">30</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">10</span>))    <span class="co"># 25% heads, N=40</span></span>
+<span id="cb9-110"><a href="#cb9-110" tabindex="-1"></a></span>
+<span id="cb9-111"><a href="#cb9-111" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-112"><a href="#cb9-112" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;Mode&quot;</span> , <span class="at">showHDI=</span><span class="cn">TRUE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span>
+<span id="cb9-113"><a href="#cb9-113" tabindex="-1"></a></span>
+<span id="cb9-114"><a href="#cb9-114" tabindex="-1"></a></span>
+<span id="cb9-115"><a href="#cb9-115" tabindex="-1"></a><span class="co"># This example uses a likelihood of almost 50% heads where there are 27 total coin flips and 14 heads, 2 separate peaks are produced for pTheta which has a significant influence on the posterior. The likelihood is also influencing the posterior resulting in a figure similar to both the prior and posterior. </span></span>
+<span id="cb9-116"><a href="#cb9-116" tabindex="-1"></a></span>
+<span id="cb9-117"><a href="#cb9-117" tabindex="-1"></a>Theta <span class="ot">=</span> <span class="fu">seq</span>( <span class="dv">0</span> , <span class="dv">1</span> , <span class="at">length=</span><span class="dv">1000</span> )  <span class="co"># Fine teeth for Theta.</span></span>
+<span id="cb9-118"><a href="#cb9-118" tabindex="-1"></a><span class="co"># Two triangular peaks on a small non-zero floor:</span></span>
+<span id="cb9-119"><a href="#cb9-119" tabindex="-1"></a>pTheta <span class="ot">=</span> <span class="fu">c</span>( <span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">200</span>),<span class="fu">seq</span>(<span class="dv">1</span>,<span class="dv">100</span>,<span class="at">length=</span><span class="dv">50</span>),<span class="fu">seq</span>(<span class="dv">100</span>,<span class="dv">1</span>,<span class="at">length=</span><span class="dv">50</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">200</span>) , </span>
+<span id="cb9-120"><a href="#cb9-120" tabindex="-1"></a>            <span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">200</span>),<span class="fu">seq</span>(<span class="dv">1</span>,<span class="dv">100</span>,<span class="at">length=</span><span class="dv">50</span>),<span class="fu">seq</span>(<span class="dv">100</span>,<span class="dv">1</span>,<span class="at">length=</span><span class="dv">50</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">200</span>) )</span>
+<span id="cb9-121"><a href="#cb9-121" tabindex="-1"></a>pTheta <span class="ot">=</span> pTheta<span class="sc">/</span><span class="fu">sum</span>(pTheta)      <span class="co"># Make pTheta sum to 1.0</span></span>
+<span id="cb9-122"><a href="#cb9-122" tabindex="-1"></a>Data <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,<span class="dv">13</span>),<span class="fu">rep</span>(<span class="dv">1</span>,<span class="dv">14</span>)) </span>
+<span id="cb9-123"><a href="#cb9-123" tabindex="-1"></a></span>
+<span id="cb9-124"><a href="#cb9-124" tabindex="-1"></a>posterior <span class="ot">=</span> <span class="fu">BernGrid</span>( Theta, pTheta , Data , <span class="at">plotType=</span><span class="st">&quot;Bars&quot;</span> , </span>
+<span id="cb9-125"><a href="#cb9-125" tabindex="-1"></a>                      <span class="at">showCentTend=</span><span class="st">&quot;None&quot;</span> , <span class="at">showHDI=</span><span class="cn">FALSE</span> , <span class="at">showpD=</span><span class="cn">FALSE</span> )</span></code></pre></div>
+</div>
+<div id="task-5" class="section level1">
+<h1>Task 5</h1>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>coin <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, prior, n, z, alpha){</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  </span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  likelihood <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(z, n, <span class="at">prob =</span> theta)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  </span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="cf">if</span> (prior <span class="sc">==</span> <span class="st">&quot;uniform&quot;</span>){</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>    pTheta <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">length</span>(theta))</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>    pTheta <span class="ot">&lt;-</span> pTheta <span class="sc">/</span> <span class="fu">sum</span>(pTheta)</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  }</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  <span class="cf">else</span> {</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>    pTheta <span class="ot">&lt;-</span> <span class="fu">pmin</span>(theta, <span class="dv">1</span><span class="sc">-</span> theta)</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>    pTheta <span class="ot">&lt;-</span> pTheta <span class="sc">/</span> <span class="fu">sum</span>(pTheta)</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>  }</span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>  </span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a>  data <span class="ot">&lt;-</span> pTheta <span class="sc">*</span> likelihood</span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a>  posterior <span class="ot">&lt;-</span> data<span class="sc">/</span><span class="fu">sum</span>(data)</span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a>  </span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a>  mat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(theta, pTheta, likelihood, data, posterior),</span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a>                <span class="at">nrow =</span> <span class="fu">length</span>(theta),</span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a>                <span class="at">ncol =</span> <span class="dv">5</span>,</span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a>                <span class="at">byrow =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a>  </span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a>  <span class="fu">colnames</span>(mat) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Theta&quot;</span>, <span class="st">&quot;Prior&quot;</span>, <span class="st">&quot;Likelihood&quot;</span>, <span class="st">&quot;Data&quot;</span>, <span class="st">&quot;Posterior&quot;</span>)</span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a>  df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(mat)</span>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a>  table <span class="ot">&lt;-</span> <span class="fu">xtable</span>(df)</span>
+<span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a>  </span>
+<span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a>  cpos <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(posterior)</span>
+<span id="cb10-27"><a href="#cb10-27" tabindex="-1"></a>  Prior_mean <span class="ot">&lt;-</span> <span class="fu">sum</span>(df<span class="sc">$</span>Prior<span class="sc">*</span>theta)</span>
+<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a>  Posterior_mean <span class="ot">&lt;-</span> <span class="fu">sum</span>(df<span class="sc">$</span>Posterior<span class="sc">*</span>theta)</span>
+<span id="cb10-29"><a href="#cb10-29" tabindex="-1"></a>  </span>
+<span id="cb10-30"><a href="#cb10-30" tabindex="-1"></a>  Lower <span class="ot">&lt;-</span>  <span class="fu">max</span>(<span class="fu">which</span>(cpos <span class="sc">&lt;</span> alpha <span class="sc">/</span> <span class="dv">2</span>))</span>
+<span id="cb10-31"><a href="#cb10-31" tabindex="-1"></a>  Upper <span class="ot">&lt;-</span>  <span class="fu">min</span>(<span class="fu">which</span>(cpos <span class="sc">&gt;</span> <span class="dv">1</span> <span class="sc">-</span> alpha <span class="sc">/</span> <span class="dv">2</span>))</span>
+<span id="cb10-32"><a href="#cb10-32" tabindex="-1"></a>  BCI <span class="ot">&lt;-</span> df<span class="sc">$</span>Theta[<span class="fu">c</span>(Lower,Upper)]</span>
+<span id="cb10-33"><a href="#cb10-33" tabindex="-1"></a>  </span>
+<span id="cb10-34"><a href="#cb10-34" tabindex="-1"></a>  plt <span class="ot">&lt;-</span> df <span class="sc">|&gt;</span></span>
+<span id="cb10-35"><a href="#cb10-35" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Theta, <span class="at">color =</span> <span class="st">&quot;Theta&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb10-36"><a href="#cb10-36" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> Prior, <span class="at">color =</span> <span class="st">&quot;Prior&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb10-37"><a href="#cb10-37" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> Likelihood, <span class="at">color =</span> <span class="st">&quot;Likelihood&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb10-38"><a href="#cb10-38" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> Posterior, <span class="at">color =</span> <span class="st">&quot;Posterior&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb10-39"><a href="#cb10-39" tabindex="-1"></a>    <span class="fu">ylab</span>(<span class="st">&quot;Prior/Likelihood/Posterior&quot;</span>) <span class="sc">+</span></span>
+<span id="cb10-40"><a href="#cb10-40" tabindex="-1"></a>    <span class="fu">ggtitle</span>(<span class="st">&quot;Alex Force&#39;s Bayesian Plot&quot;</span>)</span>
+<span id="cb10-41"><a href="#cb10-41" tabindex="-1"></a>  </span>
+<span id="cb10-42"><a href="#cb10-42" tabindex="-1"></a>  list <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Posterior_Probabilities =</span> df<span class="sc">$</span>Posterior,</span>
+<span id="cb10-43"><a href="#cb10-43" tabindex="-1"></a>               <span class="at">BCI =</span> BCI, </span>
+<span id="cb10-44"><a href="#cb10-44" tabindex="-1"></a>               <span class="at">Prior_mean =</span> Prior_mean,</span>
+<span id="cb10-45"><a href="#cb10-45" tabindex="-1"></a>               <span class="at">Posterior_mean =</span> Posterior_mean,</span>
+<span id="cb10-46"><a href="#cb10-46" tabindex="-1"></a>               <span class="at">plt =</span> plt)</span>
+<span id="cb10-47"><a href="#cb10-47" tabindex="-1"></a>  <span class="fu">invisible</span>(list)</span>
+<span id="cb10-48"><a href="#cb10-48" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>u <span class="ot">&lt;-</span> <span class="fu">coin</span>(<span class="at">theta =</span> <span class="fu">seq</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="at">length =</span> <span class="dv">101</span>), <span class="at">prior =</span> <span class="st">&quot;uniform&quot;</span>, <span class="at">n =</span> <span class="dv">10</span>, <span class="at">z =</span> <span class="dv">4</span>, <span class="at">alpha =</span> <span class="fl">0.05</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>u<span class="sc">$</span>plt</span></code></pre></div>
+<p><img src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>u<span class="sc">$</span>Posterior_Probabilities</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="co">#&gt;   [1] 0.000000e+00 2.174819e-07 3.274073e-06 1.558574e-05 4.628916e-05</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt;   [6] 1.061289e-04 2.065305e-04 3.588408e-04 5.737185e-04 8.606575e-04</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt;  [11] 1.227629e-03 1.680826e-03 2.224503e-03 2.860888e-03 3.590168e-03</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;  [16] 4.410528e-03 5.318236e-03 6.307775e-03 7.371996e-03 8.502301e-03</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt;  [21] 9.688842e-03 1.092073e-02 1.218626e-02 1.347310e-02 1.476857e-02</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt;  [26] 1.605978e-02 1.733388e-02 1.857822e-02 1.978058e-02 2.092927e-02</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt;  [31] 2.201330e-02 2.302254e-02 2.394779e-02 2.478087e-02 2.551475e-02</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt;  [36] 2.614353e-02 2.666256e-02 2.706837e-02 2.735877e-02 2.753274e-02</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt;  [41] 2.759049e-02 2.753338e-02 2.736384e-02 2.708538e-02 2.670243e-02</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt;  [46] 2.622033e-02 2.564519e-02 2.498381e-02 2.424359e-02 2.343243e-02</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt;  [51] 2.255859e-02 2.163063e-02 2.065726e-02 1.964729e-02 1.860947e-02</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt;  [56] 1.755245e-02 1.648467e-02 1.541424e-02 1.434894e-02 1.329607e-02</span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt;  [61] 1.226244e-02 1.125431e-02 1.027733e-02 9.336509e-03 8.436200e-03</span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt;  [66] 7.580078e-03 6.771131e-03 6.011666e-03 5.303316e-03 4.647062e-03</span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt;  [71] 4.043260e-03 3.491671e-03 2.991508e-03 2.541476e-03 2.139828e-03</span></span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="co">#&gt;  [76] 1.784420e-03 1.472766e-03 1.202104e-03 9.694524e-04 7.716780e-04</span></span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a><span class="co">#&gt;  [81] 6.055526e-04 4.678145e-04 3.552241e-04 2.646171e-04 1.929519e-04</span></span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a><span class="co">#&gt;  [86] 1.373521e-04 9.514238e-05 6.387768e-05 4.136473e-05 2.567604e-05</span></span>
+<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a><span class="co">#&gt;  [91] 1.515591e-05 8.418459e-06 4.338136e-06 2.032975e-06 8.414550e-07</span></span>
+<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a><span class="co">#&gt;  [96] 2.939858e-07 8.036313e-08 1.490824e-08 1.363629e-09 2.218977e-11</span></span>
+<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a><span class="co">#&gt; [101] 0.000000e+00</span></span>
+<span id="cb12-23"><a href="#cb12-23" tabindex="-1"></a>u<span class="sc">$</span>BCI</span>
+<span id="cb12-24"><a href="#cb12-24" tabindex="-1"></a><span class="co">#&gt; [1] 0.16 0.69</span></span>
+<span id="cb12-25"><a href="#cb12-25" tabindex="-1"></a>u<span class="sc">$</span>Prior_mean</span>
+<span id="cb12-26"><a href="#cb12-26" tabindex="-1"></a><span class="co">#&gt; [1] 0.5</span></span>
+<span id="cb12-27"><a href="#cb12-27" tabindex="-1"></a>u<span class="sc">$</span>Posterior_mean</span>
+<span id="cb12-28"><a href="#cb12-28" tabindex="-1"></a><span class="co">#&gt; [1] 0.4166667</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

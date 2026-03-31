@@ -1,0 +1,465 @@
+---
+title: "Project 1"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(MASS)
+library(qcc)
+```
+
+
+# Question 1
+
+```{r}
+bird <- read.csv("BIRD.csv")
+head(bird)
+```
+
+## (A)
+
+### (Tail)
+
+Using both equations in 4.29, the calculations below indicate departure from normality for the TailL column. 
+
+```{r}
+n <- length(bird$TailL)
+
+    col <- sort(bird$TailL)
+    mu <- mean(col)
+    sig <- sd(col)
+    L1 <- mu - sig
+    L2 <- mu - 2*sig
+    U1 <- mu + sig
+    U2 <- mu + 2*sig
+    mat <- matrix(nrow = n, ncol = 1)
+
+    for (k in 1:n) {
+      mat[k,1] <- ifelse(col[k] < L2 | col[k] > U2, 3, 
+                     ifelse(col[k] >= L1 & col[k] <= U1, 1, 2))
+    }
+  
+onesd <- length(which(mat[,1] == 1))
+twosd <- length(which(mat[,1] == 2))
+eq1 <- 1.396/sqrt(n)
+eq2 <- 0.628/sqrt(n)
+(onesd/n - 0.683) > eq1
+(twosd/n - 0.954) > eq2
+onesd/n
+twosd/n
+```
+
+### (Wing)
+
+A similar observation was made for the wing as well where there is departure from normality as determined by the equations in 4.29. 
+
+```{r}
+n <- length(bird$WingL)
+
+    col <- sort(bird$WingL)
+    mu <- mean(col)
+    sig <- sd(col)
+    L1 <- mu - sig
+    L2 <- mu - 2*sig
+    U1 <- mu + sig
+    U2 <- mu + 2*sig
+    mat <- matrix(nrow = n, ncol = 1)
+
+    for (k in 1:n) {
+      mat[k,1] <- ifelse(col[k] < L2 | col[k] > U2, 3, 
+                     ifelse(col[k] >= L1 & col[k] <= U1, 1, 2))
+    }
+  
+onesd <- length(which(mat[,1] == 1))
+twosd <- length(which(mat[,1] == 2))
+eq1 <- 1.396/sqrt(n)
+eq2 <- 0.628/sqrt(n)
+(onesd/n - 0.683) > eq1
+(twosd/n - 0.954) > eq2
+onesd/n
+twosd/n
+```
+## (B)
+
+From the ellipse below, and the calculation that follows, 40% of the data is within the 50% constant density plot indicating the data is not bivariate normal. 
+
+```{r}
+bird <- as.matrix(bird)
+S <- cov(bird)
+mu <- colMeans(bird)
+mumat <- matrix(mu, ncol = 1)
+distance <- matrix(nrow = n)
+for (i in 1:n){
+  distance[i,] <- t(bird[i,] - mumat) %*% solve(S) %*% (bird[i,] - mumat)
+}
+  
+limit <- qchisq(0.5, df = 2)
+c <- sqrt(limit)
+e <- eigen(S)
+vec <- e$vectors
+eig <- sqrt(e$values)
+a <- c * eig[1]
+b <- c * eig[2]
+phi <- atan(vec[,1][2] / vec[,1][1])
+t <- seq(0, 2 * pi, length=(1000)) 
+x <- mu[1] + a * cos(t) * cos(phi) - b * sin(t) * sin(phi)
+y <- mu[2] + a * cos(t) * sin(phi) + b * sin(t) * cos(phi)
+plot(x,y,type = "l", col='purple', xlab = "TailL", ylab = "WingL", main = "50% Constant Density Contour for BIRD.csv", lwd = 2.2)
+points(bird[,1],bird[,2], pch = 16, cex = 0.7, col = 'orange')
+```
+
+```{r}
+test <- distance < limit
+Tr <- test[test == TRUE]
+length(Tr)/length(test)
+```
+
+## (C)
+
+The chi-squared plot appears to somewhat deviate from normality. 
+
+```{r}
+j <- 1:n
+q <- qchisq((j - 0.5)/n, 2)
+qq <- data.frame(y = sort(distance),
+                   x = q)
+plt <- qq |>
+    ggplot(aes(x = x, y= y)) +
+    geom_point() +
+    stat_smooth(method = "lm", formula = y ~ x) +
+    ggtitle("Theoretical to Tested Quantiles: BIRD.csv") +
+    xlab("Theoretical Quantiles") +
+    ylab("Experimental Quantiles")
+plt
+```
+
+## (D)
+
+### Step 1: Dotplot
+
+```{r}
+bird <- read.csv("BIRD.csv")
+dotchart(bird$TailL, xlab = "TailL", main = "Dotplot for TailL", cex = 0.7, col = 'red', pch = 16)
+dotchart(bird$WingL, xlab = "WingL", main = "Dotplot for WingL", cex = 0.7, col = 'blue', pch = 16)
+```
+
+### Step 2: Scatterplot
+
+```{r}
+bird |>
+  ggplot(aes(x = TailL, y = WingL)) +
+  geom_point(cex = 1.5, pch = 16, col = 'darkgreen') +
+  ggtitle("TailL to WingL Scatterplot")
+```
+
+### Step 3: Standardized Values
+
+None of the values exceed an absolute value (for their standardized value) greater than 3.5; this is abnormal but in line with the results of part A where the majority of the data is within 2 standard deviations of the mean.  
+
+```{r}
+z1 <- (bird$TailL - mean(bird$TailL))/sd(bird$TailL)
+z2 <- (bird$WingL - mean(bird$WingL))/sd(bird$WingL)
+z1
+z2
+length(which(abs(z1) > 3.5))
+length(which(abs(z2) > 3.5))
+```
+
+### Step 4: Generalized Squared Distances
+
+In accordance with step 4, we would examine to see how many distances exceed the 95th percentile; in the context of this data set, n = 45 and so we would expect approximately 2 values to occupy this percentile. As shown below, there are no outliers in this region. 
+
+```{r}
+bird <- as.matrix(bird)
+S <- cov(bird)
+mu <- colMeans(bird)
+mumat <- matrix(mu, ncol = 1)
+distance <- matrix(nrow = n)
+for (i in 1:n){
+  distance[i,] <- t(bird[i,] - mumat) %*% solve(S) %*% (bird[i,] - mumat)
+}
+  
+limit <- qchisq(0.95, df = 2)
+test <- distance > limit
+Tr <- test[test == TRUE]
+length(Tr)/length(test)
+```
+
+## (E)
+
+```{r}
+bird <- read.csv("BIRD.csv")
+outT <- boxcox(bird$TailL~1)
+outW <- boxcox(bird$WingL~1)
+indT <- which.max(outT$y)
+indW <- which.max(outW$y)
+lambdaT <- outT$x[indT]
+lambdaW <- outW$x[indW]
+lambdaT
+lambdaW
+```
+
+## (F)
+
+```{r}
+mqcc(bird, type = "T2", confidence.level = 0.95)
+```
+
+## (G)
+
+```{r}
+myfun <- function(alpha, df){
+  df <- as.matrix(df)
+  n <- dim(df)[1]
+  p <- dim(df)[2]
+  S <- cov(df)
+  mu <- colMeans(df)
+  mu <- as.matrix(mu)
+  
+  mu_1 <- matrix(ncol = 2)
+  mu_1[1,1] <- mu[1] - sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt(S[1,1]/n)
+  mu_1[1,2] <- mu[1] + sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt(S[1,1]/n)
+  
+  mu_2 <- matrix(ncol = 2)
+  mu_2[1,1] <- mu[2] - sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt(S[2,2]/n)
+  mu_2[1,2] <- mu[2] + sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt(S[2,2]/n)
+  
+  mu_12 <- matrix(ncol = 2)
+  mu_12[1,1] <- (mu[1] - mu[2]) - sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt((S[1,1] - 2 * S[1,2] + S[2,2])/n)
+  mu_12[1,2] <- (mu[1] - mu[2]) + sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt((S[1,1] - 2 * S[1,2] + S[2,2])/n)
+  
+  mu1_conf <- t.test(df[,1])$conf.int
+  mu2_conf <- t.test(df[,2])$conf.int
+  mu12_conf <- t.test(df[,1], df[,2], paired = TRUE)$conf.int
+  list(mu_1 = mu_1,
+       mu_2 = mu_2,
+       mu_12 = mu_12,
+       conf95_mu1 = mu1_conf,
+       conf95_mu2 = mu2_conf,
+       conf95_mu12 = mu12_conf)
+}
+myfun(alpha = 0.05, df = bird)
+```
+
+# Question 2
+
+```{r}
+milk <- read.csv("MILK.csv")
+head(milk)
+```
+
+## (A)
+
+```{r}
+df <- as.matrix(milk)
+n <- dim(df)[1]
+S <- cov(df)
+mu <- colMeans(df)
+mumat <- matrix(mu, ncol = 1)
+distance <- matrix(nrow = n)
+for (i in 1:n){
+  distance[i,] <- t(df[i,] - mumat) %*% solve(S) %*% (df[i,] - mumat)
+}
+  
+limit <- qchisq(0.5, df = 3)
+c <- sqrt(limit)
+e <- eigen(S)
+vec <- e$vectors
+eig <- sqrt(e$values)
+a <- c * eig[1]
+b <- c * eig[2]
+phi <- atan(vec[,1][2] / vec[,1][1])
+t <- seq(0, 2 * pi, length=(1000)) 
+x <- mu[1] + a * cos(t) * cos(phi) - b * sin(t) * sin(phi)
+y <- mu[2] + a * cos(t) * sin(phi) + b * sin(t) * cos(phi)
+plot(x,y,type = "l", col='purple', xlab = "Fuel", ylab = "Repair", main = "50% Constant Density Contour for Fuel to Repair", lwd = 2.2)
+points(df[,1],df[,2], pch = 16, cex = 0.7, col = 'orange')
+
+a <- c * eig[1]
+b <- c * eig[3]
+phi <- atan(vec[,1][2] / vec[,1][1])
+t <- seq(0, 2 * pi, length=(1000)) 
+x <- mu[1] + a * cos(t) * cos(phi) - b * sin(t) * sin(phi)
+y <- mu[3] + a * cos(t) * sin(phi) + b * sin(t) * cos(phi)
+plot(x,y,type = "l", col='green', xlab = "Fuel", ylab = "Capital", main = "50% Constant Density Contour for Fuel to Capital", lwd = 2.2)
+points(df[,1],df[,3], pch = 16, cex = 0.7, col = 'red')
+
+a <- c * eig[2]
+b <- c * eig[3]
+phi <- atan(vec[,2][2] / vec[,2][1])
+t <- seq(0, 2 * pi, length=(1000)) 
+x <- mu[2] + a * cos(t) * cos(phi) - b * sin(t) * sin(phi)
+y <- mu[3] + a * cos(t) * sin(phi) + b * sin(t) * cos(phi)
+plot(x,y,type = "l", col='orange', xlab = "Repair", ylab = "Capital", main = "50% Constant Density Contour for Repair to Capital", lwd = 2.2)
+points(df[,2],df[,3], pch = 16, cex = 0.7, col = 'blue')
+```
+
+44% of the data is below the chi-squared value for an alpha value of 0.05 indicating the data is almost normal based on statistical distance. 
+
+```{r}
+test <- distance < limit
+Tr <- test[test == TRUE]
+length(Tr)/length(test)
+```
+
+Visually, the data appears normal although there appears to be an outlier present. 
+
+```{r}
+j <- 1:n
+q <- qchisq((j - 0.5)/n, 3)
+qq <- data.frame(y = sort(distance),
+                   x = q)
+plt <- qq |>
+    ggplot(aes(x = x, y= y)) +
+    geom_point() +
+    stat_smooth(method = "lm", formula = y ~ x) +
+    ggtitle("Theoretical to Tested Quantiles: MILK.csv") +
+    xlab("Theoretical Quantiles") +
+    ylab("Experimental Quantiles")
+plt
+```
+
+## (B)
+
+From the QQ Plots, capital appears the closest to normality followed by repair. Fuel appears to be relatively normal with the exception of the 2 outliers present. 
+
+```{r}
+# qqnorm can also be used here
+
+milk <- read.csv("MILK.csv")
+n <- length(milk$Fuel)
+q <- qnorm((1:n - 0.5)/n, 0, 1)
+mat <- cbind(sort(milk$Fuel), q)
+mat <- data.frame(mat)
+plt <- mat |>
+  ggplot(aes(x = q, y = V1)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~ x) +
+  ggtitle("Q-Q Plot: MILK$FUEL") +
+  xlab("Theoretical Quantiles") +
+  ylab("Experimental Quantiles")
+plt
+
+mat <- cbind(sort(milk$Repair), q)
+mat <- data.frame(mat)
+plt <- mat |>
+  ggplot(aes(x = q, y = V1)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~ x) +
+  ggtitle("Q-Q Plot: MILK$REPAIR") +
+  xlab("Theoretical Quantiles") +
+  ylab("Experimental Quantiles")
+plt
+
+mat <- cbind(sort(milk$Capital), q)
+mat <- data.frame(mat)
+plt <- mat |>
+  ggplot(aes(x = q, y = V1)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~ x) +
+  ggtitle("Q-Q Plot: MILK$CAPITAL") +
+  xlab("Theoretical Quantiles") +
+  ylab("Experimental Quantiles")
+plt
+```
+
+## (C)
+
+### Z-Scale
+
+The z scale test concludes that there are no values greater than 3.5 standard deviations from the mean. 
+
+```{r}
+z1 <- scale(milk$Fuel)
+z2 <- scale(milk$Repair)
+z3 <- scale(milk$Capital)
+length(which(abs(z1) > 3.5))
+length(which(abs(z2) > 3.5))
+length(which(abs(z3) > 3.5))
+```
+
+### Distance
+
+Using the statistical distance under a similar methodology to step 4 of part D in the prior question, at a 95% chi-squared and for a sample size of n = 25, approximately 1.25 (5%) of values should occupy this region. From the calculation shown below, 8% of data points, associated with 2 out of the 25, occupy this region conflicting with the outlier requirements for normality. 
+
+```{r}
+df <- as.matrix(df)
+S <- cov(df)
+mu <- colMeans(df)
+mumat <- matrix(mu, ncol = 1)
+n <- dim(df)[1]
+distance <- matrix(nrow = n)
+for (i in 1:n){
+  distance[i,] <- t(df[i,] - mumat) %*% solve(S) %*% (df[i,] - mumat)
+}
+  
+limit <- qchisq(0.95, df = 3)
+test <- distance > limit
+Tr <- test[test == TRUE]
+length(Tr)/length(test)
+```
+
+## (D)
+
+```{r}
+milk <- read.csv("MILK.csv")
+n <- length(milk$Fuel)
+p <- 3
+t <- qt(1 - 0.05/(2 * p), n - 1)
+
+mu_1 <- matrix(ncol = 2)
+mu_1[1,1] <- mean(milk$Fuel) - t * sd(milk$Fuel)/sqrt(n)
+mu_1[1,2] <- mean(milk$Fuel) + t * sd(milk$Fuel)/sqrt(n)
+
+mu_2 <- matrix(ncol = 2)
+mu_2[1,1] <- mean(milk$Repair) - t * sd(milk$Repair)/sqrt(n)
+mu_2[1,2] <- mean(milk$Repair) + t * sd(milk$Repair)/sqrt(n)
+
+mu_3 <- matrix(ncol = 2)
+mu_3[1,1] <- mean(milk$Capital) - t * sd(milk$Capital)/sqrt(n)
+mu_3[1,2] <- mean(milk$Capital) + t * sd(milk$Capital)/sqrt(n)
+
+mu_1
+mu_2
+mu_3
+```
+
+## (E)
+
+The 95% T^2 intervals are close to that of the Bonferroni intervals except they cover a broader range; in the case of mu_1 for fuel, the Bonferroni interval is (9.7897, 15.33027) while the T^2 is (9.159708, 15.96029). This trend is consistently observed for all three intervals for the means where the T^2 isn't as tight of a range compared to the Bonferroni interval. 
+
+```{r}
+df <- as.matrix(milk)
+mu <- colMeans(df)
+S <- cov(df)
+alpha <- 0.05
+n <- dim(df)[1]
+p <- dim(df)[2]
+mu_1 <- matrix(ncol = 2)
+mu_1[1,1] <- mu[1] - sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt(S[1,1]/n)
+mu_1[1,2] <- mu[1] + sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt(S[1,1]/n)
+  
+mu_2 <- matrix(ncol = 2)
+mu_2[1,1] <- mu[2] - sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt(S[2,2]/n)
+mu_2[1,2] <- mu[2] + sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt(S[2,2]/n)
+
+mu_3 <- matrix(ncol = 2)
+mu_3[1,1] <- mu[3] - sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt(S[3,3]/n)
+mu_3[1,2] <- mu[3] + sqrt(((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)) *sqrt(S[3,3]/n)
+
+mu_1
+mu_2
+mu_3
+```
+

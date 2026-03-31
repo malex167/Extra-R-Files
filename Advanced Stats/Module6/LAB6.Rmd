@@ -1,0 +1,481 @@
+---
+title: "Lab 6"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+library(ggforce)
+```
+
+
+# Task 1: Question 4.1
+
+$$\mu_1 = 1$$
+$$\mu_2 = 3$$
+$$\sigma_{11} = 2$$
+$$\sigma_{22} = 1$$
+$$\rho_{12} = -0.8$$
+$$\sigma_{12} = \rho_{12}\sqrt{\sigma_{11}}\sqrt{\sigma_{22}} = -0.8*\sqrt{2} * 1 = -1.131371$$
+
+## (A)
+
+$$\Sigma = \begin{bmatrix}
+            2 & -1.131371 \\
+            -1.131371 & 1 \\
+            \end{bmatrix}$$
+            
+$$f(x_1, x_2) = \frac{e^{-\frac{1}{2(1-p^2_{12})}[(\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}})^2 + (\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}})^2 - 2\rho_{12} (\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}})(\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}})]}}{2\pi \sqrt{\sigma_{11}\sigma_{22}(1-\rho^2_{12})}}$$
+
+$$f(x_1, x_2) = \frac{e^{-\frac{1}{2(1-(-0.8)^2)}[(\frac{x_1-1}{\sqrt{2}})^2 + (\frac{x_2 - 3}{1})^2 - 2(-0.8) (\frac{x_1-1}{\sqrt{2}})(\frac{x_2-3}{1})]}}{2\pi \sqrt{2(1-(-0.8)^2)}}$$
+
+## (B)
+
+$$(x - \mu)'\Sigma^{-1}(x - \mu) = \frac{1}{1 - \rho^2_{12}}[(\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}})^2 + (\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}})^2 - 2\rho_{12}(\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}})(\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}})] \\
+= \frac{1}{1 - (-0.8)^2}[(\frac{x_1-1}{\sqrt{2}})^2 + (\frac{x_2-3}1)^2 - 2(-0.8)^2(\frac{x_1-1}{\sqrt{2}})(\frac{x_2-3}{1})]$$
+
+# Task 2: Question 4.2
+
+$$\mu_1 = 0$$
+$$\mu_2 = 2$$
+$$\sigma_{11} = 2$$
+$$\sigma_{22} = 1$$
+$$\rho_{12} = 0.5$$
+$$\sigma_{12} = 0.5*\sqrt{2} * 1 = 0.7071068$$
+
+## (A)
+
+$$f(x_1, x_2) = \frac{e^{-\frac{1}{2(1-(0.5)^2)}[(\frac{x_1}{\sqrt{2}})^2 + (\frac{x_2 - 2}{1})^2 - 2(0.5) (\frac{x_1}{\sqrt{2}})(\frac{x_2-2}{1})]}}{2\pi \sqrt{2(1-(0.5)^2)}}$$
+
+## (B)
+
+$$(x - \mu)'\Sigma^{-1}(x - \mu) = \frac{1}{1 - (0.5)^2}[(\frac{x_1}{\sqrt{2}})^2 + (\frac{x_2-2}1)^2 - 2(0.5)^2(\frac{x_1}{\sqrt{2}})(\frac{x_2-2}{1})]$$
+
+## (C)
+
+```{r}
+limit <- qchisq(0.5, df = 2)
+c <- sqrt(limit)
+c
+sigma <- matrix(c(2, 0.7071068,
+                  0.7071068, 1), ncol = 2, byrow = TRUE)
+e <- eigen(sigma)
+e
+lambda1 <- e$values[1]
+lambda2 <- e$values[2]
+lambda1
+lambda2
+a <- c * sqrt(lambda1)
+b <- c * sqrt(lambda2)
+phi <- pi/3
+
+t <- seq(0, 2 * pi, 0.01) 
+x <- 0 + a * cos(t) * cos(phi) - b * sin(t) * sin(phi)
+y <- 2 + a * cos(t) * cos(phi) + b * sin(t) * cos(phi)
+plot(x,y,pch=16, col='red', cex = 0.4, xlab = "X1", ylab = "X2", main = "50% Constant Density Contour")
+points(0, 2, pch = 16, cex = 1.5, col = 'black')
+```
+
+# Task 3: Question 4.3
+
+$$X = \begin{bmatrix}
+      X_1 \\
+      X_2 \\
+      X_3 \\
+      \end{bmatrix}$$
+      
+$$\mu = \begin{bmatrix}
+          -3 \\
+          1 \\
+          4 \\
+          \end{bmatrix}$$
+          
+$$\Sigma = \begin{bmatrix}
+            1 & -2 & 0 \\
+            -2 & 5 & 0 \\
+            0 & 0 & 2 \\
+            \end{bmatrix}$$
+            
+## (A)
+
+X1 and X2 are not independent because their covariance is -2.
+
+## (B)
+
+X2 and X3 are independent because their covariance is equal to 0. 
+
+## (C)
+
+(X1, X2) and X3 are independent because if you partition the variance-covariance matrix shown above:
+
+$$(X_1,X_2) = \begin{bmatrix}
+            1 & -2 \\
+            -2 & 5 \\
+            \end{bmatrix}$$
+            
+Resulting in a covariance with X3 of (0, 0) indicating they are independent.
+
+## (D)
+
+
+$$X_1/2 + X_2/2$$
+
+
+```{r}
+sigma <- matrix(c(1, -2, 0,
+                  -2, 5, 0,
+                  0, 0, 2), ncol = 3, byrow = TRUE)
+
+a <- matrix(c(0, 0, 1,
+              1/2, 1/2, 0), ncol = 3, byrow = TRUE)
+sigma
+a
+a %*% sigma %*% t(a)
+```
+
+The covariance between X3 and the linear combination shown above is equal to 0 indicating they are independent. 
+
+## (E)
+
+$$X_2 -\frac{5X_1}{2} - X_3$$
+
+The covariance between x2 and the linear combination shown above is not independent since the value is not equal to 0. 
+
+```{r}
+a <- matrix(c(0, 1, 0,
+              -5/2, 1, -1), ncol = 3, byrow = TRUE)
+a
+a %*% sigma %*% t(a)
+```
+
+# Task 4: Question 4.4
+
+$$\Sigma = \begin{bmatrix}
+            1 & 1 & 1 \\
+            1 & 3 & 2 \\
+            1 & 2 & 2 \\
+            \end{bmatrix}$$
+
+$$\mu = \begin{bmatrix}
+          2 \\
+          -3 \\
+          1 \\
+          \end{bmatrix}$$
+          
+## (A)
+
+$$3X_1 - 2X_2 + X_3$$
+
+```{r}
+a <- matrix(c(3, -2, 1), ncol = 1)
+mu <- matrix(c(2, -3, 1), ncol = 1)
+sigma <- matrix(c(1, 1, 1,
+                  1, 3, 2,
+                  1, 2, 2), ncol = 3, byrow = TRUE)
+
+a_mu <- t(a) %*% mu
+a_mu
+a_sigma <- t(a) %*% sigma %*% a
+a_sigma
+```
+
+Normally distributed with a mean of 13 and a variance of 9.
+
+## (B)
+
+$$X_2, X_2 - a' \begin{bmatrix} X_1 \\ X_3 \\ \end{bmatrix}$$
+
+$$-a_1X_1 + X_2 -a_2X_3$$
+
+$$-a_1 + 3 -2a_2 = 0$$
+
+Where:
+
+$$\sigma_{11} = 1 \\
+\sigma_{22} = 3 \\
+\sigma_{33} = 2$$
+
+  $$a' = \begin{bmatrix} 3 & 0 \\ \end{bmatrix} \\
+  or \\
+  a' = \begin{bmatrix} 2 & 1 \\ \end{bmatrix}$$
+  
+*The value of 2 is used and not -2 since a1 becomes negative.*
+
+# Task 5: Question 4.5
+
+## (A)
+
+X1 given X2 = x2:
+
+$$\mu_1 = 0$$
+$$\mu_2 = 2$$
+$$\sigma_{11} = 2$$
+$$\sigma_{22} = 1$$
+$$\sigma_{12} = 0.5*\sqrt{2} * 1 = 0.7071068$$
+
+$$X_1 | X_2 = x_2 \sim N(\mu_1 + \Sigma_{12}\Sigma_{22}^{-1}(x_2 - \mu_2), \Sigma_{11} - \Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21})$$
+
+```{r}
+mu_1 <- 0
+mu_2 <- 2
+s11 <- 2
+s22 <- 1
+s12 <- 0.5*sqrt(2)
+MU <- s12*s22^-1
+SIG <- s11 - s12*s22^-1*s12
+MU
+SIG
+```
+
+$$X_1 | X_2 = x_2 \sim N(0.7071068(x_2 - 2), 1.5)$$
+
+## (B)
+
+$$\mu = \begin{bmatrix}
+          -3 \\
+          1 \\
+          4 \\
+          \end{bmatrix}$$
+
+$$\Sigma = \begin{bmatrix}
+            1 & -2 & 0 \\
+            -2 & 5 & 0 \\
+            0 & 0 & 2 \\
+            \end{bmatrix}$$
+
+X2 given X1 = x1 & X3 = x3:
+
+```{r}
+mu1 <- 1
+s11 <- 5
+s22 <- matrix(c(1, 0,
+                0, 2), ncol = 2, byrow = TRUE)
+s12 <- matrix(c(0, 0), ncol = 2, byrow = TRUE)
+
+MU <- s12 %*% solve(s22)
+SIG <- s11 - s12 %*% solve(s22) %*% t(s12)
+MU
+SIG
+```
+
+$$X_2 | X_1 = x_1, X_3 = x_3 \sim N(1, 5)$$
+
+## (C)
+
+
+$$\Sigma = \begin{bmatrix}
+            1 & 1 & 1 \\
+            1 & 3 & 2 \\
+            1 & 2 & 2 \\
+            \end{bmatrix}$$
+
+$$\mu = \begin{bmatrix}
+          2 \\
+          -3 \\
+          1 \\
+          \end{bmatrix}$$
+
+X3 given X1 = x1 & X2 = x2:
+
+```{r}
+mu1 <- 1
+s11 <- 2
+s22 <- matrix(c(1, 1,
+                1, 3), ncol = 2, byrow = TRUE)
+s12 <- matrix(c(1, 2), ncol = 2, byrow = TRUE)
+
+MU <- s12 %*% solve(s22)
+SIG <- s11 - s12 %*% solve(s22) %*% t(s12)
+MU
+SIG
+```
+
+$$X_3 | X_1 = x_1, X_2 = x_2 \sim N(1 + \begin{bmatrix} 0.5 & 0.5 \end{bmatrix}\begin{bmatrix} x_1 - 2 \\ x_2 + 3 \end{bmatrix}, 0.5)$$
+
+# Task 6: Question 4.6
+
+$$\Sigma = \begin{bmatrix}
+            4 & 0 & -1 \\
+            0 & 5 & 0 \\
+            -1 & 0 & 2 \\
+            \end{bmatrix}$$
+
+$$\mu = \begin{bmatrix}
+          1 \\
+          -1 \\
+          2 \\
+          \end{bmatrix}$$
+          
+## (A)
+
+X1 & X2:
+
+Independent since covariance is 0.
+
+## (B)
+
+X1 & X3:
+
+Not independent since covariance is -1.
+
+## (C)
+
+X2 & X3:
+
+Independent, covariance is 0.
+
+## (D)
+
+(X1,X3) & X2:
+
+*New Matrix*
+
+$$\Sigma = \begin{bmatrix}
+            4 & -1 & 0 \\
+            -1 & 2 & 0 \\
+            0 & 0 & 5 \\
+            \end{bmatrix}$$
+            
+Covariance is (0, 0) so they are independent.
+
+## (E)
+
+X1 & X1 + 3X2 - 2X3:
+
+```{r}
+A <- matrix(c(1, 0, 0,
+              1, 3, -2), ncol = 3, byrow = TRUE)
+sigma <- matrix(c(4, 0, -1,
+                  0, 5, 0,
+                  -1, 0, 2), ncol = 3, byrow = TRUE)
+A %*% sigma %*% t(A)
+```
+
+Covariance isn't 0 so they aren't independent. 
+
+# Task 7: Question 4.7
+
+$$\Sigma = \begin{bmatrix}
+            4 & 0 & -1 \\
+            0 & 5 & 0 \\
+            -1 & 0 & 2 \\
+            \end{bmatrix}$$
+
+$$\mu = \begin{bmatrix}
+          1 \\
+          -1 \\
+          2 \\
+          \end{bmatrix}$$
+          
+## (A)
+
+X1 given X3 = x3:
+          
+```{r}
+mu1 <- 1
+s11 <- 4
+s22 <- 2
+s12 <- -1
+MU <- s12 * s22^-1
+SIG <- s11 - s12*s22^-1*s12
+MU
+SIG
+```
+
+$$X_1 | X_3 = x_3 \sim N(-x_3/2 + 2, 3.5)$$
+
+## (B)
+
+X1 given X2 = x2 & X3 = x3:
+
+```{r}
+mu1 <- 1
+s11 <- 2
+s22 <- matrix(c(5, 0,
+                0, 2), ncol = 2, byrow = TRUE)
+s12 <- matrix(c(0, -1), ncol = 2, byrow = TRUE)
+
+MU <- s12 %*% solve(s22)
+SIG <- s11 - s12 %*% solve(s22) %*% t(s12)
+MU
+SIG
+```
+
+$$X_1 | X_2 = x_2, X_3 = x3 \sim N(-x_3/2 + 2, 1.5)$$
+
+# Task 8: Question 4.18
+
+```{r}
+X <- matrix(c(3, 6,
+              4, 4,
+              5, 7,
+              4, 7), ncol = 2, byrow = TRUE)
+mu <- matrix(colMeans(X), ncol = 1)
+mu
+n <- length(X[,1])
+S <- cov(X)
+(n - 1)/n *S
+```
+
+$$\hat{\mu} = \bar{X} = \begin{bmatrix} 4 \\ 6 \end{bmatrix}$$
+
+$$\hat{\Sigma} = \begin{bmatrix} 1/2 & 1/4 \\ 1/4 & 3/2 \\ \end{bmatrix}$$
+
+# Task 9: Question 4.19
+
+$$X_1, X_2,...,X_{20} \\
+n = 20 \\
+N_6(\mu, \Sigma)$$
+
+## (A)
+
+This is distributed as a chi-squared.
+
+$$(X_1 - \mu)'\Sigma^{-1}(X_1 - \mu) \sim \chi_6^2$$
+
+## (B)
+
+Discussed on page 174 (4-23) and result 4.13
+
+$$\bar{X} \\
+\sqrt{n}(\bar{X} - \mu)$$
+
+$$\bar{X} \sim N_6(\mu, \frac{1}{20}\Sigma) \\
+\sqrt{n}(\bar{X} - \mu) \sim N_6(0, \Sigma)$$
+
+## (C)
+
+Also found on (4-23) where (n-1)S is a Wishart:
+
+$$Z_i \sim N_6(0, \Sigma) \\
+W_6(19, \Sigma)$$
+
+# Task 10: Question 4.22
+
+$$X_1, X_2,...,X_{75} \\
+n = 75$$
+
+## (A)
+
+$$\bar{X} \sim N_p(\mu, \frac{1}{75}\Sigma) $$
+
+For large sample sizes as:
+
+$$n \rightarrow \infty$$
+
+Xbar converges onto mu as discussed on page 175.
+
+## (B)
+
+Similarly, from page 176, for n - p large:
+
+$$n(\bar{X} -\mu)'S^{-1}(\bar{X} - \mu) \sim \chi_p^2$$

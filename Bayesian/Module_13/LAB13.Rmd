@@ -1,0 +1,240 @@
+---
+title: "Lab 13"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(dplyr)
+library(tidyr)
+```
+
+
+# Task 1:
+
+```{r}
+paint <- read.csv("C:/Users/tcaal/Desktop/Bayesian/DBDA2Eprograms/PAINTWEAR.csv")
+head(paint)
+```
+
+```{r}
+df <- paint |>
+  pivot_longer(cols = c("PAINT1", "PAINT2", "PAINT3"),
+               names_to = "PAINT",
+               values_to = "VALUES")
+head(df)
+```
+
+From a classical analysis, the p-value of 0.04515 indicates the null hypothesis is rejected; there is a statistical difference in paint groups towards the wear. 
+
+```{r}
+ylm <- lm(VALUES ~ PAINT, df)
+anova(ylm)
+```
+
+From the script:
+
+```
+source("Jags-Ymet-Xnom1fac-MnormalHom-Example.R")
+```
+
+This script was initially ran under the assumption of normality and checked later to confirm each group is normally distributed. Additionally, since there was 3 groups and no interaction occuring, each of the 3 combinations were compared. 
+
+```
+paint <- read.csv("PAINTWEAR.csv")
+myDataFrame <- paint |>
+  pivot_longer(cols = c("PAINT1", "PAINT2", "PAINT3"),
+               names_to = "PAINT",
+               values_to = "VALUES")
+myDataFrame <- as.data.frame(myDataFrame)
+
+yName <- "VALUES"
+xName <- "PAINT"
+
+contrasts = list( 
+  list( c("PAINT1") , c("PAINT2") , compVal=0.0 , ROPE=c(-1,1) ) ,
+  list( c("PAINT1") , c("PAINT3") , compVal=0.0 , ROPE=c(-1,1) ) ,
+  list( c("PAINT2") , c("PAINT3") , compVal=0.0 , ROPE=c(-1,1) ) 
+)
+fileNameRoot = "PAINTWEARData-NormalHom-" 
+graphFileType = "eps" 
+```
+The prior assumption of normality appears correct in that the posterior predictive check appears to somewhat accurately mimic the trend of the data. Additionally, each of the three groups somewhat appear to be comparably distributed. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q15.png){}
+
+From the plots below, ySigma and the betas are well distributed with autocorrelation rapidly approaching 0, shrink factors at 1, and ESS values that are relatively high. aSigma doesn't appear as well though with some autocorrelation occurring and poor shrink factor values along with a rather low ESS of 2762. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q11.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q12.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q13.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q14.png){}
+
+In all instances of contrasts between individual groups, the ROPE is within the HDI indicating zero is a plausible difference of means. While this serves as a contrast to the classical analysis conducted above, it is worth noting that the p value of the classical analysis is close to the cutoff region established for alpha equaling 0.05. Additionally, it is interesting to note that groups PAINT1 to PAINT3 has the high end of the HDI relatively close to zero with the majority to the left of the ROPE. Visually, it appears that while the ROPE is a plausible value (equal means in these groups) the majority of the density is not localized to this region possibly correlating to why the classical approach and Bayesian approach might share some similar credibility. In general for all contrasts, the majority of the HDI is localized away from the ROPE. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q16.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q17.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q18.png){}
+
+Summary:
+
+```
+> #------------------------------------------------------------------------------- 
+> # Get summary statistics of chain:
+> summaryInfo = smryMCMC( mcm .... [TRUNCATED] 
+
+> show(summaryInfo)
+                       Mean      Median        Mode     ESS HDImass      HDIlow   HDIhigh CompVal
+b0               322.273419  322.257500  320.951485 11742.3    0.95  257.590000 386.81900      NA
+b[1] PAINT1      -70.793090  -70.009350  -65.150798  8727.1    0.95 -159.814000  12.22210      NA
+b[2] PAINT2       -8.941353   -8.593255   -3.614634 10889.3    0.95  -92.597100  68.06040      NA
+b[3] PAINT3       79.734443   80.035550   83.318022  9365.2    0.95  -10.725000 165.82100      NA
+m[1] PAINT1      251.480327  251.059000  246.551250  9530.2    0.95  146.560000 365.67400      NA
+m[2] PAINT2      313.332059  313.233500  316.456428 10451.3    0.95  214.815000 418.80200      NA
+m[3] PAINT3      402.007854  402.221500  402.028343 10350.3    0.95  289.634000 512.91700      NA
+aSigma           173.955242  131.293500   87.224324  2977.9    0.95    0.101158 463.41200      NA
+ySigma           177.596834  175.139500  172.686512 11032.2    0.95  130.682000 227.14100      NA
+PAINT1.v.PAINT2  -61.851738  -58.549100  -57.707738 10501.5    0.95 -209.877800  72.74855       0
+PAINT1.v.PAINT3 -150.527533 -151.906000 -161.991446  8479.4    0.95 -304.202000  10.55417       0
+PAINT2.v.PAINT3  -88.675795  -86.574295  -79.878729 10135.8    0.95 -236.475000  48.64416       0
+                PcntGtCompVal ROPElow ROPEhigh PcntLtROPE PcntInROPE PcntGtROPE
+b0                         NA      NA       NA         NA         NA         NA
+b[1] PAINT1                NA      NA       NA         NA         NA         NA
+b[2] PAINT2                NA      NA       NA         NA         NA         NA
+b[3] PAINT3                NA      NA       NA         NA         NA         NA
+m[1] PAINT1                NA      NA       NA         NA         NA         NA
+m[2] PAINT2                NA      NA       NA         NA         NA         NA
+m[3] PAINT3                NA      NA       NA         NA         NA         NA
+aSigma                     NA      NA       NA         NA         NA         NA
+ySigma                     NA      NA       NA         NA         NA         NA
+PAINT1.v.PAINT2     19.254545      -1        1   80.20000  1.0727273  18.727273
+PAINT1.v.PAINT3      3.381818      -1        1   96.46364  0.2909091   3.245455
+PAINT2.v.PAINT3     11.436364      -1        1   88.14545  0.6545455  11.200000
+
+> # Display posterior information:
+> plotMCMC( mcmcCoda , 
++           datFrm=myDataFrame , yName=yName , xName=xName ,
++           contrasts=contrast .... [TRUNCATED] 
+
+> #-------------------------------------------------------------------------------
+```
+
+# Task 2:
+
+```{r}
+gas <- read.csv("C:/Users/tcaal/Desktop/Bayesian/DBDA2Eprograms/GASTURBINE.csv")
+head(gas)
+```
+
+The classical analysis indicates a strong rejection of the null hypothesis, far stronger than that observed in the prior problem, concluding a difference in at least 1 or more groups of engines. 
+
+```{r}
+ylm <- lm(HEATRATE ~ ENGINE, gas)
+anova(ylm)
+```
+
+For the Bayesian analysis, the script assuming normality was initially ran although it was found that the robust script provided a more accurate portrayal of the data's distribution, accordingly:
+
+```
+source("Jags-Ymet-Xnom1fac-MrobustHet-Example.R")
+```
+
+```
+myDataFrame <- read.csv("C:/Users/tcaal/Desktop/Bayesian/DBDA2Eprograms/GASTURBINE.csv")
+
+xName <- "ENGINE"
+yName <- "HEATRATE"
+
+contrasts <- list(
+  list(c("Traditional"), c("Advanced"), compVal = 0, ROPE = c(-1,1)), 
+  list(c("Traditional"), c("Aeroderiv"), compVal = 0, ROPE = c(-1,1)), 
+  list(c("Aeroderiv"), c("Advanced"), compVal = 0, ROPE = c(-1,1))
+)
+
+fileNameRoot = "GASTURBINEData-NormalHom-" 
+graphFileType = "eps" 
+```
+
+The posterior predictive check shown below reiterates the point made above where the robust script more accurately demonstrates the true distribution of non-normal data. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q21.png){}
+
+aSigma appears somewhat poorly modeled where the ESS is low with relatively high autocorrelation and relatively poor parameter value iteration. The betas demonstrate good autocorrelation, shrinkage, density distribution, and parameter iteration although the ESS is moderately low at around 6000, Comparatively, ySigma, ySigmaMode, ySigmaSD, and nu all demonstrate good modeling and a high ESS with the exception of poor shrinkage observed in each of these. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q22.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q23.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q24.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q25.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q26.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q27.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q28.png){}
+
+When examining the difference of means in groups, Traditional vs Aeroderiv and Aeroderiv vs Advanced are observed to have the ROPE within the HDI concluding plausibility of equal means. Notably, a similar occurrence with the prior problem is seen hear where, for Aeroderiv vs Advanced, the lower end of the HDI is marginally close to zero when compared to the magnitude of the entire HDI range overall possibly observing that while zero is a plausible value, the majority of the density lies else where. The difference in Traditional vs Advanced is associated with an HDI that completely excludes the ROPE concluding a difference in means. Notably, the HDI is dramatically far with a range of 1200 to 2190. 
+
+Comparatively between a classical and Bayesian analysis, the classical approach concluded a rejection of the null hypothesis where in at least one group differed from another. This was supported in the Bayesian approach where, even though 2 pairs contained plausibly identical means, there was a definitive difference in means between Traditional and Advanced engine's heat rates. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q29.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q210.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_13\Q211.png){}
+
+Summary:
+
+```
+> #------------------------------------------------------------------------------- 
+> # Get summary statistics of chain:
+> summaryInfo = smryMCMC( mcm .... [TRUNCATED] 
+
+> show(summaryInfo)
+                               Mean     Median         Mode     ESS HDImass      HDIlow    HDIhigh
+b0                      11000.98233 11000.7000 11001.306924  6082.3    0.95 10338.60000 11666.8000
+b[1] Advanced           -1275.39831 -1274.0650 -1270.704688  6058.0    0.95 -1996.33000  -618.3700
+b[2] Aeroderiv            879.08164   878.6575   952.310427  5673.8    0.95  -390.92400  2163.5500
+b[3] Traditional          396.31667   397.5425   360.693458  7166.1    0.95  -308.54800  1063.8300
+m[1] Advanced            9725.58417  9722.2800  9723.641424 11000.0    0.95  9445.85000 10032.2000
+m[2] Aeroderiv          11880.06423 11882.0000 11912.765082  5985.0    0.95  9930.63000 13757.2000
+m[3] Traditional        11397.29988 11395.8000 11397.826936 11338.0    0.95 10960.70000 11825.8000
+aSigma                   2146.49310  1712.9700  1190.793954   648.3    0.95   365.85900  5112.1900
+ySigma[1] Advanced        606.27678   594.3750   581.343954 11734.1    0.95   352.39700   882.7130
+ySigma[2] Aeroderiv      2582.13386  2417.7350  2251.614302 10520.8    0.95  1195.80000  4387.2800
+ySigma[3] Traditional    1148.15213  1149.7600  1146.045903 11000.0    0.95   730.32000  1540.1800
+nu                         21.89091    12.4723     5.564818 10468.3    0.95     1.40738    72.3908
+ySigmaMode                980.64192   895.9820   770.929940 11000.0    0.95     7.07612  2086.7700
+ySigmaSD                 1915.50733  1490.2850   932.194461  9068.4    0.95   272.98400  4807.4400
+Traditional.v.Advanced   1671.71499  1668.4280  1672.393421 11000.0    0.95  1202.66100  2194.3890
+Traditional.v.Aeroderiv  -482.76497  -472.3260  -371.864414  5864.3    0.95 -2470.77800  1403.0290
+Aeroderiv.v.Advanced     2154.47995  2152.2260  2103.057800  6016.9    0.95   180.38200  4049.2600
+                        CompVal PcntGtCompVal ROPElow ROPEhigh PcntLtROPE  PcntInROPE PcntGtROPE
+b0                           NA            NA      NA       NA         NA          NA         NA
+b[1] Advanced                NA            NA      NA       NA         NA          NA         NA
+b[2] Aeroderiv               NA            NA      NA       NA         NA          NA         NA
+b[3] Traditional             NA            NA      NA       NA         NA          NA         NA
+m[1] Advanced                NA            NA      NA       NA         NA          NA         NA
+m[2] Aeroderiv               NA            NA      NA       NA         NA          NA         NA
+m[3] Traditional             NA            NA      NA       NA         NA          NA         NA
+aSigma                       NA            NA      NA       NA         NA          NA         NA
+ySigma[1] Advanced           NA            NA      NA       NA         NA          NA         NA
+ySigma[2] Aeroderiv          NA            NA      NA       NA         NA          NA         NA
+ySigma[3] Traditional        NA            NA      NA       NA         NA          NA         NA
+nu                           NA            NA      NA       NA         NA          NA         NA
+ySigmaMode                   NA            NA      NA       NA         NA          NA         NA
+ySigmaSD                     NA            NA      NA       NA         NA          NA         NA
+Traditional.v.Advanced        0     100.00000      -1        1   0.000000 0.000000000  100.00000
+Traditional.v.Aeroderiv       0      30.52727      -1        1  69.472727 0.045454545   30.48182
+Aeroderiv.v.Advanced          0      98.45455      -1        1   1.536364 0.009090909   98.45455
+
+> # Display posterior information:
+> plotMCMC( mcmcCoda , 
++           datFrm=myDataFrame , yName=yName , xName=xName ,
++           contrasts=contrast .... [TRUNCATED] 
+
+> #------------------------------------------------------------------------------- 
+```
+

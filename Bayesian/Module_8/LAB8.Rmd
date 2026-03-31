@@ -1,0 +1,274 @@
+---
+title: "Lab 8"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(MYREAD)
+library(readxl)
+library(dplyr)
+```
+
+
+# Task 1: Exercise 15.1
+
+## (A)
+
+Predicted variable: average performance by public high school students on the SAT 
+Scale type: Metric (SAT score has a natural zero point)
+
+Predictor variable(s): Money spent per pupil by state and percentage of eligible students actually took the exam
+Scale type(s): Money spent and percentage of eligible students is metric
+
+Cell from Table 15.3: Metric predictor with multiple metric predictors is Chapter 18 for "Multiple Linear Regression"
+
+## (B)
+
+Predictor variable: Perceived similarity of simple geometric patterns, specifically the number of transformations needed to get from one pattern to the other
+Scale type: Metric
+
+Predicted variable(s): Rated pairs of patterns for how similar the patterns appeared (from 1 - 7)
+Scale type(s): Ordinal
+
+Cell from Table 15.3: Chapter 23 
+
+## (C)
+
+Predicted variable: Longevity of rats (in days)
+Scale type: Metric
+
+Predictor variable(s): Rat's diet (fed freely or low calorie)
+Scale type(s): Nominal 
+
+Cell from Table 15.3: Chapter 16 "Two group scale"
+
+## (D)
+
+Predicted variable: Tar content (milligrams)
+Scale type: Metric
+
+Predictor variable(s): Weight of cigarette
+Scale type(s): Metric
+
+Cell from Table 15.3: Metric to single group metric is chapter 16 "Simple Linear Regression"
+
+## (E)
+
+Predicted variable: Gender
+Scale type: Nominal, specifically dichotomous
+
+Predictor variable(s): Height and Weight
+Scale type(s): Both are Metric
+
+Cell from Table 15.3: Chapter 21 "Logistic Regression"
+
+## (F)
+
+Predicted variable: Agree or Disagree on the statement: "The United States needs a federal health care plan with a public option"
+Scale type: Nominal (dichotomous)
+
+Predictor variable(s): Political party affiliation
+Scale type(s): Nominal 
+
+Cell from Table 15.3: Chapter 22 "Logistic Regression"
+
+# Task 2: Exercise 15.2
+
+**At least 6 cells spanning 3 different rows**
+
+## Chapter 17: Metric to metric single predictor simple linear regression
+
+A simple linear regression model comprised of predicting the critical temperature of a superconductor (Metric predicted variable) was analyzed using thermal conductivity (metric predictor variable). 
+
+Citation:
+
+Babu, R. V., Ayyappan, G., & Kumaravel, A. (2020). Comparison of linear regression and simple linear regression for critical temperature of semiconductor. Indian J. Comput. Sci. Eng., 10, 177-183.
+
+## Chapter 18: Metric to metric multiple predictors multiple linear regression
+
+Soil absorption coefficients (metric predicted variable) for polar molecules was modeled using several quantum chemical descriptors (metric predictor variables) using multiple linear regression. 
+
+Citation:
+
+M. Müller, Quantum chemical modelling of soil sorption coefficients: Multiple linear regression models,Chemosphere,
+Volume 35, Issues 1–2,1997,Pages 365-377,ISSN 0045-6535,https://doi.org/10.1016/S0045-6535(97)00162-8.
+(https://www.sciencedirect.com/science/article/pii/S0045653597001628)
+
+## Chapter 19: Metric to nominal single factor one-way ANOVA
+
+Concentrations of hydrocarbons via gas chromatography (metric predicted variable) was tested using 3 different methods (nominal single factor predictor variable) using a one-way ANOVA.
+
+Citation:
+
+Russell D. Barrows, Quantitative Comparison of Three Standardization Methods Using a One-Way ANOVA for Multiple Mean Comparisons,Journal of Chemical Education 2007 84 (5), 839, DOI: 10.1021/ed084p839
+
+## Chapter 20: Metric to nominal multifactor ANOVA
+
+The tyrosine and acid-soluble nitrogen of a cheese produced using a specific milk (metric predicted variable) was analyzed using a two-way anova correlating it's relationship to breed of cow and ripening time (both nominal predictor variable).
+
+Citation:
+
+Jaster, H., Judacewski, P., RIBEIRO, J. C. B., ZIELINSKI, A. A. F., Demiate, I. M., Los, P. R., ... & Nogueira, A. (2018). Quality assessment of the manufacture of new ripened soft cheese by Geotrichum candidum: physico-chemical and technological properties. Food Science and Technology, 39(1), 50-58.
+
+## Chapter 21: Metric to nominal single factor logistic regression (Row 2)
+
+The probability of passing a chemistry course, associated with 2 different instructors (dichotomous predicted variable) was determined based on the test scores (metric predictor variable) using a logistic regression model.
+
+Citation:
+
+Jason C. Legg, Thomas J. Greenbowe, and Margaret J. Legg
+Journal of Chemical Education 2001 78 (8), 1117
+DOI: 10.1021/ed078p111
+
+## Chapter 22: Logistic regression for multiple factors (Row 3)
+
+Categories of probabilities associated with observing sediment toxicity (correlating to a nominal predicted variable) were modeled using contaminate chemical gradients (correlating as the metric predictor variable). 
+
+Citation:
+
+L. Jay Field, Donald D. MacDonald, Susan B. Norton, Christopher G. Ingersoll, Corinne G. Severn, Dawn Smorong, Rebekka Lindskoog, Predicting amphipod toxicity from sediment chemistry using logistic regression models, Environmental Toxicology and Chemistry, Volume 21, Issue 9, 1 September 2002, Pages 1993–2005, https://doi.org/10.1002/etc.5620210929
+
+
+# Task 3
+
+```{r}
+fire <- myread("FIREDAM.xls")
+head(fire)
+```
+
+## (A)
+
+Section: Read
+
+## (B)
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_8\DOODLE.png){}
+
+## (C)
+
+**Pretty Print**
+
+```
+model{
+	for( i in 1 : 15 ) {
+		DAMAGE[i] ~ dnorm(mu[i], tau)
+		mu[i] <- beta0 + beta1 * DISTANCE[i]
+	}
+	beta0 ~ dnorm(0, 0.001)
+	beta1 ~ dnorm(0, 0.001)
+	tau ~ dgamma(0.001, 0.001)
+	sigma <- 1 / sqrt(tau)
+}
+```
+
+**Complete Segment**
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_8\BUGS.png){}
+
+## (D)
+
+**Results**
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_8\RESULTS.png){}
+
+**Entire Code**
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_8\MCMC.png){}
+
+## (E)
+
+The code ran was from the following script provided from JK with an adjustment made on the example to run the firedam data frame.
+
+```
+source("Jags-Ymet-Xmet-Mrobust-Example.R)
+
+# Example for Jags-Ymet-Xmet-Mrobust.R 
+#------------------------------------------------------------------------------- 
+# Optional generic preliminaries:
+graphics.off() # This closes all of R's graphics windows.
+rm(list=ls())  # Careful! This clears all of R's memory!
+#------------------------------------------------------------------------------- 
+# Load data file and specity column names of x (predictor) and y (predicted):
+#myData = read.csv( file="HtWtData30.csv" )
+myData = read.csv("C:/Users/tcaal/Desktop/Bayesian/Module_8/FIREDAM.csv")
+#xName = "height" ; yName = "weight"
+xName = "DISTANCE" ; yName = "DAMAGE"
+fileNameRoot = "HtWtData30-Jags-" 
+#............................................................................
+# Load data file and specity column names of x (predictor) and y (predicted):
+# myData = read.csv( file="HtWtData300.csv" )
+# xName = "height" ; yName = "weight"
+# fileNameRoot = "HtWtData300-Jags-" 
+#............................................................................
+graphFileType = "eps" 
+#------------------------------------------------------------------------------- 
+# Load the relevant model into R's working memory:
+source("Jags-Ymet-Xmet-Mrobust.R")
+#------------------------------------------------------------------------------- 
+# Generate the MCMC chain:
+#startTime = proc.time()
+mcmcCoda = genMCMC( data=myData , xName=xName , yName=yName , 
+                    numSavedSteps=20000 , saveName=fileNameRoot )
+#stopTime = proc.time()
+#duration = stopTime - startTime
+#show(duration)
+#------------------------------------------------------------------------------- 
+# Display diagnostics of chain, for specified parameters:
+parameterNames = varnames(mcmcCoda) # get all parameter names
+for ( parName in parameterNames ) {
+  diagMCMC( codaObject=mcmcCoda , parName=parName , 
+            saveName=fileNameRoot , saveType=graphFileType )
+}
+#------------------------------------------------------------------------------- 
+# Get summary statistics of chain:
+summaryInfo = smryMCMC( mcmcCoda , 
+                        compValBeta1=0.0 , ropeBeta1=c(-0.5,0.5) ,
+                        saveName=fileNameRoot )
+show(summaryInfo)
+# Display posterior information:
+plotMCMC( mcmcCoda , data=myData , xName=xName , yName=yName , 
+          compValBeta1=0.0 , ropeBeta1=c(-0.5,0.5) ,
+          pairsPlot=TRUE , showCurve=FALSE ,
+          saveName=fileNameRoot , saveType=graphFileType )
+#------------------------------------------------------------------------------- 
+
+```
+
+The only figure provided shows the distribution for beta 0, beta 1, and as far as we are concerned sigma. The HDI for both beta 0 and beta 1 resemble that of the output from Openbugs while the mode is almost identical to the mean of the output. The calculation following the figure shows the conversion of the lower and upper HDI limit values along with the mode to demonstrate how they resemble that of the Openbugs output. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_8\betas.png){}
+```{r}
+Lower <- (1/1.53)^2
+Lower
+Upper <- (1/3.69)^2
+Upper
+mode <- (1/2.27)^2
+mode
+```
+
+
+## (F)
+
+```{r}
+ylm <- lm(DAMAGE~DISTANCE, fire)
+summary(ylm)
+```
+
+## (G)
+
+The value for beta_0 from a the linear model is 10.2779, from the openBugs output a mean of 10.24 was observed yielding almost identical values. Similarly, the linear model produced a beta 1 value of 4.9193 while the openBugs output had a mean of 4.931 which is almost identical too. The residual standard error from the linear model is 2.316 is associated with sigma (standard deviation). When converted to tau, this yields a value of 0.186433 which is almost identical to the tau output of 0.185. Overall, a bayesian approach, under these conditions, is almost identical to the linear model. 
+
+```{r}
+sigma <- 2.316
+(1/2.316)^2
+```
+

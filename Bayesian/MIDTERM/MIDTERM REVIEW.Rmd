@@ -1,0 +1,26 @@
+---
+title: "Midterm Review"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# R Functions 
+
+# Beta Function
+
+# Posterior of Coin
+
+# p(D) Issues
+
+# ROPE & Hypothesis Testing
+
+# HDI Versus ETI
+

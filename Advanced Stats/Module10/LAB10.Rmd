@@ -1,0 +1,403 @@
+---
+title: "Lab 10"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(JWREAD)
+library(ggplot2)
+```
+
+
+# Question 1: Exercise 8.6
+
+```{r}
+df <- jwread("P1-4.DAT")
+df <- df[,-3]
+mu <- colMeans(df)
+mu <- matrix(mu, ncol = 1)
+mu
+S <- cov(df)
+S
+```
+
+## (A)
+
+```{r}
+df <- as.matrix(df)
+e <- eigen(S)
+evec <- e$vectors
+evec
+pr <- prcomp(S, center = FALSE)
+pr
+summary(pr)
+princomp(df)
+```
+
+
+## (B)
+
+The proportion of total sample variance from the first principle component accounts for 99.8%.
+
+```{r}
+lam <- e$values
+lam[1]/sum(lam)
+```
+
+## (C)
+
+```{r}
+n <- dim(df)[1]
+distance <- matrix(nrow = n)
+for (i in 1:n){
+  distance[i,] <- t(df[i,] - mu) %*% solve(S) %*% (df[i,] - mu)
+}
+  
+limit <- qchisq(0.5, df = 2)
+c <- sqrt(limit)
+e <- eigen(S)
+vec <- e$vectors
+eig <- sqrt(e$values)
+a <- c * eig[1]
+b <- c * eig[2]
+phi <- atan(vec[,1][2] / vec[,1][1])
+t <- seq(0, 2 * pi, length=(1000)) 
+x <- mu[1] + a * cos(t) * cos(phi) - b * sin(t) * sin(phi)
+y <- mu[2] + a * cos(t) * sin(phi) + b * sin(t) * cos(phi)
+plot(x,y,type = "l", col='purple', xlab = "X1", ylab = "X2", main = "50% Constant Density Contour", lwd = 2.2)
+points(df[,1],df[,2], pch = 16, cex = 0.7, col = 'orange')
+```
+
+![](C:\Users\tcaal\Downloads\20250316_142417.jpg){}
+
+## (D)
+
+The first principle component is positively correlated with a value of 1 while, when k = 2, a slightly less positive correlation is observed with a value of 0.686.
+
+```{r}
+R <- cor(df)
+R
+```
+
+# Question 2: Exercise 8.10
+
+## (A)
+
+```{r}
+df <- jwread("T8-4.DAT")
+df <- as.matrix(df)
+S <- cov(df)
+S
+e <- eigen(S)
+e
+pr <- prcomp(S, center = FALSE)
+pr
+summary(pr)
+princomp(df)
+```
+
+## (B)
+
+The first three principle components account for 89.88% of the variance; this observation was discussed above using the prcomp function as well. These correspond to JP Morgan, Citibank, and Wells Fargo contributing the majority to the data set. 
+
+```{r}
+val <- e$values
+(val[1] + val[2] + val[3])/sum(val)
+```
+
+
+## (C)
+
+```{r}
+df <- jwread("T8-4.DAT")
+n <- length(df$V1)
+p <- 5
+z <- qnorm(1 - .1/2)
+lambda <- matrix(ncol = 2, nrow = 3)
+for (i in 1:3){
+  lambda[i,1] <- val[i]/(1 + z * sqrt(2/(n*p)))
+  lambda[i,2] <- val[i]/(1 - z * sqrt(2/(n*p)))
+}
+lambda
+```
+
+## (D)
+
+From parts a-c, along with the plot shown below, the first 3 principle components account for majority of the variance. From the scree plot, the elbow begins to form dramatically right after the second to third principle component, as discussed above, the first three principle components contribute 89.88% to the variance although the first 2 components alone contribute over 75%. This indicates that the data can be summarized in less than five dimensions. 
+
+```{r}
+data <- data.frame(
+  Comp = 1:length(pr$sdev),
+  Var = pr$sdev^2 / sum(pr$sdev^2)
+)
+
+ggplot(data, aes(x = Comp, y = Var)) +
+  geom_line() +
+  geom_point() +
+  xlab("Principal Components") +
+  ylab("Proportion of Variance")
+```
+
+# Question 3: Exercise 8.12
+
+From the data shown below, depending on whether or not you use the S or R matrix, a significant difference in principle component analysis is observed. In the case of the S plot, the first principle component is associated with the majority of the variance (calculated as 87.3%) while the eigenvectors produced for the R matrix has the first principle component accounting for approximately 33% of the variance. 
+
+Conservatively, at three dimensions, it is already apparent that the first three components in relation to the S plot are sufficient to describe the majority of the variance. When related to the R plot, the first 3 components contain 70% of the variance and appears somewhat sufficient to summarize the data. This conclusion is visually supported in the scree plots below corresponding the the S and R matrices, respectively, where the prior statements are observed. 
+
+In the context of the problem, the first three principle components correspond to wind, solar radiation, and carbon monoxide which appear to be the primary contributors to air-pollution as it pertains to the data collected in the problem. Accordingly, from the principle components, these three variables account for the majority of the varability and best describe the data set. 
+
+```{r}
+df <- jwread("T1-5.DAT")
+df <- as.matrix(df)
+S <- cov(df)
+pr <- prcomp(S, center = FALSE)
+summary(pr)
+vals <- e$values
+vec <- e$vectors
+R <- cor(df)
+pr <- prcomp(R, center = FALSE)
+summary(pr)
+eigen(S)$values
+eigen(R)$values
+```
+
+```{r}
+e <- eigen(S)$values
+e[1]/sum(e)
+e2 <- eigen(R)$values
+e2[1]/sum(e2)
+(e2[1] + e2[2] + e2[3])/sum(e2)
+```
+
+```{r}
+pr <- prcomp(S, center = FALSE)
+data <- data.frame(
+  Comp = 1:length(pr$sdev),
+  Var = pr$sdev^2 / sum(pr$sdev^2)
+)
+
+ggplot(data, aes(x = Comp, y = Var)) +
+  geom_line() +
+  geom_point() +
+  xlab("Principal Components") +
+  ylab("Proportion of Variance") +
+  ggtitle("Scree Plot: S Matrix")
+
+pr <- prcomp(R, center = FALSE)
+data <- data.frame(
+  Comp = 1:length(pr$sdev),
+  Var = pr$sdev^2 / sum(pr$sdev^2)
+)
+
+ggplot(data, aes(x = Comp, y = Var)) +
+  geom_line() +
+  geom_point() +
+  xlab("Principal Components") +
+  ylab("Proportion of Variance") +
+  ggtitle("Scree Plot: R Matrix")
+```
+
+# Question 4: Exercise 8.14
+
+```{r}
+df <- jwread("T5-1.DAT")
+head(df)
+```
+
+```{r}
+df <- as.matrix(df)
+R <- cor(df)
+R
+pr <- prcomp(R, center = FALSE)
+pr
+summary(pr)
+(eigen(R))$values
+```
+
+```{r}
+coef <- pr$x
+yi <- matrix(ncol = 3, nrow = length(df[,1]))
+for (i in 1:3){
+  yi[,i] <- coef[1,i] * (df[,1] - mean(df[,1])) + coef[2,i] * (df[,2] - mean(df[,2])) + coef[3,i] * (df[,3] - mean(df[,3]))
+}
+
+```
+
+The analysis of each of the individual QQ plots potentially reveals data points that could be suspect, in the case of the first QQ plot associated with the variable sweat rate, the last 2 points appear to deviate somewhat from the linear fit. This is also observed in the center of the plot although in each of these instances, the points aren't deviating substantially from the linear fit. 
+
+In the case of the second variable associated with sodium content, the largest deviation associated with a suspected point is the initial value and some relative points in the middle although, again, like the first variable these aren't deviating substantially.
+
+A similar conclusion was made for the third variable (potassium content) where there was some points approximately around the center along with the last point deviating somewhat although not substantially from the linear fit. 
+
+It is worth noting that the first two principle components account for approximately 87% of the variance and the analysis and contributions of said variables appear far more relevant than the conclusions drawn regarding the third principle component. 
+
+```{r}
+n <- length(df[,1])
+q <- qnorm((1:n - 0.5)/n, 0, 1)
+mat <- cbind(sort(yi[,1]), q)
+mat <- data.frame(mat)
+plt <- mat |>
+  ggplot(aes(x = q, y = V1)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~ x) +
+  ggtitle("Q-Q Plot: Sweat Data (X1 - sweat rate)") +
+  xlab("Theoretical Quantiles") +
+  ylab("Experimental Quantiles")
+plt
+```
+
+```{r}
+mat <- cbind(sort(yi[,2]), q)
+mat <- data.frame(mat)
+plt <- mat |>
+  ggplot(aes(x = q, y = V1)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~ x) +
+  ggtitle("Q-Q Plot: Sweat Data (X1 - sodium content)") +
+  xlab("Theoretical Quantiles") +
+  ylab("Experimental Quantiles")
+plt
+```
+
+```{r}
+mat <- cbind(sort(yi[,3]), q)
+mat <- data.frame(mat)
+plt <- mat |>
+  ggplot(aes(x = q, y = V1)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~ x) +
+  ggtitle("Q-Q Plot: Sweat Data (X1 - potassium content)") +
+  xlab("Theoretical Quantiles") +
+  ylab("Experimental Quantiles")
+plt
+```
+
+```{r}
+v <- (eigen(R))$values
+(v[1] + v[2])/sum(v)
+```
+
+# Question 5: Exercise 8.26
+
+```{r}
+df <- jwread("T4-6.DAT")
+head(df)
+```
+
+## (A)
+
+Visually, from the scree plots produced below, the observed "elbow" occurs after the second principle component of the S matrix and dramatically changes again after the fifth component. In the case of the R matrix, the third principle component marks the change into the observed "elbow". From eigenvalues, using the observations made from the scree plots, an ironic observation was made where a virtually identical percentage is associated with the combination of the first 2 principle components of the S matrix contributing approximately 70% to the total variance and the first 3 principle components of the R matrix also contributing approximately 70% to the variance. Adding an additional principle component increased the contributing variance for the first 3 components for the S matrix to 86.55% and 82.5% for the R matrix concluding that the majority of the variance can be accounted for in roughly 3-4 dimensions. 
+
+```{r}
+df <- as.matrix(df)
+S <- cov(df)
+R <- cor(df)
+
+prs <- prcomp(S, center = FALSE)
+prr <- prcomp(R, center = FALSE)
+es <- eigen(S)
+er <- eigen(R)
+
+prs
+prr
+es$values
+er$values
+```
+
+```{r}
+n <- length(prs$sdev)
+data <- data.frame(
+  Comp = 1:n,
+  Var = prs$sdev^2 / sum(prs$sdev^2)
+)
+
+ggplot(data, aes(x = Comp, y = Var)) +
+  geom_line() +
+  geom_point() +
+  xlab("Principal Components") +
+  ylab("Proportion of Variance") +
+  ggtitle("Scree Plot: S Matrix")
+
+data <- data.frame(
+  Comp = 1:n,
+  Var = prr$sdev^2 / sum(prr$sdev^2)
+)
+
+ggplot(data, aes(x = Comp, y = Var)) +
+  geom_line() +
+  geom_point() +
+  xlab("Principal Components") +
+  ylab("Proportion of Variance") +
+  ggtitle("Scree Plot: R Matrix")
+```
+
+```{r}
+sval <- es$values
+rval <- er$values
+(sval[1] + sval[2])/sum(sval)
+(rval[1] + rval[2] + rval[3])/sum(rval)
+(sval[1] + sval[2] + sval[3])/sum(sval)
+(rval[1] + rval[2] + rval[3] + rval[4])/sum(rval)
+```
+
+
+
+## (B)
+
+From the conclusions made above, in the context of the S matrix, the primary contributors are the variables independence, support, and benevolence towards the teenagers' psychological test. For the R matrix, these sample principle components were associated with contributing a large degree to variance along with the fourth variable conformity. This then infers that leadership wasn't a large contributing factor to the variance compared to the other principle components.
+
+## (C)
+
+In the case of the first two principle components, in the context of the S matrix, there appears to be 2 notable outliers in the bottom left corner. For the R matrix, two outliers also appeared in a similar location along with some data points that somewhat appear to be outliers on the left edge and 2 more points are the far right side. Apart from the outliers, there appears to be no notable pattern or grouping. 
+
+```{r}
+coef <- prs$x
+yi <- matrix(ncol = 2, nrow = length(df[,1]))
+for (i in 1:2){
+  yi[,i] <- coef[1,i] * (df[,1] - mean(df[,1])) + coef[2,i] * (df[,2] - mean(df[,2])) + coef[3,i] * (df[,3] - mean(df[,3]))
+}
+
+plot(yi[,2], yi[,1], 
+     xlab = "y2", ylab = "y1",
+     main = "y2 to y1 for S Matrix",
+     pch = 16, cex = 1, col = 'blue')
+
+coef <- prr$x
+yi <- matrix(ncol = 2, nrow = length(df[,1]))
+for (i in 1:2){
+  yi[,i] <- coef[1,i] * (df[,1] - mean(df[,1])) + coef[2,i] * (df[,2] - mean(df[,2])) + coef[3,i] * (df[,3] - mean(df[,3]))
+}
+
+plot(yi[,2], yi[,1],
+     xlab = "y2", ylab = "y1",
+     main = "y2 to y1 for R Matrix",
+     pch = 16, cex = 1, col = 'red')
+```
+
+## (D)
+
+The 95% confidence intervals for lambda 1 for the S and R matrix are shown below.
+
+```{r}
+n <- dim(df)[1]
+z <- qnorm(1 - 0.05/2)
+CI_lambdaS <- matrix(ncol = 2, nrow = 1)
+CI_lambdaS[1,1] <- sval[1]/(1 + z * sqrt(2/(n)))
+CI_lambdaS[1,2] <- sval[1]/(1 - z * sqrt(2/(n)))
+CI_lambdaS
+
+CI_lambdaR <- matrix(ncol = 2, nrow = 1)
+CI_lambdaR[1,1] <- rval[1]/(1 + z * sqrt(2/(n)))
+CI_lambdaR[1,2] <- rval[1]/(1 - z * sqrt(2/(n)))
+CI_lambdaR
+```
+

@@ -1,0 +1,396 @@
+---
+title: "Lab 12"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(JWREAD)
+```
+
+
+# Task 1: Exercise 9.8
+
+This resembles that of example 9.5 where one of the loadings is nearly 1 leading to a specific variance of 0 (in the case of the factanal function, the loading comes out to 0.998 so that the specific variance isn't exactly 0 or below zero). 
+
+```{r}
+sigma <- matrix(c(1, 0.4, 0.9,
+                  0.4, 1, 0.7,
+                  0.9, 0.7, 1), ncol = 3, byrow = TRUE)
+
+fa <- factanal(covmat = sigma,
+         factors = 1,
+         rotation = "none")
+fa
+```
+
+*By Hand:*
+
+$$\Sigma = \begin{bmatrix}
+            l_{11}^2 + \Psi_1 & l_{11}l_{21} & l_{11}l_{31} \\
+            l_{21}l_{11} & l_{21}^2 + \Psi_2 & l_{21}l_{31} \\
+            l_{31}l_{11} & l_{31}l_{21} & l_{31}^2 + \Psi_3 \\
+            \end{bmatrix}$$
+            
+Since:
+
+$$\Sigma = LL' + \Psi$$
+
+
+By hand, the calculated loadings produce a Heywood case where the specific variance is below 0. 
+
+```{r}
+l2131 <- 0.7
+l21_l31 <- 0.4/0.9
+l31 <- sqrt(0.7 / l21_l31)
+l21 <- l2131 / l31
+l11 <- 0.4 / l21
+
+L <- matrix(c(l11,
+              l21,
+              l31), ncol = 1)
+L
+
+1 - L^2
+```
+
+# Task 2: Exercise 9.10
+
+```{r}
+R <- matrix(c(1, 0.505, 0.569, 0.602, 0.621, 0.603,
+              0.505, 1, 0.422, 0.467, 0.482, 0.45,
+              0.569, 0.422, 1, 0.926, 0.877, 0.878,
+              0.602, 0.467, 0.926, 1, 0.874, 0.894,
+              0.621, 0.482, 0.877, 0.874, 1, 0.937,
+              0.603, 0.45, 0.878, 0.894, 0.937, 1), ncol = 6, byrow = TRUE)
+R
+```
+
+```{r}
+fa <- factanal(covmat = R,
+              factors = 3,
+              rotation = "none")
+fa
+```
+
+## (A)
+
+```{r}
+fa$uniquenesses
+```
+
+## (B)
+
+```{r}
+commun <- 1 - fa$uniquenesses
+commun
+```
+
+## (C)
+
+For R:
+
+$$Proportion = \frac{\lambda_i}{p}$$
+
+Shown below was 2 different approaches, either dividing by the dimension "p" or doing a cumulative sum over the lambdas; in either case identical values were achieved except using "cumsum" added the prior value creating a running total. 
+
+```{r}
+e <- eigen(R)
+lambda <- e$values 
+for (i in 1:6){
+  print(lambda[i]/6)
+}
+
+cumsum(lambda)/sum(lambda)
+```
+
+```{r}
+resid <- function(mat, m, rotate){
+  p <- dim(R)[2]
+  fa <- factanal(covmat = mat,
+                 factors = m,
+                 rotation = rotate)
+  L <- matrix(fa$loadings, ncol = m)
+  Psi <- matrix(0, nrow = p, ncol = p)
+  for (i in 1:p){
+  Psi[i, i] <- fa$uniquenesses[i]
+  }
+  residual <- R - L %*% t(L) - Psi
+  
+  list(Residual = residual,
+       LLp = L %*% t(L),
+       Psi = Psi)
+}
+```
+
+```{r}
+resid(mat = R,
+      m = 3,
+      rotate = 'none')
+```
+
+# Task 3: Exercise 9.11
+
+```{r}
+varimaxFun <- function(mat, m){
+  p <- dim(mat)[2]
+  fa <- factanal(covmat = mat, 
+                 factors = m,
+                 rotation = "none")
+  Psi <- matrix(0, nrow = p, ncol = p)
+  for (i in 1:p){
+  Psi[i, i] <- fa$uniquenesses[i]
+  }
+  h <- 1 - fa$uniquenesses
+  L <- matrix(fa$loadings, ncol = m)
+  favar <- factanal(covmat = mat,
+                  factors = m,
+                  rotation = "varimax")
+  varimax <-matrix(favar$loadings, ncol = m)
+  rot <- matrix(ncol = 1, nrow = m)
+  unrot <- matrix(ncol = 1, nrow = m)
+  
+  for(i in 1:m){
+  rot[i,] <- sum(varimax[,i]) - sum(varimax[,i])^2/p
+  unrot[i,] <- sum(L[,i]) - sum(L[,i])^2/p
+  }
+  
+  list(L = L,
+       h = h,
+       Psi = Psi,
+       varimax = varimax,
+       V_unrotated = unrot,
+       V_rotated = rot,
+       sum_unrot = sum(unrot)/p,
+       sum_rot = sum(rot)/p)
+}
+```
+
+The loading factors for the rotation are larger than the non-rotated loadings which intuitively makes sense since we are dividing by a value less than 1. The variances of scaled loadings per factor are shown along with the sum of said values divided by p. Overall, the sum of the unrotated is smaller.
+
+In the case of the non-rotated loading factors, all 6 variables loaded heavier for the first factor. When rotated, 1,2, 5, and 6 loaded heavier on the first while 3 and 4 loaded heavier on the second factor. Interestingly, 3 and 4 are the femur and tibia bones which are located in the leg while 1,2, 5, and 6 correspond to skull length, skull breadth, humerus length, and ulna length which are related to the head and arms. 
+
+```{r}
+varimaxFun(mat = R,
+           m = 3)
+```
+
+# Task 4: Exercise 9.18
+
+```{r}
+R <- matrix(c(1, 0.4919, 0.2636, 0.4653, -0.2277, 0.0652,
+              0.4919, 1, 0.3127, 0.3506, -0.1917, 0.2045,
+              0.2635, 0.3127, 1, 0.4108, 0.0647, 0.2493,
+              0.4653, 0.3506, 0.4108, 1, -0.2249, 0.2293,
+              -0.2277, -0.1917, 0.0647, -0.2249, 1, -0.2144,
+              0.0652, 0.2045, 0.2493, 0.2293, -0.2144, 1), ncol = 6, byrow = TRUE)
+R
+```
+
+## (A)
+
+```{r}
+df <- R[1:4,1:4]
+df
+```
+
+From the principle component analysis, the majority of various is explained by the first 2 variables. 
+
+```{r}
+prcomp(df)
+princomp(df)
+```
+
+```{r}
+myFPC <- function(mat, m){
+  p <- dim(mat)[1]
+  e <- eigen(mat)
+  vec <- e$vectors
+  val <- e$values
+  L <- matrix(nrow = p, 
+              ncol = p)
+  
+  for(i in 1:p){
+    L[,i] <- vec[,i] * sqrt(val[i])
+  }
+  
+  list(L = L[,1:m],
+       cprop = cumsum(val)/sum(val))
+}
+```
+
+### (m = 1)
+
+```{r}
+myFPC(mat = df,
+      m = 1)
+```
+
+### (m = 2)
+
+From the analysis, the non-rotated data is weighted heavier consistently for the first factor. 
+
+```{r}
+myFPC(mat = df,
+      m = 2)
+```
+
+## (B)
+
+### (m = 1)
+
+```{r}
+factanal(covmat = df,
+         factors = 1,
+         rotation = "none")
+```
+
+### (m = 2)
+
+Error displayed when attempting to run 2 factors for a matrix of this size. 
+
+```
+factanal(covmat = df,
+         factors = 2,
+         rotation = "none")
+```
+
+## (C)
+
+### (For part A)
+
+
+```{r}
+L <- myFPC(mat = df,
+      m = 2)$L
+L
+
+Psi <- diag(df - L %*% t(L))
+Psi
+
+commun <- 1 - Psi
+commun
+```
+
+After rotating, variables 1, 2, and 4 are weighted heavier on the first factor while only variable 3 is weighted more so on the second factor. I know nothing about fish but x3 is smallmouth bass while x1, x2, and x4 are Bluegill, Black Crappie, and Largemouth bass. 
+
+```{r}
+rotated_loadings_m1 <- L[,1] / sqrt(commun)
+rotated_loadings_m1
+rotated_loadings_m2 <- L[,2] / sqrt(commun)
+rotated_loadings_m2
+```
+
+### (For part B)
+
+m = 1:
+
+```{r}
+factanal(covmat = df,
+         factors = 1,
+         rotation = "varimax")
+```
+
+m = 2:
+
+Also doesn't rotate here since 2 factors produces an error for a 4 variable matrix. 
+
+```
+factanal(covmat = df,
+         factors = 2,
+         rotation = "varimax")
+```
+
+When comparing the findings for part a and b after being rotated, factor analysis consistently had issues for the dimensional size of 4 when conducting 2 factor analysis. In terms of principle component analysis, the magnitudes of the loadings differed depending on the method and whether or not it was rotated. 
+
+## (D)
+
+From the principle component analysis, the first 3 factors contribute approximately 73% of the variance which indicates that 3 factors could potentially be a reasonable amount of factors.
+
+When comparing the loadings for non-rotated compared to rotated loading factors, 1-4 are weighted heavier on factor 1 which somewhat aligns with a finding mentioned above except now x3 also favors factor 1 when all 6 fish are taken into account. When rotated, 1,2 and 4 are weighted heaviest on factor 1 which was directly deduced above. Notably, x5 and x6 correspond to Walleye and Northern Pike possibly deducing some relationship/similarity between these 2 along with some form of correlation to Smallmouth Bass. 
+
+```{r}
+prcomp(R, center = FALSE)
+princomp(R)
+myFPC(mat = R,
+      m = 3)
+
+fa <- factanal(covmat = R,
+               factor = 3,
+               rotation = "none")
+
+fa
+```
+
+```{r}
+fa
+factanal(covmat = R,
+         factors = 3,
+         rotation = "varimax")
+```
+
+# Task 5: Exercise 9.20
+
+```{r}
+df <- jwread("T1-5.DAT")
+head(df)
+```
+
+```{r}
+df <- df[,-c(3,4,7)]
+head(df)
+```
+
+## (A)
+
+```{r}
+myFPCS <- function(mat, m){
+  p <- dim(mat)[1]
+  e <- eigen(mat)
+  vec <- e$vectors
+  val <- e$values
+  L <- matrix(nrow = p, 
+              ncol = p)
+  
+  for(i in 1:p){
+    L[,i] <- vec[,i] * sqrt(val[i])
+  }
+  
+  list(L = L[,1:m],
+       cprop = cumsum(val)/sum(diag(mat)))
+}
+```
+
+
+```{r}
+S <- cov(df)
+S
+princomp(S)
+prcomp(S, center = FALSE)
+fun <- myFPCS(mat = S,
+        m = 2)
+fun
+```
+
+## (B)
+
+```{r}
+factanal(covmat = S,
+         factors = 1,
+         rotation = "none")
+#factanal(covmat = S,
+#         factors = 2,
+#         rotation = "none") # 2 factors doesn't appear to work when only analyzing 4 variables
+```
+
+## (C)
+
+From principle component analysis, the first 2 variables contribute the majority of the variance; these 2 are also both weighed heavier on the second factor while the third and fourth variables seem almost negligible both in terms of cumulative variance contribution and factor loading values. When compared to maximum likelihood estimates, the second factor doesn't work using the function, from the loadings generated when m = 1, the last variable is weighted the heaviest followed by the second variable. 

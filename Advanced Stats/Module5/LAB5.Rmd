@@ -1,0 +1,327 @@
+---
+title: "Lab 5"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(JWREAD)
+library(psych)
+library(dplyr)
+library(MYREAD)
+library(readxl)
+library(scatterplot3d)
+```
+
+
+# Task 1: Question 3.4
+
+```{r}
+df <- jwread("T1-1.dat")
+df
+```
+
+## (A)
+
+```{r}
+y1 <- matrix(df$V1, ncol = 1)
+y1
+```
+
+```{r}
+x1 <- colMeans(y1)
+x1
+d1 <- y1 - x1
+d1
+s11 <- (t(d1) %*% d1)/3
+s11
+```
+
+## (C)
+
+![](C:/Users\tcaal\Desktop\Advanced_Stats\Module5\3_4A.jpg){}
+
+## (D)
+
+```{r}
+y2 <- matrix(df$V2, ncol = 1)
+y2
+x2 <- colMeans(y2)
+x2
+d2 <- y2 - x2
+d2
+s22 <- (t(d2) %*% d2)/3
+s22
+```
+![](C:/Users\tcaal\Desktop\Advanced_Stats\Module5\3_4B.jpg){}
+
+## (E)
+
+```{r}
+s12 <- (t(d1) %*% d2)/3
+s12
+r12 <- s12 / (sqrt(s11) * sqrt(s22))
+r12
+theta <- acos(r12)
+theta
+```
+
+![](C:/Users\tcaal\Desktop\Advanced_Stats\Module5\3_4C.jpg){}
+
+# Task 2: Question 3.6
+
+```{r}
+x <- matrix(c(-1, 3, -2,
+              2, 4, 2,
+              5, 2, 3), ncol = 3, byrow = TRUE)
+x
+```
+
+## (A)
+
+The resulting deviation matrix is not of full rank since column 3 is a linear combination of columns 1 and 2 where row 1 has -3 + 0 = -3, row 2 is 0 + 1 = 1, and row 3 is 3 + -1 = 2.
+
+```{r}
+xbar <- colMeans(x)
+xbar <- matrix(xbar, ncol = 1)
+xbar
+xbar <- matrix(rep(t(xbar), 3), ncol = 3, byrow = TRUE)
+xbar
+dev <- x - xbar
+dev
+```
+
+## (B)
+
+It's observed below that the S matrix is not full rank since column 3 is a combination of column 1 and 2. The determinate is functionally zero since it is 10^-15 while the eigenvalues and eigenvectors show that the "a" scalar matrix is (-0.5773503,-0.5773503, 0.5773503). This establishes a linear dependency from the matrix "S" and "a" where Sa = 0.
+
+```{r}
+S <- cov(x)
+S
+det(S)
+eigen(S)
+```
+
+## (C)
+
+The total sample variance is the trace of the sample variance matrix:
+
+```{r}
+tr(S)
+```
+
+# Task 3: Quesiton 3.8
+
+```{r}
+S1 <- matrix(c(1, 0, 0,
+               0, 1, 0,
+               0, 0, 1), ncol = 3, byrow = TRUE)
+S1
+
+S2 <- matrix(c(1, -1/2, -1/2,
+               -1/2, 1, -1/2, 
+               -1/2, -1/2, 1), ncol = 3, byrow = TRUE)
+S2
+```
+
+
+## (A)
+
+As specified in part c of the prior question, the total sample variance is the trace of the matrix. For both of these matrices, the trace (total sample variance) are equal with a value of 3.
+
+```{r}
+tr(S1)
+tr(S2)
+```
+
+## (B)
+
+The generalized sample variance is equal to the determinate of the matrix, for the matrices presented above (denoted as S1 and S2) the determinate is 1 and 0, respectively. While the values in part a are equal, the results from part b indicate that there is degeneracy presented in the second matrix that is not observed in the first.
+
+```{r}
+det(S1)
+det(S2)
+```
+
+# Task 4: Question 3.10
+
+```{r}
+x <- matrix(c(3, 1, 0,
+              6, 4, 6,
+              4, 2, 2,
+              7, 0, 3,
+              5, 3, 4), ncol = 3, byrow = TRUE)
+x
+```
+
+## (A)
+
+The a' matrix is: (0.5773503, 0.5773503, -0.5773503)
+
+```{r}
+xbar <- colMeans(x)
+xbar <- matrix(rep(xbar, 5), ncol = 3, byrow = TRUE)
+xbar
+y_xbar <- x - xbar
+y_xbar
+df <- as.data.frame(y_xbar)
+df <- df |>
+  mutate(NEW_COLUMN = V1 + V2)
+df$V3 == df$NEW_COLUMN # Here I created a new column to demonstrate the linear combination of columns 1 and 2 and compared the new column to column 3 to show that they are equal. 
+S <- cov(x)
+S
+eigen(S)
+```
+
+## (B)
+
+```{r}
+S <- cov(x)
+S
+GSV <- det(S)
+GSV
+```
+
+## (C)
+
+A similar logic to part "A" was applied here to prove that they columns of the data matrix are linearly independent. 
+
+```{r}
+df <- as.data.frame(x)
+df <- df |>
+  mutate(NEW_COLUMN = V1 + V2)
+df$V3 == df$NEW_COLUMN
+```
+
+# Task 5: Question 3.12
+
+![](C:/Users\tcaal\Desktop\Advanced_Stats\Module5\3_12.jpg){}
+
+# Task 6: Question 3.14
+
+```{r}
+c <- matrix(c(-1,
+              2), ncol = 1)
+c
+b <- matrix(c(2,
+              3), ncol = 1)
+b
+
+x <- matrix(c(9, 1,
+              5, 3,
+              1, 2), ncol = 2, byrow = TRUE)
+x
+```
+
+## (A)
+
+```{r}
+CX <- t(c) %*% t(x)
+CX
+mean(CX)
+BX <- t(b) %*% t(x)
+BX
+mean(BX)
+
+sum((CX - mean(CX))^2)/2
+sum((BX - mean(BX))^2)/2
+
+var1 <- matrix(c(CX - mean(CX)), ncol = 1)
+var1
+var2 <- matrix(c(BX - mean(BX)), ncol = 1)
+var2
+sum(var1 * var2)/2
+sum(var2 * var1)/2
+```
+
+
+## (B)
+
+Using the 2 different methods yields the same values in part a and part b (although part b is definitely quicker). 
+```{r}
+cx_mean <- t(c) %*% colMeans(x)
+cx_mean
+cx_var <- t(c) %*% cov(x) %*% c
+cx_var
+cxb_cov <- t(c) %*% cov(x) %*% b
+cxb_cov
+bx_mean <- t(b) %*% colMeans(x)
+bx_mean
+bx_var <- t(b) %*% cov(x) %*% b
+bx_var
+bxc_cov <- t(b) %*% cov(x) %*% c
+bxc_cov
+```
+
+# Task 7
+
+Functions in package:
+
+```{r}
+ddt <- myread("DDT.xls")
+head(ddt)
+
+sampleG <- function(x = data.frame()){
+  df <- data.frame(x)
+  n <- length(df[1,])
+  p <- length(df[,1])
+  xbar <- colMeans(df)
+  xbarM <- matrix(rep(xbar, p), ncol = n, byrow = TRUE)
+  Xc <- df - xbarM
+  lst <- invisible(list(X = df,
+                 xbar = xbar,
+                 Xc = Xc,
+                 n = n,
+                 p = p))
+  structure(lst, class = "samg")
+}
+
+l <- sampleG(x = ddt[1:10,c("LENGTH","WEIGHT","DDT")])
+
+l
+
+print.samg <- function(x = list(), ...){
+  Xc <- as.matrix(x$Xc)
+  xbar <- as.matrix(x$xbar)
+  first <- head(x$Xc, 3)
+  last <- tail(x$Xc, 3)
+  vector <- matrix(ncol = 3, nrow = x$n, byrow = TRUE)
+  for (i in 1:x$n){
+    data <- (Xc[,i] - xbar[i,1])[1:3]
+    vector[i,1] <- data[1]
+    vector[i,2] <- data[2]
+    vector[i,3] <- data[3]
+  }
+  scatterplot3d(vector)
+  R <- cor(x$X)
+  lst <- invisible(list(first = first,
+                        last = last,
+                        theta = acos(R)))
+}
+p <- print.samg(x = l)
+p
+
+summary.samg <- function(x = list(), ...){
+  S <- cov(x$X)
+  GV <- det(S)
+  TV <- tr(S)
+  eig <- eigen(S)
+  l <- list(Generalized_Variance = GV,
+            Total_Variance = TV,
+            Sample_Covariance = S,
+            Eigenvalues_EigenVectors = eig)
+  return(l)
+}
+
+s <- summary.samg(x = l)
+s
+```
+

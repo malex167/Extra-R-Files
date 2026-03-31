@@ -1,0 +1,706 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%DocumentNeededResources: font Helvetica
+%%+ font Helvetica-Bold
+%%+ font Helvetica-Oblique
+%%+ font Helvetica-BoldOblique
+%%+ font Symbol
+%%Title: R Graphics Output
+%%Creator: R Software
+%%Pages: (atend)
+%%BoundingBox: 0 0 498 282
+%%EndComments
+%%BeginProlog
+/bp  { gs gs } def
+% begin .ps.prolog
+/gs  { gsave } bind def
+/gr  { grestore } bind def
+/ep  { showpage gr gr } bind def
+/m   { moveto } bind def
+/l  { rlineto } bind def
+/np  { newpath } bind def
+/cp  { closepath } bind def
+/f   { fill } bind def
+/o   { stroke } bind def
+/c   { newpath 0 360 arc } bind def
+/r   { 4 2 roll moveto 1 copy 3 -1 roll exch 0 exch rlineto 0 rlineto -1 mul 0 exch rlineto closepath } bind def
+/p1  { stroke } bind def
+/p2  { gsave bg fill grestore newpath } bind def
+/p3  { gsave bg fill grestore stroke } bind def
+/p6  { gsave bg eofill grestore newpath } bind def
+/p7  { gsave bg eofill grestore stroke } bind def
+/t   { 5 -2 roll moveto gsave rotate
+       1 index stringwidth pop
+       mul neg 0 rmoveto show grestore } bind def
+/ta  { 4 -2 roll moveto gsave rotate show } bind def
+/tb  { 2 -1 roll 0 rmoveto show } bind def
+/cl  { grestore gsave newpath 3 index 3 index moveto 1 index
+       4 -1 roll lineto  exch 1 index lineto lineto
+       closepath clip newpath } bind def
+/rgb { setrgbcolor } bind def
+/s   { scalefont setfont } bind def
+% end   .ps.prolog
+%%IncludeResource: font Helvetica
+/Helvetica findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding ISOLatin1Encoding def
+  currentdict
+  end
+/Font1 exch definefont pop
+%%IncludeResource: font Helvetica-Bold
+/Helvetica-Bold findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding ISOLatin1Encoding def
+  currentdict
+  end
+/Font2 exch definefont pop
+%%IncludeResource: font Helvetica-Oblique
+/Helvetica-Oblique findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding ISOLatin1Encoding def
+  currentdict
+  end
+/Font3 exch definefont pop
+%%IncludeResource: font Helvetica-BoldOblique
+/Helvetica-BoldOblique findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding ISOLatin1Encoding def
+  currentdict
+  end
+/Font4 exch definefont pop
+%%IncludeResource: font Symbol
+/Symbol findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  currentdict
+  end
+/Font5 exch definefont pop
+%%EndProlog
+%%Page: 1 1
+bp
+0.00 0.00 498.00 282.00 cl
+/Font2 findfont 10 s
+0 setgray
+78.52 266.53 (Inter) 0 ta
+-0.200 (cept) tb gr
+/Font5 findfont 14 s
+93.01 150.77 (b) 0 0 t
+/Font1 findfont 10 s
+100.69 148.21 (0) 0 0 t
+0.75 setlinewidth
+[] 0 setdash
+1 setlinecap
+1 setlinejoin
+10.00 setmiterlimit
+np
+45.47 179.02 m
+88.00 0 l
+o
+np
+45.47 179.02 m
+0 -4.76 l
+o
+np
+74.80 179.02 m
+0 -4.76 l
+o
+np
+104.14 179.02 m
+0 -4.76 l
+o
+np
+133.47 179.02 m
+0 -4.76 l
+o
+/Font1 findfont 8 s
+45.47 164.76 (9.0) .5 0 t
+74.80 164.76 (9.5) .5 0 t
+104.14 164.76 (10.0) .5 0 t
+133.47 164.76 (10.5) .5 0 t
+/bg { 0.5294 0.8078 0.9216 rgb } def
+1 setgray
+42.58 181.95 3.42 0.16 r p3
+46.00 181.95 3.42 0.23 r p3
+49.42 181.95 3.42 0.86 r p3
+52.84 181.95 3.42 0.78 r p3
+56.27 181.95 3.42 1.49 r p3
+59.69 181.95 3.42 2.74 r p3
+63.11 181.95 3.42 4.38 r p3
+66.53 181.95 3.42 6.33 r p3
+69.95 181.95 3.42 9.70 r p3
+73.37 181.95 3.42 17.13 r p3
+76.79 181.95 3.42 25.03 r p3
+80.21 181.95 3.42 32.85 r p3
+83.64 181.95 3.42 41.37 r p3
+87.06 181.95 3.42 51.61 r p3
+90.48 181.95 3.42 64.36 r p3
+93.90 181.95 3.42 67.57 r p3
+97.32 181.95 3.42 73.36 r p3
+100.74 181.95 3.42 70.70 r p3
+104.16 181.95 3.42 70.23 r p3
+107.58 181.95 3.42 69.21 r p3
+111.01 181.95 3.42 60.06 r p3
+114.43 181.95 3.42 48.72 r p3
+117.85 181.95 3.42 41.45 r p3
+121.27 181.95 3.42 31.91 r p3
+124.69 181.95 3.42 24.40 r p3
+128.11 181.95 3.42 14.86 r p3
+131.53 181.95 3.42 11.42 r p3
+134.95 181.95 3.42 7.35 r p3
+138.38 181.95 3.42 4.61 r p3
+141.80 181.95 3.42 2.19 r p3
+145.22 181.95 3.42 1.33 r p3
+148.64 181.95 3.42 1.02 r p3
+152.06 181.95 3.42 0.70 r p3
+155.48 181.95 1.20 0.45 r p3
+/Font1 findfont 11 s
+0 setgray
+69.98 248.18 (m) 0 0 t
+79.15 248.18 (o) 0 0 t
+85.26 248.18 (d) 0 0 t
+91.38 248.18 (e) 0 0 t
+/Font5 findfont 11 s
+100.04 248.18 (=) 0 0 t
+/Font1 findfont 11 s
+108.62 248.18 (9.93) 0 0 t
+3.00 setlinewidth
+[] 0 setdash
+0 setlinecap
+np
+71.76 181.95 m
+61.58 0 l
+o
+80.54 195.94 (95) 0 0 t
+92.78 195.94 (% HDI) 0 0 t
+71.76 185.90 (9.45) 0.70 0 t
+133.34 185.90 (10.5) 0.30 0 t
+0.00 0.00 498.00 282.00 cl
+/Font2 findfont 10 s
+0 setgray
+265.63 266.53 (x1) .5 0 t
+/Font5 findfont 14 s
+259.01 150.77 (b) 0 0 t
+/Font1 findfont 10 s
+266.69 148.21 (1) 0 0 t
+0.75 setlinewidth
+[] 0 setdash
+1 setlinecap
+1 setlinejoin
+10.00 setmiterlimit
+np
+210.62 179.02 m
+115.96 0 l
+o
+np
+210.62 179.02 m
+0 -4.76 l
+o
+np
+229.95 179.02 m
+0 -4.76 l
+o
+np
+249.27 179.02 m
+0 -4.76 l
+o
+np
+268.60 179.02 m
+0 -4.76 l
+o
+np
+287.92 179.02 m
+0 -4.76 l
+o
+np
+307.25 179.02 m
+0 -4.76 l
+o
+np
+326.58 179.02 m
+0 -4.76 l
+o
+/Font1 findfont 8 s
+210.62 164.76 (0.85) .5 0 t
+249.27 164.76 (0.95) .5 0 t
+287.92 164.76 (1.05) .5 0 t
+326.58 164.76 (1.15) .5 0 t
+/bg { 0.5294 0.8078 0.9216 rgb } def
+1 setgray
+208.58 181.95 2.92 0.15 r p3
+211.51 181.95 2.92 0.00 r p3
+214.43 181.95 2.92 0.00 r p3
+217.36 181.95 2.92 0.22 r p3
+220.28 181.95 2.92 0.22 r p3
+223.20 181.95 2.92 0.45 r p3
+226.13 181.95 2.92 0.89 r p3
+229.05 181.95 2.92 1.71 r p3
+231.98 181.95 2.92 3.34 r p3
+234.90 181.95 2.92 6.01 r p3
+237.83 181.95 2.92 8.98 r p3
+240.75 181.95 2.92 12.47 r p3
+243.68 181.95 2.92 18.93 r p3
+246.60 181.95 2.92 27.40 r p3
+249.53 181.95 2.92 37.27 r p3
+252.45 181.95 2.92 42.62 r p3
+255.38 181.95 2.92 55.76 r p3
+258.30 181.95 2.92 61.10 r p3
+261.23 181.95 2.92 67.56 r p3
+264.15 181.95 2.92 73.36 r p3
+267.08 181.95 2.92 71.94 r p3
+270.00 181.95 2.92 66.75 r p3
+272.93 181.95 2.92 58.21 r p3
+275.85 181.95 2.92 53.53 r p3
+278.78 181.95 2.92 43.66 r p3
+281.70 181.95 2.92 32.30 r p3
+284.63 181.95 2.92 24.20 r p3
+287.55 181.95 2.92 16.48 r p3
+290.48 181.95 2.92 11.51 r p3
+293.40 181.95 2.92 7.50 r p3
+296.33 181.95 2.92 5.35 r p3
+299.25 181.95 2.92 4.45 r p3
+302.18 181.95 2.92 1.41 r p3
+305.10 181.95 2.92 0.30 r p3
+308.03 181.95 2.92 0.30 r p3
+310.95 181.95 2.92 0.07 r p3
+313.88 181.95 2.92 0.15 r p3
+316.80 181.95 2.92 0.00 r p3
+319.73 181.95 2.92 0.07 r p3
+322.65 181.95 0.03 7.25 r p3
+/Font1 findfont 11 s
+0 setgray
+234.14 248.18 (m) 0 0 t
+243.31 248.18 (o) 0 0 t
+249.42 248.18 (d) 0 0 t
+255.54 248.18 (e) 0 0 t
+/Font5 findfont 11 s
+264.20 248.18 (=) 0 0 t
+/Font1 findfont 11 s
+272.79 248.18 (0.996) 0 0 t
+3.00 setlinewidth
+[] 0 setdash
+0 setlinecap
+np
+241.18 181.95 m
+52.65 0 l
+o
+245.50 195.94 (95) 0 0 t
+257.73 195.94 (% HDI) 0 0 t
+241.18 185.90 (0.929) 0.70 0 t
+293.83 185.90 (1.07) 0.30 0 t
+0.00 0.00 498.00 282.00 cl
+/Font2 findfont 10 s
+0 setgray
+431.63 266.53 (x2) .5 0 t
+/Font5 findfont 14 s
+425.01 150.77 (b) 0 0 t
+/Font1 findfont 10 s
+432.69 148.21 (2) 0 0 t
+0.75 setlinewidth
+[] 0 setdash
+1 setlinecap
+1 setlinejoin
+10.00 setmiterlimit
+np
+390.59 179.02 m
+83.06 0 l
+o
+np
+390.59 179.02 m
+0 -4.76 l
+o
+np
+411.35 179.02 m
+0 -4.76 l
+o
+np
+432.12 179.02 m
+0 -4.76 l
+o
+np
+452.89 179.02 m
+0 -4.76 l
+o
+np
+473.65 179.02 m
+0 -4.76 l
+o
+/Font1 findfont 8 s
+390.59 164.76 (1.90) .5 0 t
+432.12 164.76 (2.00) .5 0 t
+473.65 164.76 (2.10) .5 0 t
+/bg { 0.5294 0.8078 0.9216 rgb } def
+1 setgray
+374.58 181.95 3.21 0.08 r p3
+377.79 181.95 3.21 0.39 r p3
+381.00 181.95 3.21 0.62 r p3
+384.21 181.95 3.21 1.31 r p3
+387.41 181.95 3.21 1.54 r p3
+390.62 181.95 3.21 2.85 r p3
+393.83 181.95 3.21 5.25 r p3
+397.04 181.95 3.21 8.56 r p3
+400.25 181.95 3.21 13.04 r p3
+403.46 181.95 3.21 17.82 r p3
+406.67 181.95 3.21 25.53 r p3
+409.88 181.95 3.21 36.18 r p3
+413.08 181.95 3.21 44.28 r p3
+416.29 181.95 3.21 53.61 r p3
+419.50 181.95 3.21 63.33 r p3
+422.71 181.95 3.21 67.42 r p3
+425.92 181.95 3.21 72.82 r p3
+429.13 181.95 3.21 73.36 r p3
+432.34 181.95 3.21 72.28 r p3
+435.54 181.95 3.21 66.41 r p3
+438.75 181.95 3.21 55.69 r p3
+441.96 181.95 3.21 46.51 r p3
+445.17 181.95 3.21 36.02 r p3
+448.38 181.95 3.21 28.15 r p3
+451.59 181.95 3.21 19.13 r p3
+454.80 181.95 3.21 14.12 r p3
+458.01 181.95 3.21 8.10 r p3
+461.21 181.95 3.21 5.94 r p3
+464.42 181.95 3.21 3.09 r p3
+467.63 181.95 3.21 2.62 r p3
+470.84 181.95 3.21 1.47 r p3
+474.05 181.95 3.21 0.46 r p3
+477.26 181.95 3.21 0.31 r p3
+480.47 181.95 3.21 0.08 r p3
+483.67 181.95 3.21 0.00 r p3
+486.88 181.95 1.80 0.27 r p3
+/Font1 findfont 11 s
+0 setgray
+399.75 248.18 (m) 0 0 t
+408.92 248.18 (o) 0 0 t
+415.03 248.18 (d) 0 0 t
+421.15 248.18 (e) 0 0 t
+/Font5 findfont 11 s
+429.81 248.18 (=) 0 0 t
+/Font1 findfont 11 s
+438.39 248.18 (1.99) 0 0 t
+3.00 setlinewidth
+[] 0 setdash
+0 setlinecap
+np
+400.87 181.95 m
+57.76 0 l
+o
+407.75 195.94 (95) 0 0 t
+419.98 195.94 (% HDI) 0 0 t
+400.87 185.90 (1.92) 0.70 0 t
+458.63 185.90 (2.06) 0.30 0 t
+0.00 0.00 498.00 282.00 cl
+/Font2 findfont 10 s
+0 setgray
+99.63 125.53 (Scale) .5 0 t
+/Font5 findfont 14 s
+95.41 6.95 (s) 0 0 t
+0.75 setlinewidth
+[] 0 setdash
+1 setlinecap
+1 setlinejoin
+10.00 setmiterlimit
+np
+49.83 38.02 m
+94.17 0 l
+o
+np
+49.83 38.02 m
+0 -4.76 l
+o
+np
+68.66 38.02 m
+0 -4.76 l
+o
+np
+87.50 38.02 m
+0 -4.76 l
+o
+np
+106.33 38.02 m
+0 -4.76 l
+o
+np
+125.16 38.02 m
+0 -4.76 l
+o
+np
+144.00 38.02 m
+0 -4.76 l
+o
+/Font1 findfont 8 s
+49.83 23.76 (1.7) .5 0 t
+68.66 23.76 (1.8) .5 0 t
+87.50 23.76 (1.9) .5 0 t
+106.33 23.76 (2.0) .5 0 t
+125.16 23.76 (2.1) .5 0 t
+144.00 23.76 (2.2) .5 0 t
+/bg { 0.5294 0.8078 0.9216 rgb } def
+1 setgray
+42.58 40.95 3.24 0.08 r p3
+45.82 40.95 3.24 0.23 r p3
+49.07 40.95 3.24 0.46 r p3
+52.31 40.95 3.24 0.23 r p3
+55.56 40.95 3.24 1.32 r p3
+58.80 40.95 3.24 1.78 r p3
+62.04 40.95 3.24 3.40 r p3
+65.29 40.95 3.24 5.88 r p3
+68.53 40.95 3.24 7.89 r p3
+71.77 40.95 3.24 14.16 r p3
+75.02 40.95 3.24 22.52 r p3
+78.26 40.95 3.24 28.55 r p3
+81.50 40.95 3.24 35.98 r p3
+84.75 40.95 3.24 46.20 r p3
+87.99 40.95 3.24 51.77 r p3
+91.24 40.95 3.24 68.17 r p3
+94.48 40.95 3.24 71.03 r p3
+97.72 40.95 3.24 72.66 r p3
+100.97 40.95 3.24 73.36 r p3
+104.21 40.95 3.24 68.40 r p3
+107.45 40.95 3.24 59.58 r p3
+110.70 40.95 3.24 58.27 r p3
+113.94 40.95 3.24 43.64 r p3
+117.19 40.95 3.24 34.51 r p3
+120.43 40.95 3.24 24.06 r p3
+123.67 40.95 3.24 20.20 r p3
+126.92 40.95 3.24 14.39 r p3
+130.16 40.95 3.24 9.98 r p3
+133.40 40.95 3.24 4.26 r p3
+136.65 40.95 3.24 3.56 r p3
+139.89 40.95 3.24 2.40 r p3
+143.14 40.95 3.24 1.24 r p3
+146.38 40.95 3.24 0.31 r p3
+149.62 40.95 3.24 0.31 r p3
+152.87 40.95 3.24 0.15 r p3
+156.11 40.95 0.57 1.31 r p3
+/Font1 findfont 11 s
+0 setgray
+70.72 107.18 (m) 0 0 t
+79.89 107.18 (o) 0 0 t
+86.00 107.18 (d) 0 0 t
+92.12 107.18 (e) 0 0 t
+/Font5 findfont 11 s
+100.78 107.18 (=) 0 0 t
+/Font1 findfont 11 s
+109.37 107.18 (1.97) 0 0 t
+3.00 setlinewidth
+[] 0 setdash
+0 setlinecap
+np
+72.35 40.95 m
+58.39 0 l
+o
+79.54 54.94 (95) 0 0 t
+91.77 54.94 (% HDI) 0 0 t
+72.35 44.90 (1.82) 0.70 0 t
+130.74 44.90 (2.13) 0.30 0 t
+0.00 0.00 498.00 282.00 cl
+/Font2 findfont 10 s
+0 setgray
+265.63 125.53 (Normality) .5 0 t
+/Font1 findfont 14 s
+239.20 9.90 (log10) 0 0 t
+/Font5 findfont 17 s
+273.45 9.90 (\() 0 0 t
+/Font5 findfont 14 s
+279.11 9.90 (n) 0 0 t
+/Font5 findfont 17 s
+286.40 9.90 (\)) 0 0 t
+0.75 setlinewidth
+[] 0 setdash
+1 setlinecap
+1 setlinejoin
+10.00 setmiterlimit
+np
+229.26 38.02 m
+95.59 0 l
+o
+np
+229.26 38.02 m
+0 -4.76 l
+o
+np
+261.12 38.02 m
+0 -4.76 l
+o
+np
+292.99 38.02 m
+0 -4.76 l
+o
+np
+324.85 38.02 m
+0 -4.76 l
+o
+/Font1 findfont 8 s
+229.26 23.76 (1.0) .5 0 t
+261.12 23.76 (1.5) .5 0 t
+292.99 23.76 (2.0) .5 0 t
+324.85 23.76 (2.5) .5 0 t
+/bg { 0.5294 0.8078 0.9216 rgb } def
+1 setgray
+208.58 40.95 3.66 0.08 r p3
+212.24 40.95 3.66 0.00 r p3
+215.91 40.95 3.66 0.42 r p3
+219.57 40.95 3.66 1.68 r p3
+223.23 40.95 3.66 2.77 r p3
+226.89 40.95 3.66 4.11 r p3
+230.56 40.95 3.66 10.24 r p3
+234.22 40.95 3.66 19.05 r p3
+237.88 40.95 3.66 23.75 r p3
+241.54 40.95 3.66 35.50 r p3
+245.21 40.95 3.66 40.79 r p3
+248.87 40.95 3.66 51.45 r p3
+252.53 40.95 3.66 59.34 r p3
+256.19 40.95 3.66 66.72 r p3
+259.86 40.95 3.66 71.59 r p3
+263.52 40.95 3.66 71.84 r p3
+267.18 40.95 3.66 73.36 r p3
+270.84 40.95 3.66 70.92 r p3
+274.51 40.95 3.66 66.89 r p3
+278.17 40.95 3.66 62.70 r p3
+281.83 40.95 3.66 49.77 r p3
+285.50 40.95 3.66 38.69 r p3
+289.16 40.95 3.66 32.82 r p3
+292.82 40.95 3.66 23.84 r p3
+296.48 40.95 3.66 17.88 r p3
+300.15 40.95 3.66 12.59 r p3
+303.81 40.95 3.66 6.97 r p3
+307.47 40.95 3.66 4.20 r p3
+311.13 40.95 3.66 2.10 r p3
+314.80 40.95 3.66 0.76 r p3
+318.46 40.95 3.66 0.34 r p3
+322.12 40.95 0.56 0.55 r p3
+/Font1 findfont 11 s
+0 setgray
+240.81 107.18 (m) 0 0 t
+249.97 107.18 (o) 0 0 t
+256.08 107.18 (d) 0 0 t
+262.20 107.18 (e) 0 0 t
+/Font5 findfont 11 s
+270.86 107.18 (=) 0 0 t
+/Font1 findfont 11 s
+279.45 107.18 (1.6) 0 0 t
+3.00 setlinewidth
+[] 0 setdash
+0 setlinecap
+np
+234.36 40.95 m
+65.93 0 l
+o
+245.32 54.94 (95) 0 0 t
+257.55 54.94 (% HDI) 0 0 t
+234.36 44.90 (1.08) 0.70 0 t
+300.29 44.90 (2.11) 0.30 0 t
+0.00 0.00 498.00 282.00 cl
+/Font2 findfont 10 s
+0 setgray
+392.46 125.53 (Pr) 0 ta
+-0.200 (op V) tb
+-0.600 (ar Accntd) tb gr
+/Font1 findfont 14 s
+423.80 6.65 (R) 0 0 t
+/Font1 findfont 10 s
+433.91 13.61 (2) 0 0 t
+0.75 setlinewidth
+[] 0 setdash
+1 setlinecap
+1 setlinejoin
+10.00 setmiterlimit
+np
+381.02 38.02 m
+97.62 0 l
+o
+np
+381.02 38.02 m
+0 -4.76 l
+o
+np
+400.54 38.02 m
+0 -4.76 l
+o
+np
+420.07 38.02 m
+0 -4.76 l
+o
+np
+439.59 38.02 m
+0 -4.76 l
+o
+np
+459.12 38.02 m
+0 -4.76 l
+o
+np
+478.64 38.02 m
+0 -4.76 l
+o
+/Font1 findfont 8 s
+381.02 23.76 (0.86) .5 0 t
+420.07 23.76 (0.90) .5 0 t
+459.12 23.76 (0.94) .5 0 t
+/bg { 0.5294 0.8078 0.9216 rgb } def
+1 setgray
+374.58 40.95 3.06 0.08 r p3
+377.64 40.95 3.06 0.00 r p3
+380.71 40.95 3.06 0.08 r p3
+383.77 40.95 3.06 0.60 r p3
+386.83 40.95 3.06 0.98 r p3
+389.90 40.95 3.06 0.98 r p3
+392.96 40.95 3.06 2.93 r p3
+396.02 40.95 3.06 4.28 r p3
+399.09 40.95 3.06 6.91 r p3
+402.15 40.95 3.06 11.80 r p3
+405.21 40.95 3.06 16.84 r p3
+408.27 40.95 3.06 22.40 r p3
+411.34 40.95 3.06 28.86 r p3
+414.40 40.95 3.06 40.29 r p3
+417.46 40.95 3.06 50.21 r p3
+420.53 40.95 3.06 57.80 r p3
+423.59 40.95 3.06 65.01 r p3
+426.65 40.95 3.06 73.36 r p3
+429.72 40.95 3.06 72.38 r p3
+432.78 40.95 3.06 71.55 r p3
+435.84 40.95 3.06 61.71 r p3
+438.91 40.95 3.06 58.17 r p3
+441.97 40.95 3.06 49.00 r p3
+445.03 40.95 3.06 39.98 r p3
+448.09 40.95 3.06 31.57 r p3
+451.16 40.95 3.06 19.77 r p3
+454.22 40.95 3.06 13.98 r p3
+457.28 40.95 3.06 10.15 r p3
+460.35 40.95 3.06 6.46 r p3
+463.41 40.95 3.06 3.68 r p3
+466.47 40.95 3.06 1.65 r p3
+469.54 40.95 3.06 1.65 r p3
+472.60 40.95 3.06 1.13 r p3
+475.66 40.95 3.06 0.30 r p3
+478.73 40.95 3.06 0.15 r p3
+481.79 40.95 3.06 0.00 r p3
+484.85 40.95 3.06 0.00 r p3
+487.92 40.95 0.77 0.30 r p3
+/Font1 findfont 11 s
+0 setgray
+399.76 107.18 (m) 0 0 t
+408.92 107.18 (o) 0 0 t
+415.04 107.18 (d) 0 0 t
+421.16 107.18 (e) 0 0 t
+/Font5 findfont 11 s
+429.82 107.18 (=) 0 0 t
+/Font1 findfont 11 s
+438.40 107.18 (0.91) 0 0 t
+3.00 setlinewidth
+[] 0 setdash
+0 setlinecap
+np
+402.45 40.95 m
+55.13 0 l
+o
+408.01 54.94 (95) 0 0 t
+420.24 54.94 (% HDI) 0 0 t
+402.45 44.90 (0.882) 0.70 0 t
+457.58 44.90 (0.938) 0.30 0 t
+ep
+%%Trailer
+%%Pages: 1
+%%EOF

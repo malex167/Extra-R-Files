@@ -1,0 +1,236 @@
+---
+title: "Exam"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(s20x)
+library(MASS)
+```
+
+
+# Question 1:
+
+$$X = \pmatrix{-1 & 3 & -2\\ 2 & 4 & 2 \\ 5 & 2 &3}$$
+
+## (A)
+
+The matrix of deviations is not of full rank since there is redundancy found in the linear combination of column 1 and column 2 forming column 3. 
+
+```{r}
+x <- matrix(c(-1, 3, -2,
+              2, 4, 2,
+              5, 2, 3), ncol = 3, byrow = TRUE)
+x
+
+m <- colMeans(x)
+m
+mu <- matrix(rep(m, 3), ncol = 3, byrow = TRUE)
+mu
+deviations <- x - mu
+deviations
+```
+
+## (B)
+
+The generalized sample variance is the determinant of the variance-covariance matrix which was calculated to be 5.995e-15. This is functionally zero indicating degeneracy in the matrix.
+
+```{r}
+S <- cov(x)
+det(S)
+```
+
+## (C)
+
+Total sample variance is 17. 
+
+```{r}
+sum(diag(S))
+```
+
+# Question 2:
+
+```{r}
+X <- matrix(data = c(12,17,29,
+                     18, 20, 38,
+                     14, 16,30,
+                     20, 18, 38,
+                     16, 19,35),
+            nrow = 5, ncol = 3, byrow = TRUE)
+X
+```
+
+## (A)
+
+The columns are linearly dependent because combining column 1 and column 2 produces column 3. 
+
+```{r}
+X[,1] + X[,2]
+X[,3]
+mu <- colMeans(X)
+mu
+mumat <- matrix(rep(mu, 5), ncol = 3, byrow = TRUE)
+mumat
+```
+
+```{r}
+a <- matrix(c(-1, -1, 1), ncol = 1)
+```
+
+## (B)
+
+The generalized sample variance is 1.0658e-14 which is functionally zero. 
+
+```{r}
+S <- cov(X)
+S
+det(S)
+e <- eigen(S)
+e
+S %*% a
+```
+
+## (C)
+
+```{r}
+mumat <- matrix(rep(mu, 5), ncol = 3, byrow = TRUE)
+mumat
+d <- X - mumat
+d
+d[,1] + d[,2] - d[,3] # This line confirms the linear dependence. 
+```
+
+# Question 3:
+
+![](C:/Users\tcaal\Downloads\20250307_001648.jpg){}
+
+# Question 4:
+
+![](C:/Users\tcaal\Downloads\20250307_002158.jpg){}
+
+# Question 5:
+
+```{r}
+Sigma <- matrix(c(9,5,5,16), nrow = 2, ncol = 2, byrow = TRUE)
+Sigma
+mu <- matrix(c(4,10), ncol = 1)
+```
+
+## (A)
+
+```{r}
+Sigma[1,2]*Sigma[2,2]^(-1)*Sigma[2,1]
+```
+
+conditional mean is equal to: 
+
+$$4 + 1.5625(x_2 - 10)$$
+
+## (B)
+
+```{r}
+Sigma[1,1] - Sigma[1,2] * Sigma[2,2]^{-1} * Sigma[2,1]
+```
+
+Conditional covariance is 7.4375. 
+
+## (C)
+
+Not sure here 
+
+## (D)
+
+For X2|X1 = x1
+
+```{r}
+Sigma[1,2]*Sigma[1,1]^(-1)*Sigma[2,1] # Sigma11 and 22 swithced spots 
+```
+
+conditional mean is equal to: 
+
+$$10 + 2.7777(x_2 - 4)$$
+
+```{r}
+Sigma[2,2] - Sigma[1,2] * Sigma[1,1]^{-1} * Sigma[2,1]
+```
+
+Conditional covariance is 13.222. 
+
+# Question 6:
+
+```{r}
+psych <- read.csv("C:/Users/tcaal/Downloads/PSYC.csv")
+head(psych)
+```
+
+```{r}
+df <- psych[, -c(6,7)]
+head(df)
+```
+
+## (A)
+
+Plots 3 and 4, corresponding to benevolence and conformity have p values greater than the alpha value of 0.05 indicating normality in the data. 
+
+```{r}
+for (i in 1:dim(df)[2]){
+  normcheck(df[,i], shapiro.wilk = TRUE)
+}
+```
+
+## (B)
+
+Using a statistical distance, just about 50% of the data is below the 50% percentile indicating multivariate normality. 
+
+```{r}
+mat <- as.matrix(df)
+S <- cov(mat)
+m <- colMeans(mat)
+mu <- matrix(m, ncol = 1)
+distance <- matrix(nrow = length(df[,1]))
+
+for (i in 1:dim(mat)[1]){
+  distance[i,] <- t(mat[i,] - mu) %*% solve(S) %*% (mat[i,] - mu)
+}
+
+cutoff <- qchisq(0.5, dim(mat)[2])
+test <- distance < cutoff
+Tr <- test[test == TRUE]
+length(Tr)/length(test)
+```
+
+## (C)
+
+For variables 1, 2, and 5:
+
+The lambdas were calculated below and then the transformation required would use the following equation:
+
+$$(x^{\lambda} - 1)/\lambda$$
+
+```{r}
+new <- df[,-c(3,4)]
+head(new)
+
+out1 <- boxcox(new$Indep~1)
+out2 <- boxcox(new$Supp~1)
+out3 <- boxcox(new$Leader~1)
+ind1 <- which.max(out1$y)
+ind2 <- which.max(out2$y)
+ind3 <- which.max(out3$y)
+lambda1 <- out1$x[ind1]
+lambda1
+lambda2 <- out2$x[ind2]
+lambda2
+lambda3 <- out3$x[ind3]
+lambda3
+```
+

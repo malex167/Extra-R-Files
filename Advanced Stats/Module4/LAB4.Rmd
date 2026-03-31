@@ -1,0 +1,453 @@
+---
+title: "Lab 4"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(scatterplot3d)
+```
+
+
+# Task 1: Example 3.1
+
+$$X = \begin{bmatrix}
+      4 & 1 \\
+      -1 & 3 \\
+      3 & 5 \\
+      \end{bmatrix}$$
+      
+$$\bar{x} = \begin{bmatrix}
+            (4 - 1 + 3)/3 \\
+            (1 + 3 + 5)/3 \\
+            \end{bmatrix}
+          = \begin{bmatrix}
+            2 \\
+            3 \\
+            \end{bmatrix}$$
+            
+```{r}
+x <- matrix(c(4, 1,
+            -1, 3,
+            3, 5), ncol = 2, byrow = TRUE)
+
+xbar <- apply(x, 2, mean)
+xbar <- matrix(xbar, ncol = 1)
+xbar
+```
+
+```{r}
+plot(x, xlab = "X1", ylab = "X2", col = 'black', cex = 2.5, ylim = c(0, 6))
+points(x, col = 'black', cex = 1, pch = 16)
+points(t(xbar), col = 'black', cex = 1, pch = 16)
+text(2, 3.5, "Xbar")
+text(4, 1.5, "X1")
+text(-1, 3.5, "X2")
+text(3, 5.5, "X3")
+```
+
+# Task 2: Example 3.2
+
+```{r}
+x <- matrix(c(4, 1,
+            -1, 3,
+            3, 5), ncol = 2, byrow = TRUE)
+
+xbar <- apply(x, 2, mean)
+xbar <- matrix(xbar, ncol = 1)
+xbar
+```
+
+```{r}
+y <- t(x)
+y
+```
+
+```{r}
+addgrids3d <- function(x, y=NULL, z=NULL, grid = TRUE,
+                       col.grid = "grey", lty.grid = par("lty"),
+                       lab = par("lab"), lab.z = mean(lab[1:2]),
+                       scale.y = 1, angle = 40,
+                       xlim=NULL, ylim=NULL, zlim=NULL){
+  
+  
+  if(inherits(x, c("matrix", "data.frame"))){
+    x <- as.data.frame(x)
+    y <- unlist(x[,2])
+    z <- unlist(x[,3])
+    x <- unlist(x[,1])
+  }
+  
+  p.lab <- par("lab")
+  
+  angle <- (angle%%360)/90
+  yz.f <- scale.y * abs(if (angle < 1) angle else if (angle >3) angle - 4 else 2 - angle)
+  yx.f <- scale.y * (if (angle < 2) 1 - angle else angle - 3)
+  
+  
+  # x axis range
+  x.range <- range(x[is.finite(x)], xlim)
+  x.prty <- pretty(x.range, n = lab[1], min.n = max(1, min(0.5 *lab[1], p.lab[1])))
+  x.scal <- round(diff(x.prty[1:2]), digits = 12)
+  x <- x/x.scal
+  x.range <- range(x.prty)/x.scal
+  x.max <- ceiling(x.range[2])
+  x.min <- floor(x.range[1])
+  if (!is.null(xlim)) {
+    x.max <- max(x.max, ceiling(xlim[2]/x.scal))
+    x.min <- min(x.min, floor(xlim[1]/x.scal))
+  }
+  x.range <- range(x.min, x.max)
+  
+  # y axis range
+  y.range <- range(y[is.finite(y)], ylim)
+  y.prty <- pretty(y.range, n = lab[2], min.n = max(1, min(0.5 *lab[2], p.lab[2])))
+  y.scal <- round(diff(y.prty[1:2]), digits = 12)
+  y.add <- min(y.prty)
+  y <- (y - y.add)/y.scal
+  y.max <- (max(y.prty) - y.add)/y.scal
+  if (!is.null(ylim))
+    y.max <- max(y.max, ceiling((ylim[2] - y.add)/y.scal))
+  
+  # Z axis range
+  z.range <- range(z[is.finite(z)], zlim)
+  z.prty <- pretty(z.range, n = lab.z, min.n = max(1, min(0.5 *lab.z, p.lab[2])))
+  z.scal <- round(diff(z.prty[1:2]), digits = 12)
+  z <- z/z.scal
+  z.range <- range(z.prty)/z.scal
+  z.max <- ceiling(z.range[2])
+  z.min <- floor(z.range[1])
+  if (!is.null(zlim)) {
+    z.max <- max(z.max, ceiling(zlim[2]/z.scal))
+    z.min <- min(z.min, floor(zlim[1]/z.scal))
+  }
+  z.range <- range(z.min, z.max)
+  
+  # Add grid
+  if ("xy" %in% grid || grid == TRUE) {
+    i <- x.min:x.max
+    segments(i, z.min, i + (yx.f * y.max), yz.f * y.max + 
+               z.min, col = col.grid, lty = lty.grid)
+    i <- 0:y.max
+    segments(x.min + (i * yx.f), i * yz.f + z.min, x.max + 
+               (i * yx.f), i * yz.f + z.min, col = col.grid, lty = lty.grid)
+  }
+  
+  if ("xz" %in% grid) {
+    i <- x.min:x.max
+    segments(i + (yx.f * y.max), yz.f * y.max + z.min, 
+             i + (yx.f * y.max), yz.f * y.max + z.max, 
+             col = col.grid, lty = lty.grid)
+    temp <- yx.f * y.max
+    temp1 <- yz.f * y.max
+    i <- z.min:z.max
+    segments(x.min + temp,temp1 + i, 
+             x.max + temp,temp1 + i , col = col.grid, lty = lty.grid)
+    
+  }
+  
+  if ("yz" %in% grid) {
+    i <- 0:y.max
+    segments(x.min + (i * yx.f), i * yz.f + z.min,  
+             x.min + (i * yx.f) ,i * yz.f + z.max,  
+             col = col.grid, lty = lty.grid)
+    temp <- yx.f * y.max
+    temp1 <- yz.f * y.max
+    i <- z.min:z.max
+    segments(x.min + temp,temp1 + i, 
+             x.min, i , col = col.grid, lty = lty.grid)
+  }
+  
+}
+
+```
+
+From what I can find, example 3.2 is simply plotting data as p = 2 vectors n = 3 space, the points themselves are displayed below in 3D but (to the best of my knowledge) scatterplot 3D doesn't allow for vector plotting from the origin. 
+
+```{r}
+scatterplot3d(y, xlim = c(0,6), ylim = c(-6, 6), zlim = c(0, 6),
+              color = 'black', pch = 16, cex.symbols = 1.5,
+              xlab = "X", ylab = "Y", zlab = "Z",
+              grid = FALSE, box = FALSE)
+addgrids3d(y, xlim = c(0,6), ylim = c(-6, 6), zlim = c(0, 6), grid = c("xy", "xz", "yz"))
+```
+
+![](C:/Users\tcaal\Desktop\Advanced_Stats\Module4\Q2.jpg){}
+
+# Task 3: Example 3.3
+
+$$X = \begin{bmatrix}
+      4 & 1 \\
+      -1 & 3 \\
+      3 & 5 \\
+      \end{bmatrix}$$
+
+$$\bar{x_1}1 = \begin{bmatrix}
+                2 \\
+                2 \\
+                2 \\
+                \end{bmatrix}$$
+
+$$\bar{x_2}1 = \begin{bmatrix}
+                3 \\
+                3 \\
+                3 \\
+                \end{bmatrix}$$
+                
+$$d_1 = y_1 - \bar{x_1}1 = \begin{bmatrix}
+                            4 \\
+                            -1 \\
+                            3 \\
+                            \end{bmatrix}
+                          - \begin{bmatrix}
+                            2 \\
+                            2 \\
+                            2 \\
+                            \end{bmatrix}
+                          = \begin{bmatrix}
+                            2 \\
+                            -3 \\
+                            1 \\
+                            \end{bmatrix}$$
+                            
+$$d_2 = y_2 - \bar{x_2}1 = \begin{bmatrix}
+                            1 \\
+                            3 \\
+                            5 \\
+                            \end{bmatrix}
+                          - \begin{bmatrix}
+                            3 \\
+                            3 \\
+                            3 \\
+                            \end{bmatrix}
+                          = \begin{bmatrix}
+                            -2 \\
+                            0 \\
+                            2 \\
+                            \end{bmatrix}$$
+                            
+```{r}
+y1 <- matrix(c(4, -1, 3), ncol = 1)
+y2 <- matrix(c(1, 3, 5), ncol = 1)
+y1
+y2
+x1 <- matrix(c(2, 2, 2), ncol = 1)
+x2 <- matrix(c(3, 3, 3), ncol = 1)
+x1
+x2
+d1 <- y1 - x1
+d2 <- y2 - x2
+d1
+d2
+```
+
+```{r}
+t(x1) %*% d1
+t(x2) %*% d2
+```
+
+# Task 4: Exercise 3.1
+
+```{r}
+x <- matrix(c(9, 1,
+              5, 3,
+              1, 2), ncol = 2, byrow = TRUE)
+x
+```
+
+## (A)
+
+```{r}
+xbar <- apply(x, 2, mean)
+xbar <- matrix(xbar, ncol = 1)
+xbar
+
+plot(x, xlab = "X1", ylab = "X2", 
+     xlim = c(min(x[,1]) - 1, max(x[,1]) + 1),
+     ylim =  c(min(x[,2]) - 1, max(x[,2]) + 1),
+     col = 'red', cex = 2.5)
+points(x, col = 'red', cex = 1, pch = 16)
+points(t(xbar), col = 'red', cex = 1, pch = 16)
+text(1.1*t(xbar), "Xbar")
+text(1.1*x, c("Point 1","Point 2","Point 3"))
+```
+
+## (B)
+
+![](C:/Users\tcaal\Desktop\Advanced_Stats\Module4\Q4.jpg){}
+
+## (C)
+
+```{r}
+y1 <- matrix(c(9, 5, 1), ncol = 1)
+y2 <- matrix(c(1, 3, 2), ncol = 1)
+y1
+y2
+x1 <- matrix(c(5, 5, 5), ncol = 1)
+x2 <- matrix(c(2, 2, 2), ncol = 1)
+x1
+x2
+d1 <- y1 - x1
+d2 <- y2 - x2
+d1
+d2
+```
+
+```{r}
+s11 <- (t(d1) %*% d1)/3
+s11
+s22 <- (t(d2) %*% d2)/3
+s22
+s12 <- (t(d1) %*% d2)/3
+s12
+```
+
+```{r}
+r12 <- s12 / (sqrt(s11) * sqrt(s22))
+r12
+theta <- acos(r12)
+theta
+```
+
+$$S_n = \begin{bmatrix}
+        32/3 & -4/3 \\
+        -4/3 & 2/3 \\
+        \end{bmatrix}$$
+        
+$$R = \begin{bmatrix}
+      1 & -0.5 \\
+      -0.5 & 1 \\
+      \end{bmatrix}$$
+      
+# Task 5: Exercise 3.2
+
+## (A)
+
+```{r}
+x <- matrix(c(3, 4,
+              6, -2,
+              3, 1), ncol = 2, byrow = TRUE)
+x
+
+xbar <- apply(x, 2, mean)
+xbar <- matrix(xbar, ncol = 1)
+xbar
+
+plot(x, xlab = "X1", ylab = "X2", 
+     xlim = c(min(x[,1]) - 1, max(x[,1]) + 1),
+     ylim =  c(min(x[,2]) - 1, max(x[,2]) + 1),
+     col = 'blue', cex = 2.5)
+points(x, col = 'blue', cex = 1, pch = 16)
+points(t(xbar), col = 'blue', cex = 1, pch = 16)
+text(1.1*t(xbar), "Xbar")
+text(1.1*x, c("Point 1","Point 2","Point 3"))
+```
+
+## (B)
+
+![](C:/Users\tcaal\Desktop\Advanced_Stats\Module4\Q5.jpg){}
+
+## (C)
+
+```{r}
+y1 <- matrix(c(3, 6, 3), ncol = 1)
+y2 <- matrix(c(4, -2, 1), ncol = 1)
+y1
+y2
+x1 <- matrix(c(4, 4, 4), ncol = 1)
+x2 <- matrix(c(1, 1, 1), ncol = 1)
+x1
+x2
+d1 <- y1 - x1
+d2 <- y2 - x2
+d1
+d2
+```
+
+```{r}
+s11 <- (t(d1) %*% d1)/3
+s11
+s22 <- (t(d2) %*% d2)/3
+s22
+s12 <- (t(d1) %*% d2)/3
+s12
+r12 <- s12 / (sqrt(s11) * sqrt(s22))
+r12
+theta <- acos(r12)
+theta
+```
+
+$$S_n = \begin{bmatrix}
+        2 & -3 \\
+        -3 & 6 \\
+        \end{bmatrix}$$
+        
+$$R = \begin{bmatrix}
+      1 & -0.8660254 \\
+      -0.8660254 & 1 \\
+      \end{bmatrix}$$
+      
+# Task 6: Exercise 3.3
+
+$$X = \begin{bmatrix}
+      1 & 2 & 5 \\
+      4 & 1 & 6 \\
+      4 & 0 & 4 \\
+      \end{bmatrix}$$
+      
+$$y_1 = \begin{bmatrix}
+          1 \\
+          4 \\
+          4 \\
+          \end{bmatrix}$$
+          
+$$\bar{x_1}1 = 3\begin{bmatrix}
+          1 \\
+          1 \\
+          1 \\
+          \end{bmatrix}
+        = \begin{bmatrix}
+          3 \\
+          3 \\
+          3 \\
+          \end{bmatrix}$$
+          
+$$d_1 = y_1 - \bar{x_1}1 = \begin{bmatrix}
+                            1 \\
+                            4 \\
+                            4 \\
+                            \end{bmatrix}
+                          - \begin{bmatrix}
+                            3 \\
+                            3 \\
+                            3 \\
+                            \end{bmatrix}
+                          = \begin{bmatrix}
+                            -2 \\
+                            1 \\
+                            1 \\
+                            \end{bmatrix}$$
+
+$$y_1 = \begin{bmatrix}
+          1 \\
+          4 \\
+          4 \\
+          \end{bmatrix}
+        = \begin{bmatrix}
+          3 \\
+          3 \\
+          3 \\
+          \end{bmatrix}
+        + \begin{bmatrix}
+          -2 \\
+          1 \\
+          1 \\
+          \end{bmatrix}$$

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>LAB5</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">LAB5</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(LAB5AFORCEMATH5793)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(psych)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt; Warning: package &#39;psych&#39; was built under R version 4.4.2</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">library</span>(scatterplot3d)</span></code></pre></div>
+<div id="ddt-data-demonstrating-so3-and-constructors" class="section level1">
+<h1>DDT Data: Demonstrating SO3 and Constructors</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>sampleG <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">x =</span> <span class="fu">data.frame</span>()){</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(x)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(df[<span class="dv">1</span>,])</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">length</span>(df[,<span class="dv">1</span>])</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  xbar <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(df)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  xbarM <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rep</span>(xbar, p), <span class="at">ncol =</span> n, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  Xc <span class="ot">&lt;-</span> df <span class="sc">-</span> xbarM</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  lst <span class="ot">&lt;-</span> <span class="fu">invisible</span>(<span class="fu">list</span>(<span class="at">X =</span> df,</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>                 <span class="at">xbar =</span> xbar,</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>                 <span class="at">Xc =</span> Xc,</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>                 <span class="at">n =</span> n,</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>                 <span class="at">p =</span> p))</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  <span class="fu">structure</span>(lst, <span class="at">class =</span> <span class="st">&quot;samg&quot;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>}</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>l <span class="ot">&lt;-</span> <span class="fu">sampleG</span>(<span class="at">x =</span> ddt[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>,<span class="fu">c</span>(<span class="st">&quot;LENGTH&quot;</span>,<span class="st">&quot;WEIGHT&quot;</span>,<span class="st">&quot;DDT&quot;</span>)])</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>l</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt; $X</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt;    LENGTH WEIGHT   DDT</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt; 1    42.5    732  10.0</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt; 2    44.0    795  16.0</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt; 3    41.5    547  23.0</span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co">#&gt; 4    39.0    465  21.0</span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt; 5    50.5   1252  50.0</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co">#&gt; 6    52.0   1255 150.0</span></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a><span class="co">#&gt; 7    40.5    741  28.0</span></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a><span class="co">#&gt; 8    48.0   1151   7.7</span></span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a><span class="co">#&gt; 9    48.0   1186   2.0</span></span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a><span class="co">#&gt; 10   43.5    754  19.0</span></span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a><span class="co">#&gt; $xbar</span></span>
+<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a><span class="co">#&gt; LENGTH WEIGHT    DDT </span></span>
+<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a><span class="co">#&gt;  44.95 887.80  32.67 </span></span>
+<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a><span class="co">#&gt; $Xc</span></span>
+<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a><span class="co">#&gt;    LENGTH WEIGHT    DDT</span></span>
+<span id="cb2-38"><a href="#cb2-38" tabindex="-1"></a><span class="co">#&gt; 1   -2.45 -155.8 -22.67</span></span>
+<span id="cb2-39"><a href="#cb2-39" tabindex="-1"></a><span class="co">#&gt; 2   -0.95  -92.8 -16.67</span></span>
+<span id="cb2-40"><a href="#cb2-40" tabindex="-1"></a><span class="co">#&gt; 3   -3.45 -340.8  -9.67</span></span>
+<span id="cb2-41"><a href="#cb2-41" tabindex="-1"></a><span class="co">#&gt; 4   -5.95 -422.8 -11.67</span></span>
+<span id="cb2-42"><a href="#cb2-42" tabindex="-1"></a><span class="co">#&gt; 5    5.55  364.2  17.33</span></span>
+<span id="cb2-43"><a href="#cb2-43" tabindex="-1"></a><span class="co">#&gt; 6    7.05  367.2 117.33</span></span>
+<span id="cb2-44"><a href="#cb2-44" tabindex="-1"></a><span class="co">#&gt; 7   -4.45 -146.8  -4.67</span></span>
+<span id="cb2-45"><a href="#cb2-45" tabindex="-1"></a><span class="co">#&gt; 8    3.05  263.2 -24.97</span></span>
+<span id="cb2-46"><a href="#cb2-46" tabindex="-1"></a><span class="co">#&gt; 9    3.05  298.2 -30.67</span></span>
+<span id="cb2-47"><a href="#cb2-47" tabindex="-1"></a><span class="co">#&gt; 10  -1.45 -133.8 -13.67</span></span>
+<span id="cb2-48"><a href="#cb2-48" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-49"><a href="#cb2-49" tabindex="-1"></a><span class="co">#&gt; $n</span></span>
+<span id="cb2-50"><a href="#cb2-50" tabindex="-1"></a><span class="co">#&gt; [1] 3</span></span>
+<span id="cb2-51"><a href="#cb2-51" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-52"><a href="#cb2-52" tabindex="-1"></a><span class="co">#&gt; $p</span></span>
+<span id="cb2-53"><a href="#cb2-53" tabindex="-1"></a><span class="co">#&gt; [1] 10</span></span>
+<span id="cb2-54"><a href="#cb2-54" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-55"><a href="#cb2-55" tabindex="-1"></a><span class="co">#&gt; attr(,&quot;class&quot;)</span></span>
+<span id="cb2-56"><a href="#cb2-56" tabindex="-1"></a><span class="co">#&gt; [1] &quot;samg&quot;</span></span>
+<span id="cb2-57"><a href="#cb2-57" tabindex="-1"></a></span>
+<span id="cb2-58"><a href="#cb2-58" tabindex="-1"></a>print.samg <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">x =</span> <span class="fu">list</span>(), ...){</span>
+<span id="cb2-59"><a href="#cb2-59" tabindex="-1"></a>  Xc <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(x<span class="sc">$</span>Xc)</span>
+<span id="cb2-60"><a href="#cb2-60" tabindex="-1"></a>  xbar <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(x<span class="sc">$</span>xbar)</span>
+<span id="cb2-61"><a href="#cb2-61" tabindex="-1"></a>  first <span class="ot">&lt;-</span> <span class="fu">head</span>(x<span class="sc">$</span>Xc, <span class="dv">3</span>)</span>
+<span id="cb2-62"><a href="#cb2-62" tabindex="-1"></a>  last <span class="ot">&lt;-</span> <span class="fu">tail</span>(x<span class="sc">$</span>Xc, <span class="dv">3</span>)</span>
+<span id="cb2-63"><a href="#cb2-63" tabindex="-1"></a>  vector <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="at">ncol =</span> <span class="dv">3</span>, <span class="at">nrow =</span> x<span class="sc">$</span>n, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-64"><a href="#cb2-64" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>x<span class="sc">$</span>n){</span>
+<span id="cb2-65"><a href="#cb2-65" tabindex="-1"></a>    data <span class="ot">&lt;-</span> (Xc[,i] <span class="sc">-</span> xbar[i,<span class="dv">1</span>])[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span>
+<span id="cb2-66"><a href="#cb2-66" tabindex="-1"></a>    vector[i,<span class="dv">1</span>] <span class="ot">&lt;-</span> data[<span class="dv">1</span>]</span>
+<span id="cb2-67"><a href="#cb2-67" tabindex="-1"></a>    vector[i,<span class="dv">2</span>] <span class="ot">&lt;-</span> data[<span class="dv">2</span>]</span>
+<span id="cb2-68"><a href="#cb2-68" tabindex="-1"></a>    vector[i,<span class="dv">3</span>] <span class="ot">&lt;-</span> data[<span class="dv">3</span>]</span>
+<span id="cb2-69"><a href="#cb2-69" tabindex="-1"></a>  }</span>
+<span id="cb2-70"><a href="#cb2-70" tabindex="-1"></a>  <span class="fu">scatterplot3d</span>(vector)</span>
+<span id="cb2-71"><a href="#cb2-71" tabindex="-1"></a>  R <span class="ot">&lt;-</span> <span class="fu">cor</span>(x<span class="sc">$</span>X)</span>
+<span id="cb2-72"><a href="#cb2-72" tabindex="-1"></a>  lst <span class="ot">&lt;-</span> <span class="fu">invisible</span>(<span class="fu">list</span>(<span class="at">first =</span> first,</span>
+<span id="cb2-73"><a href="#cb2-73" tabindex="-1"></a>                        <span class="at">last =</span> last,</span>
+<span id="cb2-74"><a href="#cb2-74" tabindex="-1"></a>                        <span class="at">theta =</span> <span class="fu">acos</span>(R)))</span>
+<span id="cb2-75"><a href="#cb2-75" tabindex="-1"></a>}</span>
+<span id="cb2-76"><a href="#cb2-76" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">print.samg</span>(<span class="at">x =</span> l)</span></code></pre></div>
+<p><img src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>p</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; $first</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;   LENGTH WEIGHT    DDT</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 1  -2.45 -155.8 -22.67</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 2  -0.95  -92.8 -16.67</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 3  -3.45 -340.8  -9.67</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; $last</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt;    LENGTH WEIGHT    DDT</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 8    3.05  263.2 -24.97</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 9    3.05  298.2 -30.67</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; 10  -1.45 -133.8 -13.67</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; $theta</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt;           LENGTH    WEIGHT       DDT</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; LENGTH 0.0000000 0.2791667 0.9722791</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; WEIGHT 0.2791667 0.0000000 1.1283981</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; DDT    0.9722791 1.1283981 0.0000000</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a>summary.samg <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">x =</span> <span class="fu">list</span>(), ...){</span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a>  S <span class="ot">&lt;-</span> <span class="fu">cov</span>(x<span class="sc">$</span>X)</span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a>  GV <span class="ot">&lt;-</span> <span class="fu">det</span>(S)</span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a>  TV <span class="ot">&lt;-</span> <span class="fu">tr</span>(S)</span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a>  eig <span class="ot">&lt;-</span> <span class="fu">eigen</span>(S)</span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a>  l <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Generalized_Variance =</span> GV,</span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a>            <span class="at">Total_Variance =</span> TV,</span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a>            <span class="at">Sample_Covariance =</span> S,</span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a>            <span class="at">Eigenvalues_EigenVectors =</span> eig)</span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a>  <span class="fu">return</span>(l)</span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a>}</span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">summary.samg</span>(<span class="at">x =</span> l)</span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a>s</span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="co">#&gt; $Generalized_Variance</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt; [1] 125151397</span></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a><span class="co">#&gt; $Total_Variance</span></span>
+<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a><span class="co">#&gt; [1] 89994.87</span></span>
+<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a><span class="co">#&gt; $Sample_Covariance</span></span>
+<span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a><span class="co">#&gt;            LENGTH    WEIGHT       DDT</span></span>
+<span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a><span class="co">#&gt; LENGTH   19.46944  1258.989  107.6039</span></span>
+<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a><span class="co">#&gt; WEIGHT 1258.98889 88101.956 5500.0489</span></span>
+<span id="cb3-44"><a href="#cb3-44" tabindex="-1"></a><span class="co">#&gt; DDT     107.60389  5500.049 1873.4446</span></span>
+<span id="cb3-45"><a href="#cb3-45" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-46"><a href="#cb3-46" tabindex="-1"></a><span class="co">#&gt; $Eigenvalues_EigenVectors</span></span>
+<span id="cb3-47"><a href="#cb3-47" tabindex="-1"></a><span class="co">#&gt; eigen() decomposition</span></span>
+<span id="cb3-48"><a href="#cb3-48" tabindex="-1"></a><span class="co">#&gt; $values</span></span>
+<span id="cb3-49"><a href="#cb3-49" tabindex="-1"></a><span class="co">#&gt; [1] 88469.400694  1524.540957     0.927905</span></span>
+<span id="cb3-50"><a href="#cb3-50" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-51"><a href="#cb3-51" tabindex="-1"></a><span class="co">#&gt; $vectors</span></span>
+<span id="cb3-52"><a href="#cb3-52" tabindex="-1"></a><span class="co">#&gt;             [,1]        [,2]        [,3]</span></span>
+<span id="cb3-53"><a href="#cb3-53" tabindex="-1"></a><span class="co">#&gt; [1,] -0.01428095  0.01809326  0.99973431</span></span>
+<span id="cb3-54"><a href="#cb3-54" tabindex="-1"></a><span class="co">#&gt; [2,] -0.99788618 -0.06365139 -0.01310259</span></span>
+<span id="cb3-55"><a href="#cb3-55" tabindex="-1"></a><span class="co">#&gt; [3,] -0.06339741  0.99780817 -0.01896401</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

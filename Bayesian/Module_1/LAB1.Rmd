@@ -1,0 +1,238 @@
+---
+title: "Lab 1"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Task 1: Exercise 4.1
+
+```{r}
+show( HairEyeColor ) # Show data
+# The show command displays the object of interest (in this case, HairEyeColor) by performing whatever best fits it's class. 
+
+# In this case, Male and Female are both displayed with the number of individuals with various eye colors for various hair colors. 
+EyeHairFreq = apply( HairEyeColor, c("Eye","Hair"), sum ) # Sum across sex
+# Through the use of apply, the sum function is applied to HairEyeColor specifically on the eye and hair variables to create the object EyeHairFreq.
+EyeHairProp = EyeHairFreq / sum( EyeHairFreq ) # joint proportions, Table 4.1
+# A new object named "EyeHairProp" takes the sums determined when creating the EyeHairFreq object and calculates the proportion overall.
+show( round( EyeHairProp , 2 ) )
+# A table of the results from EyeHairProp are displayed along with the round function which is specified to go to 2 decimal places. 
+HairFreq = apply( HairEyeColor , c("Hair") , sum ) # Sum across sex and eye
+# Similar to the prior use of the apply function except this time it is only used on the hair variable.
+HairProp = HairFreq / sum( HairFreq ) # marginal proportions, Table 4.1
+# Also similar to the prior use of a proportion calculation except it's on the object created specifically from hair. 
+show( round( HairProp , 2 ) )
+# This displays a table of the proportion for hair across both sexes (rounded to 2 decimal places).
+EyeFreq = apply( HairEyeColor , c("Eye") , sum ) # Sum across sex and eye
+EyeProp = EyeFreq / sum( EyeFreq ) # marginal proportions, Table 4.1
+show( round( EyeProp , 2 ) )
+# Identical to the hair object except this time eye color is looked at on it's own, the values are sumed, and the proportion is determined before finally displaying a table (rounded to 2 decimal places). 
+EyeHairProp["Blue",] / EyeProp["Blue"] # conditional prob, Table 4.2
+# A conditional table is determined here where the various hair colors are proportionally determined given the eye color is specifically blue. 
+
+EyeHairProp["Brown",] / EyeProp["Brown"]
+EyeHairProp[, "Brown"] / HairProp["Brown"]
+```
+
+# Task 2: Exercise 4.2
+
+Provided Example Text:
+
+```{r}
+N = 500 # Specify the total number of flips, denoted N.
+pHeads = 0.5 # Specify underlying probability of heads.
+# Generate a random sample of N flips (heads=1, tails=0):
+flipSequence = sample( x=c(0,1), prob=c(1-pHeads,pHeads), size=N, replace=TRUE)
+# Compute the running proportion of heads:
+r = cumsum( flipSequence ) # Cumulative sum: Number of heads at each step.
+n = 1:N # Number of flips at each step.
+runProp = r / n # Component by component division.
+# Graph the running proportion:
+plot( n , runProp , type="o" , log="x" , col="skyblue" ,
+xlim=c(1,N) , ylim=c(0.0,1.0) , cex.axis=1.5 ,
+xlab="Flip Number" , ylab="Proportion Heads" , cex.lab=1.5 ,
+main="Running Proportion of Heads" , cex.main=1.5 )
+# Plot a dotted horizontal reference line:
+abline( h=pHeads , lty="dotted" )
+# Display the beginning of the flip sequence:
+flipLetters = paste( c("T","H")[flipSequence[1:10]+1] , collapse="" )
+displayString = paste0( "Flip Sequence = " , flipLetters , "..." )
+text( N , .9 , displayString , adj=c(1,0.5) , cex=1.3 )
+# Display the relative frequency at the end of the sequence.
+text( N , .8 , paste("End Proportion =",runProp[N]) , adj=c(1,0.5) , cex=1.3 )
+```
+
+Modified Version:
+
+```{r}
+N = 500
+pHeads = 0.8 # The probability of heads was altered to 0.8 as requested here. 
+flipSequence = sample( x=c(0,1), prob=c(1-pHeads,pHeads), size=N, replace=TRUE)
+r = cumsum( flipSequence )
+n = 1:N
+runProp = r / n
+plot( n , runProp , type="o" , log="x" , col="purple" , # Purple is a better color
+xlim=c(1,N) , ylim=c(0.0,1.0) , cex.axis=1.5 ,
+xlab="Flip Number" , ylab="Proportion Heads" , cex.lab=1.5 ,
+main="Running Proportion of Heads: p(H) = 0.8" , cex.main=1.5 )
+abline( h=pHeads , lty="dotted" ) # Associates a line with whatever the probability of heads is. 
+flipLetters = paste( c("T","H")[flipSequence[1:10]+1] , collapse="" )
+displayString = paste0( "Flip Sequence = " , flipLetters , "..." )
+text( N , .7 , displayString , adj=c(1,0.5) , cex=1.3 ) # Also changed the text locations to look better.
+text( N , .6 , paste("End Proportion =",runProp[N]) , adj=c(1,0.5) , cex=1.3 )
+```
+
+# Task 3: Exercise 4.4
+
+IntegralOfDensity Code:
+
+```{r}
+# Graph of normal probability density function, with comb of intervals.
+meanval = 0.0               # Specify mean of distribution.
+sdval = 0.2                 # Specify standard deviation of distribution.
+xlow  = meanval - 3.5*sdval # Specify low end of x-axis.
+xhigh = meanval + 3.5*sdval # Specify high end of x-axis.
+dx = sdval/10               # Specify interval width on x-axis
+# Specify comb of points along the x axis:
+x = seq( from = xlow , to = xhigh , by = dx )
+# Compute y values, i.e., probability density at each value of x:
+y = ( 1/(sdval*sqrt(2*pi)) ) * exp( -.5 * ((x-meanval)/sdval)^2 )
+# Plot the function. "plot" draws the intervals. "lines" draws the bell curve.
+#openGraph(width=7,height=5)
+plot( x , y , type="h" , lwd=1 , cex.axis=1.5
+	, xlab="x" , ylab="p(x)" , cex.lab=1.5 
+	, main="Normal Probability Density" , cex.main=1.5 )
+lines( x , y , lwd=3 ,  col="skyblue" )
+# Approximate the integral as the sum of width * height for each interval.
+area = sum( dx * y )
+# Display info in the graph.
+text( meanval-sdval , .9*max(y) , bquote( paste(mu ," = " ,.(meanval)) )
+      , adj=c(1,.5) , cex=1.5 )
+text( meanval-sdval , .75*max(y) , bquote( paste(sigma ," = " ,.(sdval)) )
+      , adj=c(1,.5) , cex=1.5 )
+text( meanval+sdval , .9*max(y) , bquote( paste(Delta , "x = " ,.(dx)) )
+      , adj=c(0,.5) , cex=1.5 )
+text( meanval+sdval , .75*max(y) ,
+      bquote( sum({},x,{}) *" "* Delta *"x p(x) = "* .(signif(area,3)) ) ,
+      adj=c(0,.5) , cex=1.5 )
+```
+
+## (A) 
+
+Updated Code:
+
+```{r}
+# Interval [0,1]
+xlow  <- 0 
+xhigh <- 1 
+dx <- 0.01 # Arbitrary small increment for dx
+x <- seq( from = xlow , to = xhigh , by = dx) # Sequence of values for x, incremented by dx, between [0,1]
+px <- 6 * x * (1 - x) # Functioned provided in problem
+# Objects associated with the mean, area, and standard deviation
+area <- sum( dx * px )
+meanval <- mean(px)
+sdval <- sd(px)
+# Plotting the provided function
+plot( x , px , type = "h" , lwd = 1 , cex.axis = 1.5
+	, xlab = "x" , ylab = "p(x)" , cex.lab = 1.5 
+	, main = "P(x) Probability Density" , cex.main = 1.5,
+	xlim = c(xlow - 0.5, xhigh + 0.5))
+lines( x , px , lwd = 3 ,  col = "purple" )
+# Text values to display the mean, standard deviation, area, and rate of change (dx). 
+text(xlow , 0.9 * max(px) , bquote( paste(mu ," = " ,.(meanval)) )
+      , adj = c(1,.5) , cex = 1.5 )
+text(xlow, 0.75 * max(px) , bquote( paste(sigma ," = " ,.(sdval)) )
+      , adj = c(1,.5) , cex = 1.5 )
+text(xhigh, 0.9 * max(px) , bquote( paste(Delta , "x = " ,.(dx)) )
+      , adj = c(0,.5) , cex = 1.5 )
+text(xhigh, 0.75 * max(px) ,
+      bquote( sum({},x,{}) *" "* Delta *"x p(x) = "* .(signif(area,3)) ) ,
+      adj = c(0,.5) , cex = 1.5 )
+```
+
+## (B)
+
+$$\int_0^1 6x(1 - x) dx=3x^2-2x^3 \Bigg]_0^1=1$$ 
+
+## (C)
+
+As specified in the book:
+
+$$\int dx\space p(x) = 1$$
+
+Yes, this satisfies Equation 4.3 from the book. 
+
+## (D)
+
+The maximal value of the function p(x) is 1.5.
+
+```{r}
+range(px)
+```
+
+# Task 4: Exercise 4.5
+
+## (A)
+
+```{r}
+meanval = 0.0               
+sdval = 0.2                 
+xlow  = meanval - sdval # Lower limit set to mean - standard deviation
+xhigh = meanval + sdval # Upper limit set to mean + standard deviation
+dx = sdval/10               
+x = seq( from = xlow , to = xhigh , by = dx )
+y = ( 1/(sdval*sqrt(2*pi)) ) * exp( -.5 * ((x-meanval)/sdval)^2 )
+plot( x , y , type="h" , lwd=1 , cex.axis=1.5
+	, xlab="x" , ylab="p(x)" , cex.lab=1.5 
+	, main="Normal Probability Density" , cex.main=1.5,
+	xlim = c(xlow - 2*sdval, xhigh + 2*sdval)) # Instead of changing the text location I changed the limits displayed on the graph to always accommodate the text depending on the mean and standard deviation. 
+lines( x , y , lwd=3 ,  col="green" )
+area = sum( dx * y )
+text( meanval-sdval , .9*max(y) , bquote( paste(mu ," = " ,.(meanval)) )
+      , adj=c(1,.5) , cex=1.5 )
+text( meanval-sdval , .75*max(y) , bquote( paste(sigma ," = " ,.(sdval)) )
+      , adj=c(1,.5) , cex=1.5 )
+text( meanval+sdval , .9*max(y) , bquote( paste(Delta , "x = " ,.(dx)) )
+      , adj=c(0,.5) , cex=1.5 )
+text( meanval+sdval , .75*max(y) ,
+      bquote( sum({},x,{}) *" "* Delta *"x p(x) = "* .(signif(area,3)) ) ,
+      adj=c(0,.5) , cex=1.5 )
+```
+
+## (B)
+
+From the empirical rule, 68% (which is approximated to 2/3 in this example) of data falls within 1 standard deviation of the mean. The mean was provided at 162 cm and it also specifies that 2/3 of the data is within 147-177 cm indicating that 1 standard deviation is 15 cm. 
+
+```{r}
+meanval = 162             
+sdval = 15                
+xlow  = meanval - 3.5*sdval # Lower limit set to mean - standard deviation
+xhigh = meanval + 3.5*sdval # Upper limit set to mean + standard deviation
+dx = sdval/10               
+x = seq( from = xlow , to = xhigh , by = dx )
+y = ( 1/(sdval*sqrt(2*pi)) ) * exp( -.5 * ((x-meanval)/sdval)^2 )
+plot( x , y , type="h" , lwd=1 , cex.axis=1.5
+	, xlab="x" , ylab="p(x)" , cex.lab=1.5 
+	, main="Normal Probability Density of Women's Height" , cex.main=1.5,
+	xlim = c(min(x) - meanval, max(x) + meanval))
+lines( x , y , lwd=3 ,  col="blue" )
+area = sum( dx * y )
+text( meanval-sdval , .9*max(y) , bquote( paste(mu ," = " ,.(meanval)) )
+      , adj=c(1,.5) , cex=1.5 )
+text( meanval-sdval , .75*max(y) , bquote( paste(sigma ," = " ,.(sdval)) )
+      , adj=c(1,.5) , cex=1.5 )
+text( meanval+sdval , .9*max(y) , bquote( paste(Delta , "x = " ,.(dx)) )
+      , adj=c(0,.5) , cex=1.5 )
+text( meanval+sdval , .75*max(y) ,
+      bquote( sum({},x,{}) *" "* Delta *"x p(x) = "* .(signif(area,3)) ) ,
+      adj=c(0,.5) , cex=1.5 )
+```
+

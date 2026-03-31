@@ -1,0 +1,704 @@
+---
+title: "Multivariate Review"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(JWREAD)
+library(ggplot2)
+library(ggExtra)
+library(GGally)
+library(readxl)
+library(dplyr)
+library(s20x)
+library(MASS)
+```
+
+
+# Plotting Marginals (Lab 1)
+
+```{r}
+x1 <- c(1, 2, 3, 3, 4, 5, 6, 8, 9, 11)
+x2 <- c(18.95, 19, 17.95, 15.54, 14, 12.95, 8.94, 7.49, 6, 3.99)
+df <- matrix(data = c(x1, x2),
+            ncol = 2)
+df <- as.data.frame(df)
+
+plt <- ggplot(df, aes(x1, x2)) +
+  geom_point() +
+  geom_smooth(formula = y ~ x,
+              method = "lm", 
+              se = FALSE) +
+  labs(x = "Age (Years)",
+       y = "Selling Price (Thousands of Dollars)")
+
+plt
+
+ggMarginal(plt, type = "boxplot")
+```
+
+# Calculating Variance and R by hand (Lab 1)
+
+```{r}
+mu1 <- mean(x1)
+mu2 <- mean(x2)
+var1 <- sum((x1 - mu1)^2)/length(x1) # Calculated using the textbook formula
+var2 <- sum((x2 - mu2)^2)/length(x2)
+mu1
+mu2
+var1
+var2
+var(x1) * (length(x1) - 1) / length(x1) # Textbook divides by n while the function does n - 1
+var(x2) * (length(x2) - 1) / length(x2)
+s12 <- sum((x1 - mu1) * (x2 - mu2))/length(x1)
+s12
+cov(x1, x2) * (length(x1) - 1) / length(x1)
+r <- s12/(sqrt(var1) * sqrt(var2))
+r
+S <- cov(df)
+S
+```
+
+## Total Variance
+
+Total variance is the trace of variance-covariance matrix (sum of sigmas)
+
+```{r}
+sum(diag(S))
+```
+
+## Generalized Sample Variance and Degeneracy (Lab 5)
+
+```{r}
+S1 <- matrix(c(1, 0, 0,
+               0, 1, 0,
+               0, 0, 1), ncol = 3, byrow = TRUE)
+S1
+S2 <- matrix(c(1, -1/2, -1/2,
+               -1/2, 1, -1/2, 
+               -1/2, -1/2, 1), ncol = 3, byrow = TRUE)
+S2
+sum(diag(S1))
+sum(diag(S2))
+```
+As specified in part c of the prior question, the total sample variance is the trace of the matrix. For both of these matrices, the trace (total sample variance) are equal with a value of 3.
+
+The generalized sample variance is equal to the determinate of the matrix, for the matrices presented above (denoted as S1 and S2) the determinate is 1 and 0, respectively. While the values in part a are equal, the results from part b indicate that there is degeneracy presented in the second matrix that is not observed in the first.
+
+```{r}
+det(S1)
+det(S2)
+```
+
+
+# Euclidean Distance (Lab 1)
+
+```{r}
+df <- data.frame(c("P", "Q"),
+                 c(-1, 1),
+                 c(-1, 0))
+colnames(df) <- c("Point","x", "y")
+df
+df <- df[,-1]
+df
+Euclidean <- sqrt((df[1,1] - df[1,2])^2 + (df[2,1] - df[2,2])^2)
+Euclidean
+a11 <- 1/3
+a22 <- 4/27
+a12 <- 1/9
+stat_dist <- sqrt(a11 * (df[1,1] - df[1,2])^2 + 2 * a12 * (df[1,1] - df[1,2])*(df[2,1] - df[2,2]) + a22 * (df[2,1] - df[2,2])^2)
+stat_dist
+```
+
+# Population Correlation Coefficient
+
+$$\rho_{ik} = \frac{\sigma_{ik}}{\sqrt{\sigma_{ii}}\sqrt{\sigma_{kk}}}\\
+\rho = (V^{1/2})^{-1}\Sigma(V^{1/2})^{-1}$$
+
+## Lab 3
+
+```{r}
+SIGMA <- matrix(c(25, -2, 4,
+                  -2, 4, 1,
+                  4, 1, 9), ncol = 3, byrow = TRUE)
+SIGMA
+V <- matrix(c(5, 0, 0,
+                     0, 2, 0,
+                     0, 0, 3), ncol = 3, byrow = TRUE)
+V
+P <- matrix(c(1, -2/(5*2), 4/(5 *3),
+              -2/(5*2), 1, 2/(2*6),
+              4/(5 *3), 2/(2*6), 1), ncol = 3, byrow = TRUE)
+P
+popcor <- solve(V) %*% SIGMA %*% solve(V)
+popcor
+
+```
+
+# Expected Value Rules (Lab 3)
+
+$$Cov(AX^{(1)}) = ACov(X^{(1)})A'$$
+
+$$Cov(AX^{(1)}, BX^{(2)}) = ABCov(X^{(1)}, X^{(2)})$$
+
+# Linear Combination (Lab 3)
+
+$$4x_1^2 + 4x_2^2 + 6x_1x_2$$
+
+$$x = \begin{bmatrix}
+        x_1 \\
+        x_2 \\
+      \end{bmatrix}$$
+$$x'x = 1$$
+
+$$Q(x) = x'Ax = \begin{bmatrix}
+                  x_1 & x_2 \\
+                \end{bmatrix}
+                \begin{bmatrix}
+                4 & 3 \\
+                3 & 4 \\
+                \end{bmatrix}
+                \begin{bmatrix}
+                x_1 \\
+                x_ 2 \\
+                \end{bmatrix}
+              = 4x_1^2 + 4x_2^2 + 6x_1x_2$$
+              
+```{r}
+A <- matrix(c(4, 3,
+              3, 4), ncol = 2, byrow = TRUE)
+A
+
+eigen(A)
+```
+
+Maximum with an eigenvalue of 7 and minimum with an eigenvalue of 1.
+
+# More Plotting with Points and Xbar (Lab 4)
+
+```{r}
+x <- matrix(c(4, 1,
+            -1, 3,
+            3, 5), ncol = 2, byrow = TRUE)
+
+xbar <- apply(x, 2, mean)
+xbar <- matrix(xbar, ncol = 1)
+xbar
+plot(x, xlab = "X1", ylab = "X2", col = 'black', cex = 2.5, ylim = c(0, 6))
+points(x, col = 'black', cex = 1, pch = 16)
+points(t(xbar), col = 'black', cex = 1, pch = 16)
+text(2, 3.5, "Xbar")
+text(4, 1.5, "X1")
+text(-1, 3.5, "X2")
+text(3, 5.5, "X3")
+
+```
+
+# Distance
+
+## Lab 4
+
+$$X = \begin{bmatrix}
+      4 & 1 \\
+      -1 & 3 \\
+      3 & 5 \\
+      \end{bmatrix}$$
+
+$$\bar{x_1}1 = \begin{bmatrix}
+                2 \\
+                2 \\
+                2 \\
+                \end{bmatrix}$$
+
+$$\bar{x_2}1 = \begin{bmatrix}
+                3 \\
+                3 \\
+                3 \\
+                \end{bmatrix}$$
+                
+$$d_1 = y_1 - \bar{x_1}1 = \begin{bmatrix}
+                            4 \\
+                            -1 \\
+                            3 \\
+                            \end{bmatrix}
+                          - \begin{bmatrix}
+                            2 \\
+                            2 \\
+                            2 \\
+                            \end{bmatrix}
+                          = \begin{bmatrix}
+                            2 \\
+                            -3 \\
+                            1 \\
+                            \end{bmatrix}$$
+                            
+$$d_2 = y_2 - \bar{x_2}1 = \begin{bmatrix}
+                            1 \\
+                            3 \\
+                            5 \\
+                            \end{bmatrix}
+                          - \begin{bmatrix}
+                            3 \\
+                            3 \\
+                            3 \\
+                            \end{bmatrix}
+                          = \begin{bmatrix}
+                            -2 \\
+                            0 \\
+                            2 \\
+                            \end{bmatrix}$$
+                            
+## Image
+
+![](C:/Users\tcaal\Desktop\Advanced_Stats\Module4\Q4.jpg){}
+
+## Theta
+
+```{r}
+y1 <- matrix(c(9, 5, 1), ncol = 1)
+y2 <- matrix(c(1, 3, 2), ncol = 1)
+mat <- cbind(y1, y2)
+r <- cor(mat)
+theta <- acos(r[1,2])
+theta
+```
+
+# Bivariate Normal Distribution (Lab 6)
+
+## Bivariate Normal Density
+
+$$f(x_1, x_2) = \frac{e^{-\frac{1}{2(1-p^2_{12})}[(\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}})^2 + (\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}})^2 - 2\rho_{12} (\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}})(\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}})]}}{2\pi \sqrt{\sigma_{11}\sigma_{22}(1-\rho^2_{12})}}$$
+
+## Squared Statistical Distance as a Quadratic Function
+
+$$(x - \mu)'\Sigma^{-1}(x - \mu) = \frac{1}{1 - \rho^2_{12}}[(\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}})^2 + (\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}})^2 - 2\rho_{12}(\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}})(\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}})]$$
+
+## Linear Combination Example and "a" matrix
+
+$$X_2 -\frac{5X_1}{2} - X_3$$
+
+Normally distributed with a mean of 13 and a variance of 9.
+
+```{r}
+sigma <- matrix(c(1, -2, 0,
+                  -2, 5, 0,
+                  0, 0, 2), ncol = 3, byrow = TRUE)
+a <- matrix(c(0, 1, 0,
+              -5/2, 1, -1), ncol = 3, byrow = TRUE)
+a
+a %*% sigma %*% t(a)
+```
+
+```{r}
+a <- matrix(c(3, -2, 1), ncol = 1)
+mu <- matrix(c(2, -3, 1), ncol = 1)
+sigma <- matrix(c(1, 1, 1,
+                  1, 3, 2,
+                  1, 2, 2), ncol = 3, byrow = TRUE)
+
+a_mu <- t(a) %*% mu
+a_mu
+a_sigma <- t(a) %*% sigma %*% a
+a_sigma
+```
+
+$$X_2, X_2 - a' \begin{bmatrix} X_1 \\ X_3 \\ \end{bmatrix}$$
+
+$$-a_1X_1 + X_2 -a_2X_3$$
+
+$$-a_1 + 3 -2a_2 = 0$$
+
+Where:
+
+$$\sigma_{11} = 1 \\
+\sigma_{22} = 3 \\
+\sigma_{33} = 2$$
+
+  $$a' = \begin{bmatrix} 3 & 0 \\ \end{bmatrix} \\
+  or \\
+  a' = \begin{bmatrix} 2 & 1 \\ \end{bmatrix}$$
+  
+# Conditional/Given Statements (Lab 6)
+
+X1 given X2 = x2:
+
+$$X_1 | X_2 = x_2 \sim N(\mu_1 + \Sigma_{12}\Sigma_{22}^{-1}(x_2 - \mu_2), \Sigma_{11} - \Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21})$$
+
+```{r}
+mu_1 <- 0
+mu_2 <- 2
+s11 <- 2
+s22 <- 1
+s12 <- 0.5*sqrt(2)
+MU <- s12*s22^-1
+SIG <- s11 - s12*s22^-1*s12
+MU
+SIG
+```
+
+$$X_1 | X_2 = x_2 \sim N(0.7071068(x_2 - 2), 1.5)$$
+
+
+X2 given X1 = x1 & X3 = x3:
+
+```{r}
+mu1 <- 1
+s11 <- 5
+s22 <- matrix(c(1, 0,
+                0, 2), ncol = 2, byrow = TRUE)
+s12 <- matrix(c(0, 0), ncol = 2, byrow = TRUE)
+
+MU <- s12 %*% solve(s22)
+SIG <- s11 - s12 %*% solve(s22) %*% t(s12)
+MU
+SIG
+```
+
+$$X_2 | X_1 = x_1, X_3 = x_3 \sim N(1, 5)$$
+
+X3 given X1 = x1 & X2 = x2:
+
+```{r}
+mu1 <- 1
+s11 <- 2
+s22 <- matrix(c(1, 1,
+                1, 3), ncol = 2, byrow = TRUE)
+s12 <- matrix(c(1, 2), ncol = 2, byrow = TRUE)
+
+MU <- s12 %*% solve(s22)
+SIG <- s11 - s12 %*% solve(s22) %*% t(s12)
+MU
+SIG
+```
+
+
+$$X_3 | X_1 = x_1, X_2 = x_2 \sim N(1 + \begin{bmatrix} 0.5 & 0.5 \end{bmatrix}\begin{bmatrix} x_1 - 2 \\ x_2 + 3 \end{bmatrix}, 0.5)$$
+
+# Chi-Squared Distribution
+
+$$X_1, X_2,...,X_{20} \\
+n = 20 \\
+N_6(\mu, \Sigma)$$
+
+## (A)
+
+This is distributed as a chi-squared.
+
+$$(X_1 - \mu)'\Sigma^{-1}(X_1 - \mu) \sim \chi_6^2$$
+
+## (B)
+
+Discussed on page 174 (4-23) and result 4.13
+
+$$\bar{X} \\
+\sqrt{n}(\bar{X} - \mu)$$
+
+$$\bar{X} \sim N_6(\mu, \frac{1}{20}\Sigma) \\
+\sqrt{n}(\bar{X} - \mu) \sim N_6(0, \Sigma)$$
+
+## (C)
+
+Also found on (4-23) where (n-1)S is a Wishart:
+
+$$Z_i \sim N_6(0, \Sigma) \\
+W_6(19, \Sigma)$$
+
+$$X_1, X_2,...,X_{75} \\
+n = 75$$
+
+$$\bar{X} \sim N_p(\mu, \frac{1}{75}\Sigma) $$
+
+For large sample sizes as:
+
+$$n \rightarrow \infty$$
+
+Xbar converges onto mu as discussed on page 175.
+
+Similarly, from page 176, for n - p large:
+
+$$n(\bar{X} -\mu)'S^{-1}(\bar{X} - \mu) \sim \chi_p^2$$
+
+# Binomial Proof From Lab 7
+
+$$\begin{align} |\hat{p}_{i1}-0.683| &> 3\sqrt{\frac{(0.683)(0.317)}{n}}=\frac{1.396}{\sqrt{n}}\\ |\hat{p}_{i2}-0.954| &> 3\sqrt{\frac{(0.954)(0.046)}{n}}=\frac{0.628}{\sqrt{n}} \end{align}$$
+
+For a Binomial Distribution:
+
+$$\mu = np \\
+\sigma^2 = np(1-p) \\
+\mu_{\hat{p}} = p \\
+\sigma_{\hat{p}} = \sqrt{\frac{p(1-p)}{n}}$$
+
+$$p \approx \hat{P} \pm z_{\alpha/2}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$$
+
+
+For 1 standard deviation on a multivariate problem where p = 0.683:
+
+$$3*\sqrt{\frac{0.683*(1 - 0.683)}{n}} = 1.395922/\sqrt{n}$$
+
+For 2 standard deviations when p = 0.954:
+
+$$3*\sqrt{\frac{0.954*(1 - 0.954)}{n}} = 0.6284553/\sqrt{n}$$
+
+# Good Functions
+
+```
+
+q <- qnorm((1:length(temp) - 0.5)/length(temp), 0, 1) # Calculates quantiles for QQ Plot
+
+  S <- cov(df)
+  mu <- colMeans(df)
+  mumat <- matrix(mu, ncol = 1)
+  distance <- matrix(nrow = length(df[,1]))
+  for (i in 1:length(df[,1])){
+    distance[i,] <- t(df[i,] - mumat) %*% solve(S) %*% (df[i,] - mumat) # Determining statistical distance for each row
+  }
+```
+
+# Ellipse Function From StatDist
+
+```
+  limit <- qchisq(0.5, df = dim(df)[2]) # Percentile of ellipse based on chi-squared
+  c <- sqrt(limit)
+  e <- eigen(S)
+  vec <- e$vectors
+  eig <- sqrt(e$values)
+  a <- c * eig[1]
+  b <- c * eig[2]
+  phi <- atan(vec[,1][2] / vec[,1][1]) # Angle based on eigenvectors
+  t <- seq(0, 2 * pi, length=(1000)) 
+  x <- mu[1] + a * cos(t) * cos(phi) - b * sin(t) * sin(phi)
+  y <- mu[2] + a * cos(t) * sin(phi) + b * sin(t) * cos(phi)
+  plot(x,y,type = "l", col='red', xlab = "X1", ylab = "X2", main = "50% Constant Density Contour")
+  points(df[,1],df[,2], pch = 16, cex = 0.5, col = 'black')
+
+  q <- qchisq((df[,1] - 0.5)/length(df[,1]), 2) # Quantiles for chi-squared
+  qq <- data.frame(y = sort(distance),
+                   x = q)
+  plt <- qq |>
+      ggplot(aes(x = x, y= y)) +
+      geom_point() +
+      stat_smooth(method = "lm", formula = y ~ x) +
+    ggtitle("Theoretical to Tested Quantiles") +
+    xlab("Theoretical Quantiles") +
+    ylab("Experimental Quantiles")
+```
+## Import: Ellipse & Distance
+
+```
+  distance <- matrix(nrow = length(df[,1]))
+  for (i in 1:length(df[,1])){
+    distance[i,] <- t(df[i,] - mumat) %*% solve(S) %*% (df[i,] - mumat) # Determine distance values less than limit for chi-squared to find how many are within a percentile
+  }
+limit <- qchisq(0.5, df = dim(df)[2])
+```
+
+
+# Lab 7: Key Takeaways
+
+## PropNorm Function
+
+```{r}
+propnorm <- function(df,varfact,...){
+  names(df) <- varfact
+  new <- df |>
+    select_if(is.numeric)
+  
+  n <- (dim(new)[2])
+  p1p2 <- matrix(ncol = dim(new)[2],
+                nrow = 2)
+
+  Norm <- matrix(ncol = dim(new)[2],
+                 nrow = 3)
+  
+  for (i in 1:n){
+    temp <- sort(new[,i])
+    q <- qnorm((1:length(temp) - 0.5)/length(temp), 0, 1)
+    mu <- mean(temp)
+    sig <- sd(temp)
+    L1 <- mu - sig
+    L2 <- mu - 2*sig
+    U1 <- mu + sig
+    U2 <- mu + 2*sig
+    mat <- matrix(nrow = length(temp), ncol = 1)
+
+    for (k in 1:length(temp)){
+      mat[k,1] <- ifelse(temp[k] < L2 | temp[k] > U2, 3, 
+                     ifelse(temp[k] >= L1 & temp[k] <= U1, 1, 2))
+    }
+    
+      p1p2[1,i] <- length(which(mat[,1] == 1))/length(mat[,1])
+      p1p2[2,i] <- length(which(mat[,1] == 1))/length(mat[,1]) + length(which(mat[,1] == 2))/length(mat[,1])
+      Norm[1,i] <- ifelse(round(p1p2[1,i], 3) > 0.673 & round(p1p2[1,i], 3) < 0.693, "Norm", "NonNorm")
+      Norm[2,i] <- ifelse(round(p1p2[2,i], 3) > 0.944 & round(p1p2[2,i], 3) < 0.964, "Norm", "NonNorm")
+      Norm[3,i] <- ifelse(Norm[1,i] == "Norm" & Norm[2,i] == "Norm", "Both", "One or Neither")
+      
+      frame <- data.frame(Data = temp,
+                          Quantile = q)
+      
+      plt <- frame |>
+        ggplot(aes(x = Quantile, y = Data)) +
+        geom_point(col = 'orange') +
+        stat_smooth(method = "lm", formula = y ~ x) +
+        ggtitle(paste0("Q-Q Plot: Variable_", i))
+        
+      print(plt)
+  }
+  
+  con <- matrix(nrow = 1, ncol = dim(new)[2])
+  
+  for (i in 1: dim(new)[2]){
+    con[,i] <- ifelse(Norm[3,i] == "Both", "Norm", "NonNorm")
+  }
+  list(P1_P2_Matrix = p1p2,
+            Norm_Matrix = Norm,
+       Conclusion = con)
+  }
+```
+
+## StatDist Function
+
+```{r}
+statdist <- function(df){
+  S <- cov(df)
+  mu <- colMeans(df)
+  mumat <- matrix(mu, ncol = 1)
+  distance <- matrix(nrow = length(df[,1]))
+  for (i in 1:length(df[,1])){
+    distance[i,] <- t(df[i,] - mumat) %*% solve(S) %*% (df[i,] - mumat)
+  }
+  
+  limit <- qchisq(0.5, df = dim(df)[2])
+  c <- sqrt(limit)
+  e <- eigen(S)
+  vec <- e$vectors
+  eig <- sqrt(e$values)
+  a <- c * eig[1]
+  b <- c * eig[2]
+  phi <- atan(vec[,1][2] / vec[,1][1])
+  t <- seq(0, 2 * pi, length=(1000)) 
+  x <- mu[1] + a * cos(t) * cos(phi) - b * sin(t) * sin(phi)
+  y <- mu[2] + a * cos(t) * sin(phi) + b * sin(t) * cos(phi)
+  plot(x,y,type = "l", col='red', xlab = "X1", ylab = "X2", main = "50% Constant Density Contour")
+  points(df[,1],df[,2], pch = 16, cex = 0.5, col = 'black')
+
+  q <- qchisq((df[,1] - 0.5)/length(df[,1]), 2)
+  qq <- data.frame(y = sort(distance),
+                   x = q)
+  plt <- qq |>
+      ggplot(aes(x = x, y= y)) +
+      geom_point() +
+      stat_smooth(method = "lm", formula = y ~ x) +
+    ggtitle("Theoretical to Tested Quantiles") +
+    xlab("Theoretical Quantiles") +
+    ylab("Experimental Quantiles")
+  print(plt)
+  list(distance = distance)
+}
+```
+
+## MyBoxCox (Kinda Works)
+
+```{r}
+myboxcox <- function(df){
+  n <- length(df[,1])
+  x <- df[,1]
+  myfun <- function(lambda){
+    ifelse(lambda != 0, -n/2 * log(sum(((x^lambda - 1)/lambda - mean((x^lambda - 1)/lambda))^2)/n) + (lambda - 1) * sum(log(x)),
+           -n/2 * log(sum((log(x) - mean(log(x))^2)/n) + (lambda - 1) * sum(log(x))))
+  }
+  
+  optimize(myfun, interval = c(-2, 2), maximum = TRUE)
+}
+```
+
+
+# Boxcox
+
+```{r}
+x1 <- c(1, 2, 3, 3, 4, 5, 6, 8, 9, 11)
+x2 <- c(18.95, 19, 17.95, 15.54, 14, 12.95, 8.94, 7.49, 6, 3.99)
+df <- data.frame(x1 = x1,
+                 x2 = x2)
+
+out <- boxcox(df$x1~1)
+ind <- which.max(out$y)
+ind
+lambda1 <- out$x[ind]
+lambda1
+out <- boxcox(df$x2~1)
+ind <- which.max(out$y)
+ind
+lambda2 <- out$x[ind]
+lambda2
+transformation <- sort((df$x2^lambda2 - 1)/lambda2)
+q <- qnorm((1:length(transformation) - 0.5)/length(transformation), 0, 1)
+dt2 <- data.frame(Quantile = q,
+                 Data = transformation)
+plt <- dt2 |>
+  ggplot(aes(x = Quantile, y = transformation)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~x) +
+  ggtitle("QQ Plot of Transormation Data: X2")
+print(plt)
+
+# Joint
+
+out <- boxcox(df$x1~df$x2)
+ind <- which.max(out$y)
+ind
+lambda <- out$x[ind]
+lambda
+```
+
+## Transformation
+
+```{r}
+transformation <- sort((df$x1^lambda1 - 1)/lambda1)
+q <- qnorm((1:length(transformation) - 0.5)/length(transformation), 0, 1)
+dt1 <- data.frame(Quantile = q,
+                 Data = transformation)
+plt <- dt1 |>
+  ggplot(aes(x = Quantile, y = transformation)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~x) +
+  ggtitle("QQ Plot of Transormation Data: X1")
+print(plt)
+```
+
+# Normality Test & Shapiro Wilk
+
+```{r}
+df <- jwread("T1-7.DAT")
+head(df)
+for (i in 1:dim(df)[2]){
+  normcheck(df[,i], shapiro.wilk = TRUE)
+}
+```
+
+# Quiz 8 (Probably not that important)
+
+```{r}
+myTsq <- function(df, mu0, alpha){
+  xbar <- colMeans(df)
+  S <- cov(df)
+  sin <- solve(S)
+  n <- dim(df)[1]
+  p <- dim(df)[2]
+  
+  Tsq <- n * t(xbar - mu0) %*% sin %*% (xbar - mu0)
+  crit <- ((n - 1) * p)/(n - p) * qf(1 - alpha, p, n - p)
+  list(Tsq = Tsq,
+       crit = crit)
+}
+```
+

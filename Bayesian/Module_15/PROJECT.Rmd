@@ -1,0 +1,819 @@
+---
+title: "Project"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(MYREAD)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(readxl)
+library(brms)
+library(ProbBayes)
+library(formula.tools)
+library(MASS)
+```
+
+
+# Question 1:
+
+```{r}
+paint <- myread("PAINTWEAR.xls")
+head(paint)
+```
+
+```{r}
+df <- paint |>
+  pivot_longer(cols = c("PAINT1", "PAINT2", "PAINT3"),
+               names_to =  "PAINT",
+               values_to = "WEAR")
+
+head(df)
+```
+
+# Question 2:
+
+```{r}
+df |>
+  ggplot(aes(x = PAINT, y = WEAR)) +
+  geom_point() +
+  ggtitle("Alex Force's PAINTWEAR Plot")
+```
+
+# Question 3:
+
+## (A)
+
+This initial model where wear is dependent on a model containing 1 plus a conditional statement regarding paint shows student t distributions on the intercept and all 3 factors for paint along with a student t for sigma. These distributions are identical for sigma and all sd and almost identical to the intercept with the exception of the second term being 292 rather than 0. 
+
+```{r}
+get_prior(WEAR ~ 1 + (1|PAINT), df)
+```
+
+## (B)
+
+There is consistencies between model A and model B where the intercept and sigma share the same prior distribution although, since wear is now not modeled with paint, there are no priors for sd. 
+
+```{r}
+get_prior(WEAR ~ 1, df)
+```
+
+## (C)
+
+All three models share identical distributions for sigma although for model C, being modeled exclusively as wear and paint, the priors take a flat distribution for the 3 factors. 
+
+```{r}
+get_prior(WEAR ~ 0 + PAINT, df)
+```
+
+# Question 4:
+
+## (A)
+
+```
+objA <- brm(WEAR ~ 1 + (1|PAINT), 
+            data = df)
+
+objA$fit
+plot(objA)
+```
+
+```
+Inference for Stan model: anon_model.
+4 chains, each with iter=2000; warmup=1000; thin=1; 
+post-warmup draws per chain=1000, total post-warmup draws=4000.
+
+                             mean se_mean     sd    2.5%     25%     50%     75%
+b_Intercept                306.83   11.94  93.87   32.22  271.79  316.17  357.43
+sd_PAINT__Intercept        125.69    7.97  92.42    9.84   62.09  102.35  164.42
+sigma                      175.91    0.63  24.28  134.97  159.59  173.47  190.06
+Intercept                  306.83   11.94  93.87   32.22  271.79  316.17  357.43
+r_PAINT[PAINT1,Intercept]  -48.96   10.09  95.05 -242.31  -98.81  -46.70   -1.66
+r_PAINT[PAINT2,Intercept]    6.44   11.63  97.17 -165.16  -43.31   -1.66   42.16
+r_PAINT[PAINT3,Intercept]   87.63   12.40 103.29  -68.92   20.23   69.92  133.49
+lprior                     -18.51    0.06   0.55  -20.27  -18.58  -18.33  -18.19
+lp__                      -210.04    0.08   2.22 -215.41 -211.29 -209.63 -208.41
+                            97.5% n_eff Rhat
+b_Intercept                472.28    62 1.07
+sd_PAINT__Intercept        370.42   134 1.03
+sigma                      229.92  1508 1.00
+Intercept                  472.28    62 1.07
+r_PAINT[PAINT1,Intercept]  191.31    89 1.05
+r_PAINT[PAINT2,Intercept]  265.48    70 1.06
+r_PAINT[PAINT3,Intercept]  385.44    69 1.07
+lprior                     -18.04    75 1.05
+lp__                      -206.88   861 1.01
+
+Samples were drawn using NUTS(diag_e) at Sun Apr 20 09:09:02 2025.
+For each parameter, n_eff is a crude measure of effective sample size,
+and Rhat is the potential scale reduction factor on split chains (at 
+convergence, Rhat=1).
+```
+
+The parameters appear fairly well iterated although there is an abnormality observed approximately at 400 for b_Intercept. From the summary, the point estimates along with quantiles are displayed above. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\objA.png){}
+
+## (B)
+
+```
+objB <- brm(WEAR ~ 1,
+            data = df)
+
+objB$fit
+plot(objB)
+```
+
+```
+Inference for Stan model: anon_model.
+4 chains, each with iter=2000; warmup=1000; thin=1; 
+post-warmup draws per chain=1000, total post-warmup draws=4000.
+
+               mean se_mean    sd    2.5%     25%     50%     75%   97.5% n_eff
+b_Intercept  320.85    0.68 34.16  251.15  299.37  320.73  343.28  388.53  2511
+sigma        188.71    0.56 26.11  146.94  170.33  185.96  203.35  249.39  2183
+Intercept    320.85    0.68 34.16  251.15  299.37  320.73  343.28  388.53  2511
+lprior       -12.52    0.00  0.13  -12.84  -12.59  -12.50  -12.43  -12.33  1823
+lp__        -206.63    0.03  1.08 -209.61 -207.01 -206.28 -205.88 -205.61  1226
+            Rhat
+b_Intercept    1
+sigma          1
+Intercept      1
+lprior         1
+lp__           1
+
+Samples were drawn using NUTS(diag_e) at Sun Apr 20 09:18:34 2025.
+For each parameter, n_eff is a crude measure of effective sample size,
+and Rhat is the potential scale reduction factor on split chains (at 
+convergence, Rhat=1).
+> 
+```
+
+The parameters for this model appear well distributed and iterated. Additionally, the point estimates and quantiles for the intercept and sigma are relatively close to that of the previous model. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\objB.png){}
+
+## (C)
+
+```
+objC <- brm(WEAR ~ 0 + PAINT,
+            data = df)
+
+objC$fit
+plot(objC)
+```
+
+```
+Inference for Stan model: anon_model.
+4 chains, each with iter=2000; warmup=1000; thin=1; 
+post-warmup draws per chain=1000, total post-warmup draws=4000.
+
+                 mean se_mean    sd    2.5%     25%     50%     75%   97.5%
+b_PAINTPAINT1  228.91    0.91 56.63  117.85  191.70  228.65  265.93  344.58
+b_PAINTPAINT2  309.62    0.94 56.57  197.33  272.04  310.31  347.48  418.45
+b_PAINTPAINT3  428.13    0.83 55.28  320.63  390.50  429.19  464.92  538.53
+sigma          174.52    0.45 24.49  134.64  157.12  171.83  189.20  228.60
+lprior          -6.08    0.00  0.11   -6.32   -6.13   -6.06   -6.00   -5.91
+lp__          -197.96    0.04  1.52 -201.69 -198.68 -197.62 -196.84 -196.02
+              n_eff Rhat
+b_PAINTPAINT1  3871    1
+b_PAINTPAINT2  3652    1
+b_PAINTPAINT3  4406    1
+sigma          2954    1
+lprior         2864    1
+lp__           1585    1
+
+Samples were drawn using NUTS(diag_e) at Sun Apr 20 14:04:40 2025.
+For each parameter, n_eff is a crude measure of effective sample size,
+and Rhat is the potential scale reduction factor on split chains (at 
+convergence, Rhat=1).
+```
+
+Overall, this formula is well modeled with good distribution and parameter iteration. Sigma appears relatively consistent with the previous models in terms of point estimate and quantiles with the addition of parameters for the paint levels. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\objC.png){}
+
+# Question 5:
+
+$$WEAR \sim 0 + PAINT$$
+
+$${3 \choose 2} = 3$$
+
+The data frame below, generated from the tested hypothesis, was saved and printed separately since the original "objC" wasn't ran in the final knitted HTML but rather ran separately and then the output and plots saved and inserted. 
+
+```
+contrasts <- c("PAINTPAINT1 = PAINTPAINT2",
+               "PAINTPAINT1 = PAINTPAINT3",
+               "PAINTPAINT2 = PAINTPAINT3")
+
+h <- hypothesis(objC, contrasts)
+plot(h)
+```
+
+```{r}
+hyp <- read.csv("C:/Users/tcaal/Desktop/Bayesian/Module_15/hypothesis.csv")
+hyp
+```
+
+
+```
+Hypothesis Tests for class b:
+---
+'CI': 90%-CI for one-sided and 95%-CI for two-sided hypotheses.
+'*': For one-sided hypotheses, the posterior probability exceeds 95%;
+for two-sided hypotheses, the value tested against lies outside the 95%-CI.
+Posterior probabilities of point hypotheses assume equal prior probabilities.
+```
+
+The estimate for all three difference of means is highly negative although, for paint1 - paint 2 and paint 2 - paint 3, the confidence interval contains 0 indicating the difference of means could be 0. Paint 1 - paint 3 correlates to a CI that excludes 0 correlating to a statistical difference in means. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\comp.png){}
+
+# Question 6:
+
+```{r}
+grad <- ProbBayes::GradSchoolAdmission
+head(grad)
+```
+
+From a comparison of the three models, the classical approach using glm and the JAGS script produces relatively similar point estimates for GPA and GRE although the JAGS script comes out consistently higher. The point estimate for the intercept from JAGS is notably more negative although in all instances, the HDIs for the JAGS script correlate to intervals that incorporate the classical approach. The primary difference observed in the models was found in the BRM function under STAN where the point estimate for the intercept is approximately a tenth of the previously mentioned values. The beta for GRE was found to be zero although the classical and JAGS approaches resulted in incredibly small values and the BRM value for GPA's beta was approximately a fifth of the previous models. Despite this difference, the HDI from JAGS could also incorporate the intercept and beta2 from the BRM model with the exception of beta1 having the lower bound of 3.28941e-04 (although this is marginally zero). Additionally, the 2.5% and 97.5% of the BRM model incorporate that of the estimates observed classically and in JAGS. 
+
+## Classical
+
+```{r}
+ylm <- glm(Admission ~ GRE + GPA,
+          data = grad,
+          family = binomial(link = "logit"))
+summary(ylm)
+```
+
+## JAGS
+
+```
+source("Jags-Ydich-XmetMulti-MlogisticRobust.R")
+
+
+grad <- ProbBayes::GradSchoolAdmission
+myData = grad
+yName = "Admission" ; xName = c("GRE", "GPA")
+fileNameRoot = "GRAD-Ydich-XmetMulti-logic-" 
+numSavedSteps=15000 ; thinSteps=2
+#myData = mtcars
+#yName = "vs"
+#xName = "mpg"
+#fileNameRoot = "mtcars-Logistic-Robust-"
+numSavedSteps=15000 ; thinSteps=2
+# #.............................................................................
+```
+
+### Summary
+
+```
+> show(summaryInfo)
+                 Mean       Median         Mode    ESS HDImass       HDIlow     HDIhigh CompVal PcntGtCompVal ROPElow
+beta0    -6.183256368 -5.891280000 -5.560000763 3626.5    0.95 -1.02053e+01 -2.96631000      NA            NA      NA
+beta[1]   0.003260991  0.003146875  0.003128027 5903.0    0.95  3.28941e-04  0.00631601      NA            NA      NA
+beta[2]   0.965740661  0.912912000  0.831193514 5733.6    0.95  4.63992e-02  1.93163000      NA            NA      NA
+zbeta0   -0.993007543 -0.948500000 -0.882696817 2695.7    0.95 -1.50495e+00 -0.62308200      NA            NA      NA
+zbeta[1]  0.376698420  0.363516000  0.361338590 5903.0    0.95  3.79982e-02  0.72960300      NA            NA      NA
+zbeta[2]  0.367528809  0.347424000  0.316323972 5733.6    0.95  1.76580e-02  0.73511300      NA            NA      NA
+guess     0.121191534  0.098820350  0.024922832 2845.0    0.95  3.18506e-05  0.31246100      NA            NA      NA
+         ROPEhigh PcntLtROPE PcntInROPE PcntGtROPE
+beta0          NA         NA         NA         NA
+beta[1]        NA         NA         NA         NA
+beta[2]        NA         NA         NA         NA
+zbeta0         NA         NA         NA         NA
+zbeta[1]       NA         NA         NA         NA
+zbeta[2]       NA         NA         NA         NA
+guess          NA         NA         NA         NA
+```
+
+### Plots
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\beta0.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\beta1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\beta2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\cor.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\guess.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\dist.png){}
+
+## BRMS
+
+```
+obj <- brm(Admission ~ GRE + GPA,
+           data = grad)
+
+obj$fit
+plot(obj)
+```
+
+```
+Inference for Stan model: anon_model.
+4 chains, each with iter=2000; warmup=1000; thin=1; 
+post-warmup draws per chain=1000, total post-warmup draws=4000.
+
+               mean se_mean   sd    2.5%     25%     50%     75%   97.5% n_eff Rhat
+b_Intercept   -0.53    0.00 0.21   -0.95   -0.67   -0.53   -0.39   -0.12  3101    1
+b_GRE          0.00    0.00 0.00    0.00    0.00    0.00    0.00    0.00  4240    1
+b_GPA          0.15    0.00 0.07    0.03    0.11    0.16    0.20    0.29  2758    1
+sigma          0.46    0.00 0.02    0.43    0.45    0.46    0.47    0.49  2192    1
+Intercept      0.32    0.00 0.02    0.27    0.30    0.32    0.33    0.36  2578    1
+lprior        -3.17    0.00 0.00   -3.18   -3.18   -3.17   -3.17   -3.17  2125    1
+lp__        -257.97    0.04 1.42 -261.45 -258.71 -257.65 -256.92 -256.17  1122    1
+
+Samples were drawn using NUTS(diag_e) at Mon Apr 21 13:09:59 2025.
+For each parameter, n_eff is a crude measure of effective sample size,
+and Rhat is the potential scale reduction factor on split chains (at 
+convergence, Rhat=1).
+```
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q7.png){}
+
+# Question 7:
+
+```{r}
+spruce <- myread("SPRUCE.xls")
+head(spruce)
+```
+
+```
+objSpr <- brm(Height ~ BHDiameter + I(BHDiameter^2),
+              spruce)
+
+objSpr$fit
+plot(objSpr)
+```
+
+From the plots, the parameters appear well iterated and normally distributed although sigma appears somewhat irregular and not as neatly conformed as the others with a tail to the right. The point estimates for the intercept, beta1, and beta2 all closely resemble that of a classical approach as well only deviate slightly. 
+
+```
+Inference for Stan model: anon_model.
+4 chains, each with iter=2000; warmup=1000; thin=1; 
+post-warmup draws per chain=1000, total post-warmup draws=4000.
+
+                  mean se_mean   sd   2.5%    25%    50%    75%  97.5% n_eff Rhat
+b_Intercept       0.85    0.06 2.35  -3.73  -0.71   0.85   2.41   5.54  1777    1
+b_BHDiameter      1.47    0.01 0.26   0.96   1.30   1.47   1.65   1.99  1686    1
+b_IBHDiameterE2  -0.03    0.00 0.01  -0.04  -0.03  -0.03  -0.02  -0.01  1679    1
+sigma             1.43    0.00 0.18   1.13   1.29   1.41   1.54   1.84  2118    1
+Intercept        17.91    0.00 0.24  17.44  17.75  17.90  18.06  18.39  2671    1
+lprior           -3.41    0.00 0.06  -3.55  -3.44  -3.40  -3.36  -3.31  2201    1
+lp__            -66.39    0.04 1.51 -70.18 -67.15 -66.04 -65.30 -64.53  1330    1
+
+Samples were drawn using NUTS(diag_e) at Mon Apr 21 13:37:24 2025.
+For each parameter, n_eff is a crude measure of effective sample size,
+and Rhat is the potential scale reduction factor on split chains (at 
+convergence, Rhat=1).
+```
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\spruce.png){}
+
+```{r}
+ylm <- lm(Height ~ BHDiameter + I(BHDiameter^2), spruce)
+summary(ylm)
+```
+
+# Question 8:
+
+```{r}
+myfun <- function(formula){
+  left <- lhs(formula)
+  right <- as.character(formula[[3]])
+  Latex <- paste0(left, " = \beta_0")
+  terms <- rhs.vars(formula)
+  r <- rhs(formula)
+  i <- 0 
+  n <- length(terms) + 1
+  for (term in terms){
+    i <- i + 1
+    Latex <- paste0(Latex, " + \beta_", i, term)
+  }
+  c <- concatenate::cc(rhs(formula))
+  test <- grepl(":", c)
+  if(test == TRUE){
+    int <- rhs(formula)
+    p <- length(int)
+    interaction <- int[[p]]
+    vars <- get.vars(interaction)
+    Latex <- paste0(Latex, " + \beta_", n, vars[1], vars[2])
+  }
+  Latex <- paste0("$$", Latex, " + e", "$$")
+  
+  return(Latex)
+}
+```
+
+Overall the function appears to operate properly although I couldn't figure out a way to get epsilon specifically in the formula, I would receive an error for using "\epsilon":
+
+```
+Error: '\e' is an unrecognized escape in character string (<input>:17:31)
+```
+
+
+```{r}
+myfun(y ~ x1 + x2 + x1:x2)
+```
+
+$$y = \beta_0 + \beta_1x1 + \beta_2x2 + \beta_3x1x2 + e$$
+
+```{r}
+myfun(y ~ x)
+```
+
+$$y = \beta_0 + \beta_1x + e$$
+
+```{r}
+myfun(y ~ x1 + x2 + x3 + x1:x2)
+```
+
+$$y = \beta_0 + \beta_1x1 + \beta_2x2 + \beta_3x3 + \beta_4x1x2 + e$$
+
+```{r}
+myfun(y ~ x1 + x2 + x3 + x1:x3)
+```
+
+$$y = \beta_0 + \beta_1x1 + \beta_2x2 + \beta_3x3 + \beta_4x1x3 + e$$
+
+# Question 9:
+
+```{r}
+team <- myread("TEAMPERF.xls")
+head(team)
+```
+
+```{r}
+df <- team %>% mutate(x1 = IntraPers, x2 = StressMan, x3 = Mood,  
+y = Project, x1x2 = x1 * x2, x1x3 = x1 * x3, x2x3 = x2 * x3 , x1sq = x1^2, x2sq = x2^2, x3sq = x3^2)
+
+head(df)
+```
+
+## (I & II)
+
+```{r}
+ylm1 <- lm(Project ~ x1 + x2 + x3 + x1sq + x2sq + x3sq + x1x2 + x1x3 + x2x3, df)
+summary(ylm1)
+```
+
+## (III)
+
+```
+obj <- brm(Project ~ x1 + x2 + x3 + x1sq + x2sq + x3sq + x1x2 + x1x3 + x2x3, 
+           data = df)
+
+obj$fit
+
+plot(obj)
+```
+
+```
+Inference for Stan model: anon_model.
+4 chains, each with iter=2000; warmup=1000; thin=1; 
+post-warmup draws per chain=1000, total post-warmup draws=4000.
+
+              mean se_mean    sd   2.5%    25%    50%    75%  97.5% n_eff Rhat
+b_Intercept  87.82    0.51 20.62  47.54  74.61  87.78 101.56 127.28  1659    1
+b_x1         -0.13    0.02  0.78  -1.70  -0.63  -0.12   0.38   1.43  2305    1
+b_x2         -0.09    0.01  0.58  -1.21  -0.48  -0.10   0.30   1.01  2298    1
+b_x3          0.13    0.03  1.06  -1.93  -0.55   0.10   0.82   2.27  1536    1
+b_x1sq        0.00    0.00  0.02  -0.03  -0.01   0.00   0.01   0.03  2031    1
+b_x2sq        0.01    0.00  0.01  -0.02   0.00   0.01   0.01   0.03  2445    1
+b_x3sq        0.00    0.00  0.01  -0.02  -0.01   0.00   0.01   0.02  1977    1
+b_x1x2        0.00    0.00  0.02  -0.04  -0.01   0.00   0.01   0.03  2160    1
+b_x1x3        0.00    0.00  0.03  -0.05  -0.02   0.00   0.02   0.05  1692    1
+b_x2x3        0.00    0.00  0.01  -0.03  -0.01   0.00   0.01   0.02  2495    1
+sigma         3.66    0.02  0.71   2.54   3.16   3.55   4.05   5.37  1852    1
+Intercept    87.20    0.01  0.77  85.71  86.70  87.21  87.70  88.76  4091    1
+lprior       -4.46    0.01  0.30  -5.20  -4.62  -4.41  -4.25  -4.02  1939    1
+lp__        -65.43    0.09  3.00 -72.52 -67.20 -64.99 -63.25 -60.72  1156    1
+
+Samples were drawn using NUTS(diag_e) at Wed Apr 23 14:17:46 2025.
+For each parameter, n_eff is a crude measure of effective sample size,
+and Rhat is the potential scale reduction factor on split chains (at 
+convergence, Rhat=1).
+```
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q9.31.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q9.32.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q9.33.png){}
+
+## (IV)
+
+The point estimates produced from the BRM function are almost identical to that of the classical analysis, a noticeable difference primarily lies in small point estimates where BRM has labeled these values as 0.00 rather than going out additional decimal places. The confidence intervals produced are encompassing of the values produced from the classical analysis too. Overall, for the given data, the classical and Bayesian estimates align closely. 
+
+## (V)
+
+The final model produced, with the lowest AIC of 52.56, is project being dependent on the combination of x1 and the x2 squared. 
+
+```{r}
+stepAIC(ylm1, direction = "backward")
+```
+
+$$Project \sim x_1 + x_2^2$$
+
+## (VI)
+
+The script produced close to 100 figures and so the majority aren't included here but from the analysis, the betas appeared to have good autocorrelation and shrink factor with relatively high ESS above 10,000 although the zbetas and deltas were poorly autocorrelated with low ESS and also poor shrink factor.
+
+From the plots, I picked what I believe are the 3 highest model probabilities which (in ascending order of probability) a model consisting of the intercept and x1sq is 0.011 followed by the intercept and x1 at 0.014 and finally just the intercept at 0.055. It's notable to point out that the majority of the models had low probabilities around 0.004 and the ideal model found prior for AIC is not observed to have a high model probability here compared to the ones presented below. 
+
+When comparing the JAGS script to the classical model, the point estimates appear relatively close particularly with the intercept although the various independent variables and interactions deviate between the models. There appears to be notable sign differences between the 2 models although each of the betas is approximately zero and the HDIs for the JAGS script encompass the estimates produced from a classical analysis. 
+```
+source("Jags-Ymet-XmetMulti-MrobustVarSelect.R")
+```
+
+```
+team <- read.csv("C:/Users/tcaal/Desktop/Bayesian/TEAMPERF.csv")
+df <- team %>% mutate(x1 = IntraPers, x2 = StressMan, x3 = Mood,  
+                      y = Project, x1x2 = x1 * x2, x1x3 = x1 * x3, x2x3 = x2 * x3 , x1sq = x1^2, x2sq = x2^2, x3sq = x3^2)
+myData <- df
+yName = "Project" ; xName = c("x1", "x2", "x3", "x1sq", "x2sq", "x3sq", "x1x2", "x1x3", "x2x3")
+dirName = "TEAMPERF-JAGS-VARSELECT"
+if(!dir.exists(dirName)){dir.create(dirName)}
+fileNameRoot = paste0(dirName, "/TEAMPERF-JAGS-VARSELECT-")
+numSavedSteps=15000 ; thinSteps=20
+```
+
+### Summary
+
+```
+show(summaryInfo)
+                   Mean       Median          Mode     ESS HDImass      HDIlow      HDIhigh CompVal PcntGtCompVal ROPElow
+CHAIN      2.5000000000  2.500000000  4.000520e+00     1.5    0.95  1.00000000   4.00000000      NA            NA      NA
+beta0     87.4781488133 87.354900000  8.730546e+01 14709.2    0.95 81.39590000  93.48460000      NA            NA      NA
+beta[1]   -0.0543704300  0.000000000 -1.909474e-03 13693.5    0.95 -0.35039400   0.07695560      NA            NA      NA
+beta[2]    0.0247683890  0.000000000 -2.127204e-03 12523.2    0.95 -0.08627310   0.24385700      NA            NA      NA
+beta[3]    0.0076227875  0.000000000  1.599785e-04 13058.6    0.95 -0.10629900   0.13124500      NA            NA      NA
+beta[4]   -0.0008563929  0.000000000  6.049335e-06 13091.9    0.95 -0.00669842   0.00167552      NA            NA      NA
+beta[5]    0.0008127400  0.000000000  1.988694e-05 11877.5    0.95 -0.00139128   0.00558987      NA            NA      NA
+beta[6]    0.0001078774  0.000000000  1.394422e-05 13596.2    0.95 -0.00184850   0.00247659      NA            NA      NA
+beta[7]   -0.0001569332  0.000000000  2.694616e-05 13904.0    0.95 -0.00626942   0.00479472      NA            NA      NA
+beta[8]   -0.0001989148  0.000000000  5.093736e-06 14303.3    0.95 -0.00507808   0.00376994      NA            NA      NA
+beta[9]    0.0007216942  0.000000000  7.611756e-06 14110.8    0.95 -0.00210368   0.00678022      NA            NA      NA
+sigma      3.2072598120  3.135985000  2.983367e+00 15000.0    0.95  2.15302000   4.41888000      NA            NA      NA
+delta[1]   0.4786666667  0.000000000 -6.724972e-04  6511.0    0.95  0.00000000   1.00000000      NA            NA      NA
+delta[2]   0.4230000000  0.000000000  8.888455e-04  5425.0    0.95  0.00000000   1.00000000      NA            NA      NA
+delta[3]   0.3521333333  0.000000000  1.474609e-04  7007.4    0.95  0.00000000   1.00000000      NA            NA      NA
+delta[4]   0.4565333333  0.000000000 -2.650719e-04  6155.1    0.95  0.00000000   1.00000000      NA            NA      NA
+delta[5]   0.4565333333  0.000000000 -2.650719e-04  7742.0    0.95  0.00000000   1.00000000      NA            NA      NA
+delta[6]   0.3409333333  0.000000000  1.182351e-03  7750.5    0.95  0.00000000   1.00000000      NA            NA      NA
+delta[7]   0.3916666667  0.000000000 -1.463227e-04  5977.8    0.95  0.00000000   1.00000000      NA            NA      NA
+delta[8]   0.3652000000  0.000000000 -9.558015e-04  7042.4    0.95  0.00000000   1.00000000      NA            NA      NA
+delta[9]   0.3928666667  0.000000000 -2.217711e-04  5855.2    0.95  0.00000000   1.00000000      NA            NA      NA
+sigmaBeta  0.8336165972  0.284311500  1.121938e-01   223.9    0.95  0.00038808   3.38992000      NA            NA      NA
+zbeta0    -0.0142326451 -0.010754850 -8.604365e-04 15000.0    0.95 -0.43655600   0.41405000      NA            NA      NA
+zbeta[1]  -0.8801553407 -0.096776300 -2.481919e-01   160.3    0.95 -5.50578000   5.90061000      NA            NA      NA
+zbeta[2]   0.2627203428  0.050838750  1.089500e-01   630.0    0.95 -6.45173000   7.18069000      NA            NA      NA
+zbeta[3]   0.2467322676  0.008529015  2.794423e-01   264.9    0.95 -7.69034000   6.72685000      NA            NA      NA
+zbeta[4]  -0.1926063530 -0.064597050 -7.088770e-02  1315.2    0.95 -5.63208000   5.17489000      NA            NA      NA
+zbeta[5]  -0.3688678409  0.064023500 -2.797770e-03   721.4    0.95 -5.65224000   5.11011000      NA            NA      NA
+zbeta[6]  -0.1263512710  0.009033900 -3.663403e-02  1340.9    0.95 -5.94058000   6.10344000      NA            NA      NA
+zbeta[7]  -0.0029997499 -0.001736325 -2.140191e-01   219.3    0.95 -6.57798000   7.10241000      NA            NA      NA
+zbeta[8]  -0.0600385268 -0.005394180 -1.132271e-01  1213.6    0.95 -5.55045000   6.40819000      NA            NA      NA
+zbeta[9]  -1.1633450370  0.030028750  1.184128e-01   119.6    0.95 -6.70253000   6.41902000      NA            NA      NA
+zsigma     0.9764116647  0.954714000  9.082507e-01 15000.0    0.95  0.65546100   1.34528000      NA            NA      NA
+nu        37.5850314447 28.437950000  1.315224e+01 15000.0    0.95  1.54373000 100.99300000      NA            NA      NA
+log10(nu)  1.4300673309  1.453898286  1.440498e+00 14601.2    0.95  0.68209722   2.11975062      NA            NA      NA
+          ROPEhigh PcntLtROPE PcntInROPE PcntGtROPE
+CHAIN           NA         NA         NA         NA
+beta0           NA         NA         NA         NA
+beta[1]         NA         NA         NA         NA
+beta[2]         NA         NA         NA         NA
+beta[3]         NA         NA         NA         NA
+beta[4]         NA         NA         NA         NA
+beta[5]         NA         NA         NA         NA
+beta[6]         NA         NA         NA         NA
+beta[7]         NA         NA         NA         NA
+beta[8]         NA         NA         NA         NA
+beta[9]         NA         NA         NA         NA
+sigma           NA         NA         NA         NA
+delta[1]        NA         NA         NA         NA
+delta[2]        NA         NA         NA         NA
+delta[3]        NA         NA         NA         NA
+delta[4]        NA         NA         NA         NA
+delta[5]        NA         NA         NA         NA
+delta[6]        NA         NA         NA         NA
+delta[7]        NA         NA         NA         NA
+delta[8]        NA         NA         NA         NA
+delta[9]        NA         NA         NA         NA
+sigmaBeta       NA         NA         NA         NA
+zbeta0          NA         NA         NA         NA
+zbeta[1]        NA         NA         NA         NA
+zbeta[2]        NA         NA         NA         NA
+zbeta[3]        NA         NA         NA         NA
+zbeta[4]        NA         NA         NA         NA
+zbeta[5]        NA         NA         NA         NA
+zbeta[6]        NA         NA         NA         NA
+zbeta[7]        NA         NA         NA         NA
+zbeta[8]        NA         NA         NA         NA
+zbeta[9]        NA         NA         NA         NA
+zsigma          NA         NA         NA         NA
+nu              NA         NA         NA         NA
+log10(nu)       NA         NA         NA         NA
+
+```
+
+```
+Inclusion probability of each predictor:
+[1] "x1"   "x2"   "x3"   "x1sq" "x2sq" "x3sq" "x1x2" "x1x3" "x2x3"
+ delta[1]  delta[2]  delta[3]  delta[4]  delta[5]  delta[6]  delta[7]  delta[8]  delta[9] 
+0.4786667 0.4230000 0.3521333 0.4565333 0.4565333 0.3409333 0.3916667 0.3652000 0.3928667
+```
+
+### Plots
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\MP1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\MP2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\MP3.png){}
+
+## (VII)
+
+There appears to be consistent predictions for the intercept between classical, JAGS, and BRM despite modeling the "ideal" model below compared to the complete model. Similarly, beta1 appears close to that of the classical model (only slightly more negative) although it is approximately 4 times more negative than that of the JAGS script despite drastically different parameter incorporation. From BRM, beta2 indicating the quadratic shape has a value of 0 with a 2.5% and 97.5% of 0.00 to 0.01. 
+
+```
+obj <- brm(y ~ x1 + I(x2^2), df)
+
+obj$fit
+
+plot(obj)
+```
+
+```
+Inference for Stan model: anon_model.
+4 chains, each with iter=2000; warmup=1000; thin=1; 
+post-warmup draws per chain=1000, total post-warmup draws=4000.
+
+              mean se_mean   sd   2.5%    25%    50%    75%  97.5% n_eff Rhat
+b_Intercept  89.90    0.04 2.48  85.07  88.25  89.89  91.51  94.81  3367    1
+b_x1         -0.19    0.00 0.09  -0.38  -0.25  -0.19  -0.13  -0.01  2950    1
+b_Ix2E2       0.00    0.00 0.00   0.00   0.00   0.00   0.00   0.01  5137    1
+sigma         3.04    0.01 0.50   2.25   2.68   2.98   3.32   4.20  2335    1
+Intercept    87.24    0.01 0.62  86.02  86.84  87.22  87.65  88.49  2747    1
+lprior       -4.23    0.00 0.21  -4.74  -4.34  -4.20  -4.09  -3.93  2070    1
+lp__        -61.14    0.04 1.53 -65.10 -61.83 -60.76 -60.04 -59.28  1438    1
+
+Samples were drawn using NUTS(diag_e) at Thu Apr 24 07:16:20 2025.
+For each parameter, n_eff is a crude measure of effective sample size,
+and Rhat is the potential scale reduction factor on split chains (at 
+convergence, Rhat=1).
+```
+
+
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q9.7.png){}
+
+## (VIII)
+
+Sigma takes on a student T distribution where "lb" signifies the lower bound; here, lb = 0 so that the values aren't negative.
+
+```{r}
+get_prior(y ~ x1 + I(x2^2), df)
+```
+
+```
+gp <- brm(y ~ x1 + I(x2^2),
+          data = df,
+          family=Gamma(link="log"),
+          prior(gamma(0.01,0.01),class="shape"))
+
+gp$fit
+
+get_prior(gp)
+plot(gp)
+```
+
+Altering the shape to a gamma distribution has large implications on the parameters, here, the intercept is approximately 1/20th that of the previous model resulting in a value of approximately 4. Beta1 had a marginal shift although the previously observed value was approximately zero and now it was reported with a point estimate at 0.00; similarly for beta2. The point estimate for sigma drastically shifted though going from a value near 3 to now being over 350. 
+
+```
+Inference for Stan model: anon_model.
+4 chains, each with iter=2000; warmup=1000; thin=1; 
+post-warmup draws per chain=1000, total post-warmup draws=4000.
+
+               mean se_mean      sd     2.5%    25%    50%    75%  97.5% n_eff Rhat
+b_Intercept    3.89    0.66    1.48    -0.53   4.43   4.49   4.52   4.62     5 2.76
+b_x1           0.00    0.00    0.01    -0.03   0.00   0.00   0.00   0.03  3929 1.00
+b_Ix2E2        0.00    0.00    0.00     0.00   0.00   0.00   0.00   0.00  2575 1.00
+shape        357.23  147.92  242.65     0.16 130.89 395.42 525.44 776.98     3 1.98
+Intercept      3.85    0.66    1.45    -0.56   4.44   4.47   4.47   4.49     5 3.17
+lprior       -14.77    3.22    4.84   -20.92 -18.02 -16.44 -12.45  -5.06     2 3.09
+lp__        -768.83  796.12 2375.67 -9082.33 -93.44 -72.09 -70.87 -69.91     9 1.61
+
+Samples were drawn using NUTS(diag_e) at Thu Apr 24 07:32:09 2025.
+For each parameter, n_eff is a crude measure of effective sample size,
+and Rhat is the potential scale reduction factor on split chains (at 
+convergence, Rhat=1).
+```
+
+```
+prior     class  coef group resp dpar nlpar lb ub       source
+                 (flat)         b                                        default
+                 (flat)         b Ix2E2                             (vectorized)
+                 (flat)         b    x1                             (vectorized)
+ student_t(3, 4.5, 2.5) Intercept                                        default
+      gamma(0.01, 0.01)     shape                              0            user
+```
+
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\gp.png){}
+
+## (IX)
+
+```{r}
+stancode(y ~ x1 + I(x2^2), df)
+```
+Ironically the function provides commentary but I added additional elaborations edited below, to differentiate between the provided commentary I used "#" despite this not being the correct way to do it in C++.
+
+```
+// generated with brms 2.22.0
+functions {
+}
+data {
+  int<lower=1> N;  // total number of observations # Self explanatory
+  vector[N] Y;  // response variable # Dependent variable
+  int<lower=1> K;  // number of population-level effects # Number of groupings for the levels
+  matrix[N, K] X;  // population-level design matrix # The actual matrix for the population-levels
+  int<lower=1> Kc;  // number of population-level effects after centering # Confirms number of groupings after the matrix has been centered
+  int prior_only;  // should the likelihood be ignored? # Assesses whether or not the prior exclusively should be used
+}
+transformed data {
+  matrix[N, Kc] Xc;  // centered version of X without an intercept # Uses the observations and population-level effects after the matrix has been centered to produce a new matrix
+  vector[Kc] means_X;  // column means of X before centering # Column mean values (mu matrix) as a vector
+  for (i in 2:K) { # Loops for grouping size for the mean vector
+    means_X[i - 1] = mean(X[, i]); # Calculates new mean value at position i - 1 based on the column
+    Xc[, i - 1] = X[, i] - means_X[i - 1];
+  }
+}
+parameters {
+  vector[Kc] b;  // regression coefficients # Self explanatory
+  real Intercept;  // temporary intercept for centered predictors # Provides an intercept since the centered data doesn't have one
+  real<lower=0> sigma;  // dispersion parameter # lb for sigma
+}
+transformed parameters { # STAN Documentation defines these as log probability functions where, instead of using a distribution, these explicitly increment without dropping constants. 
+  real lprior = 0;  // prior contributions to the log posterior # Set value for the prior for the log posterior value
+  lprior += student_t_lpdf(Intercept | 3, 86, 3); # establishes a conditional student t distribution for intercept
+  lprior += student_t_lpdf(sigma | 3, 0, 3) 
+    - 1 * student_t_lccdf(0 | 3, 0, 3); # establishes conditional student t for sigma
+}
+model {
+  // likelihood including constants
+  if (!prior_only) {
+    target += normal_id_glm_lpdf(Y | Xc, Intercept, b, sigma); # likelihood function
+  }
+  // priors including constants
+  target += lprior; # Alternatively, using just log posterior and prior
+}
+generated quantities {
+  // actual population-level intercept
+  real b_Intercept = Intercept - dot_product(means_X, b); # True intercept value
+}
+```
+
+# Question 10:
+
+Running the function developed in the package produced similar outputs to question 6 when burn and iter are identical indicating that the function is operating properly and communicaitng with the packaged scripts. 
+
+```
+PROJECTAFORCEDSA5403::mylogistic(formula = Admission ~ GRE + GPA,
+                                 data = ProbBayes::GradSchoolAdmission,
+                                 burn = 1000,
+                                 iter = 15000)
+```
+
+## Summary
+
+```
+Finished running the simulation
+                 Mean      Median         Mode    ESS HDImass       HDIlow     HDIhigh CompVal
+beta0    -6.201500568 -5.92278000 -5.541535370 3298.9    0.95 -1.01995e+01 -2.87369000      NA
+beta[1]   0.003299869  0.00318005  0.002959828 5941.4    0.95  3.27581e-04  0.00625787      NA
+beta[2]   0.964347468  0.90732400  0.850009366 4816.6    0.95  8.80701e-02  1.96600000      NA
+zbeta0   -0.993126029 -0.94676800 -0.878675342 2246.5    0.95 -1.47950e+00 -0.59748600      NA
+zbeta[1]  0.381189446  0.36734750  0.341908572 5941.4    0.95  3.78411e-02  0.72288700      NA
+zbeta[2]  0.366998603  0.34529750  0.323487056 4816.6    0.95  3.35165e-02  0.74819400      NA
+guess     0.120572581  0.09736845  0.026284016 2729.6    0.95  2.38831e-06  0.31240300      NA
+         PcntGtCompVal ROPElow ROPEhigh PcntLtROPE PcntInROPE PcntGtROPE
+beta0               NA      NA       NA         NA         NA         NA
+beta[1]             NA      NA       NA         NA         NA         NA
+beta[2]             NA      NA       NA         NA         NA         NA
+zbeta0              NA      NA       NA         NA         NA         NA
+zbeta[1]            NA      NA       NA         NA         NA         NA
+zbeta[2]            NA      NA       NA         NA         NA         NA
+guess               NA      NA       NA         NA         NA         NA
+```
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q10.1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q10.2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q10.3.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q10.4.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q10.5.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_15\Q10.6.png){}

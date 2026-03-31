@@ -1,0 +1,121 @@
+---
+title: "Lab 14"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+```
+
+
+# Task 1:
+
+```{r}
+data(mtcars)
+head(mtcars)
+str(mtcars)
+```
+
+```{r}
+ylm <- glm(vs ~ mpg,
+           family = binomial(link = "logit"),
+           mtcars)
+summary(ylm)
+```
+
+```{r}
+mtcars |>
+  ggplot(aes(x = mpg, y = vs)) +
+  geom_point() +
+  stat_smooth(method="glm", 
+              method.args = list(family=binomial),
+              se = FALSE)
+```
+
+The point estimates for beta0 and beta1 are -8.8331 and 0.4304, respectively, while the 95% confidence intervals are (-16.7358934, -3.8997269) and (0.1849383, 0.8244529), respectively. 
+
+```{r}
+confint(ylm)
+summary(ylm)
+```
+
+$$P(vs = 1) \\
+mpg = 18$$
+
+The predictive probability is 0.2523911 which then indicates the log odds are 0.2908753, this positive value indicates that the probabiilty is greater than 50%. 
+
+```{r}
+x1 <- 18
+mu <- -8.8331 + 0.4304 * x1
+logisticx <- 1 / (1 + exp(-1 * mu))
+logisticx
+
+log(1 / (1 - logisticx))
+```
+
+
+# Task 2:
+
+```
+# #.............................................................................
+myData = mtcars
+yName = "vs"
+xName = "mpg"
+fileNameRoot = "mtcars-Logistic-Robust-"
+numSavedSteps=15000 ; thinSteps=2
+# #.............................................................................
+```
+
+```
+#------------------------------------------------------------------------------- 
+source("Jags-Ydich-XmetMulti-MlogisticRobust.R")
+#------------------------------------------------------------------------------- 
+```
+
+## Plots
+
+From the plots displayed below, both beta0 and beta1 exhibit high ESS values over 10,000 with low autocorrelation and shrink factors that rapidly hold at 1. Comparatively, the zbetas both have comparable ESS and demonstrate low autocorrelation although zbeta0 has relatively poor shrinkage. The guess value has a relatively low ESS along with some observably poor shrinkage but good autocorrelation. From the correlation charts, beta0 and beta1 exhibit high, negative correlation while all other correlations are virtually non existent. The iterations of logistic plots appear to mimic that of the ggplot shown above with instances that deviate both above and below; as expected. The analysis of the distributions are discussed below in detail with respect to the summary output produced. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_14\beta0.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_14\beta1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_14\zbeta0.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_14\zbeta1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_14\guess.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_14\corr.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_14\plt.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_14\dist.png){}
+
+## Statistics
+
+The classical analysis resulted in the point estimates for beta0 and beta1 are -8.8331 and 0.4304, respectively, while the 95% confidence intervals are (-16.7358934, -3.8997269) and (0.1849383, 0.8244529), respectively. When compared to the Bayesian approach, beta0 has a point estimate of -9.31074491 which deviates slightly but is within the classical interval. Additionally, the HDI is -1.61737e+01 to -3.851760 which is virtually identical to the classical analysis. For beta1, the Bayesian point estimate is 0.45562242 which is pretty close to the classical analysis along with the HDI of 1.69731e-01 to 0.789709. From the guess of 0.08, asymptotes are predicted approximately around y = 0.04 and 0.96 which visually appears to align fairly well with the ggplot produced prior. 
+
+```
+> #------------------------------------------------------------------------------- 
+> # Get summary statistics of chain:
+> summaryInfo = smryMCMC( mcm .... [TRUNCATED] 
+
+> show(summaryInfo)
+              Mean      Median       Mode     ESS HDImass       HDIlow   HDIhigh CompVal PcntGtCompVal ROPElow
+beta0  -9.31074491 -8.95069000 -8.4549599 10580.3    0.95 -1.61737e+01 -3.851760      NA            NA      NA
+beta    0.45562242  0.43711700  0.4113067 10256.5    0.95  1.69731e-01  0.789709      NA            NA      NA
+zbeta0 -0.15700573 -0.16079900 -0.2215699 11306.5    0.95 -1.29581e+00  0.962700      NA            NA      NA
+zbeta   2.74601262  2.63448000  2.4789325 10256.5    0.95  1.02296e+00  4.759530      NA            NA      NA
+guess   0.08003456  0.06065285  0.0168662  5810.8    0.95  2.51570e-06  0.224331      NA            NA      NA
+       ROPEhigh PcntLtROPE PcntInROPE PcntGtROPE
+beta0        NA         NA         NA         NA
+beta         NA         NA         NA         NA
+zbeta0       NA         NA         NA         NA
+zbeta        NA         NA         NA         NA
+guess        NA         NA         NA         NA
+
+```
+

@@ -1,0 +1,168 @@
+---
+title: "Lab 13"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(JWREAD)
+library(scatterplot3d)
+```
+
+
+# Task 1: Exercise 12.3
+
+![](C:/Users\tcaal\Downloads\20250409_124357.jpg){}
+![](C:/Users\tcaal\Downloads\20250409_124401.jpg){}
+
+# Task 2: Exercise 12.5
+
+![](C:/Users\tcaal\Downloads\20250409_132659.jpg){}
+![](C:/Users\tcaal\Downloads\20250409_132705.jpg){}
+
+In all 3 different methods, the combinations for the distances came out the same but the values for the distance differed. They all did start with a distance of 1 though for (12). 
+
+```{r}
+D <- matrix(c(0, 1, 11, 5,
+              1, 0, 2, 3,
+              11, 2, 0, 4,
+              5, 3, 4, 0), ncol = 4, byrow = TRUE)
+D
+
+Ddist <- as.dist(D)
+
+sing <- hclust(Ddist, method = "single")
+comp <- hclust(Ddist, method = "complete")
+avg <- hclust(Ddist, method = "average")
+plot(sing, hang = -1)
+plot(comp, hang = -1)
+plot(avg, hang = -1)
+```
+
+# Task 3: Exercise 12.7
+
+```{r}
+df <- jwread("T8-4.DAT")
+names(df) <- c("JP Morgan", "Citibank", "Wells Fargo", "Royal Dutchshell", "Exxon Mobile")
+head(df)
+```
+
+```{r}
+R <- cor(df)
+Dist <- as.dist(R)
+Dist
+```
+
+As observed in the prior problem, regardless of the method, the initial value remains the same. In this instance, JP Morgan and Royal Dutchshell are clustered first with a value of 0.115. Then, it's Wells Fargo and Exxon with a height of 0.146. After this the single and complete model differ, both finish with Citibank although the heights are 0.2127 and 0.6834 for single and complete, respectively. 
+
+```{r}
+sing <- hclust(Dist, method = "single")
+comp <- hclust(Dist, method = "complete")
+plot(sing, hang = -1)
+plot(comp, hang = -1)
+sing$height
+comp$height
+```
+
+# Task 4: Exercise 12.9
+
+```{r}
+mat <- matrix(c(0, 0.76, 2.97, 4.88, 3.86,
+                0.76, 0, 0.8, 4.17, 1.92,
+                2.97, 0.8, 0, 0.21, 1.51,
+                4.88, 4.17, 0.21, 0, 0.51,
+                3.86, 1.92, 1.51, 0.51, 0), ncol = 5, byrow = TRUE)
+mat
+```
+
+In all instances between single, complete, and average, Lamentations' chapters 3 and 4 cluster at the minimum distance. Then, chapter 5 is clustered followed by 1 and 2 clustering last with a substantially larger height. In terms of the magnitude of height for all 3 methods, the clustering of 3 and 4 starts with 0.21 but following this, the single method is at 0.51 when chapter 5 is added while, for complete and average, the height is larger at 0.76. This value of 0.76 is observed for the single method when 1 and 2 cluster together opposed to in the complete and average method resulting in 1.51 and 1.01 for the height, respectively. The single method produces an overall lower height for the clusters and a lower distance between each instance of clustering while the complete method has the larger magnitude. 
+
+```{r}
+Ddist <- as.dist(mat)
+
+sing <- hclust(Ddist, method = "single")
+comp <- hclust(Ddist, method = "complete")
+avg <- hclust(Ddist, method = "average")
+plot(sing, hang = -1)
+plot(comp, hang = -1)
+plot(avg, hang = -1)
+sing$height
+comp$height
+avg$height
+```
+
+# Task 5: Exercise 12.15
+
+```{r}
+df <- jwread("T11-9.DAT")
+head(df)
+df[11,8] <- 10.5 # There was 2 decimal points causing an error
+df$V8 <- as.numeric(df$V8)
+str(df)
+```
+
+```{r}
+df <- df[,-c(1,2)]
+head(df)
+pc <- princomp(x = df,
+               cor = TRUE, 
+               scores = TRUE)
+pc
+
+sc <- pc$scores
+sc
+```
+
+Since we didn't do problem 12.14 I am unable to compare the 2 although, from the various plots produced below, the first 2 (or in the case of 3D plot, the first 3) principle components are plotted with the kmeans' scores to differentiate groups. A notable observation can be made particularly between k = 2 and k = 3 where the points that form the blue group appeared to deviate from the clusters originally present in k = 2 but now form their own group for k = 3. 
+
+```{r}
+clus <- kmeans(x = sc[,1:2],
+               centers = 2)
+plot(sc[,1:2], 
+     pch = 21,
+     cex = 1.5,
+     bg = clus$cluster,
+     main = "K = 2")
+
+scatterplot3d(x = sc[,1:3],
+              pch = 21,
+              bg = clus$cluster,
+              main = "K = 2")
+
+clus <- kmeans(x = sc[,1:3],
+               centers = 3)
+
+plot(sc[,1:2], 
+     pch = 21,
+     cex = 1.5,
+     bg = clus$cluster,
+     main = "K = 3")
+
+scatterplot3d(sc[,1:3],
+              pch = 21,
+              bg = clus$cluster,
+              main = "K  = 3")
+
+clus <- kmeans(x = sc[,1:4],
+               centers = 4)
+
+plot(sc[,1:2], 
+     pch = 21,
+     cex = 1.5,
+     bg = clus$cluster,
+     main = "K = 4")
+
+scatterplot3d(sc[,1:3],
+              pch = 21,
+              bg = clus$cluster,
+              main = "K = 4")
+```
+

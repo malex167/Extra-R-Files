@@ -1,0 +1,3 @@
+         Length Class  Mode   
+DISTANCE 15     -none- numeric
+DAMAGE   15     -none- numeric

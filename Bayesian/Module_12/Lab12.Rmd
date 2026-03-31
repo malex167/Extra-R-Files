@@ -1,0 +1,375 @@
+---
+title: "Lab 12"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Task 1: Exercise 18.1
+
+*Equation 18.4*
+
+$$\mu = \beta_0 + \beta_1x_1 + (\beta_2 + \beta_{1x2}x_1)x_2 \\
+x_1 = 0, 10$$
+
+From Figure 18.8:
+
+$$\beta_0 = 10 \\
+\beta_1 = -1 \\
+\beta_2 = 2 \\
+\beta_{1*2} = 0.2$$
+
+```{r}
+slope <- function(x1) {(2 + 0.2 * x1)}
+slope(x1 = 0)
+slope(x1 = 10)
+```
+
+Figure 18.8 is shown below; here, the far left plot has a y value of 10 when x1 is 0 and then moving backwards in the chart (increasing the value of x2 to 10) the y value is now 30. This is best shown on the left edge of the upper layer and equates to a slope of 20/10 = 2 matching the prior calculation. The upper layer also confirms this where, when x1 starts at 10 then y is 0 and when x2 increases to 10 there is an observed y value of 40 indicating the slope is 40/10 = 4 matching the prior calculation. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q1.png){}
+
+# Task 2: Exercise 18.2
+
+From the book:
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\fig181.png){}
+
+## (A)
+
+```
+#.............................................................................
+# # Introductory figures of chapter:
+ myData = read.csv( file="MultLinRegrPlotUnif.csv" )
+ #myData = myData[101:150,]
+ yName = "y" ; xName = c("x1","x2")
+ fileNameRoot = "MultLinRegrPlotUnif-" 
+ numSavedSteps=11000 ; thinSteps=2
+#.............................................................................
+```
+
+*Correlation Matrix*
+
+```
+CORRELATION MATRIX OF PREDICTORS:
+       x1    x2
+x1 1.000 0.007
+x2 0.007 1.000
+```
+
+The values shown below closely resemble that of Figure 18.1 where beta0 has a mode 0f 9.93 (compared to a value of 10), beta1 has a mode of 0.996 (compared to 1), beta2 has a mode of 1.99 (compared to 2) and the mode of the standard deviation is 1.97 (compared to 2).
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q2C1.png){}
+
+## (B)
+
+```
+#.............................................................................
+ myData = read.csv( file="MultLinRegrPlotUnif.csv" )
+ #myData = myData[101:150,]
+ yName = "y" ; xName = c("x1")
+ fileNameRoot = "MultLinRegrPlotUnif-x1only-" 
+ numSavedSteps=11000 ; thinSteps=2
+#.............................................................................
+```
+
+It appears that beta0 has doubled, beta1 is fairly constant, and the standard deviation has tripled. The panel up in the top right corner of Figure 18.1 shows y to x1, the lines have intercepts from 10 to 30 while x1 goes from 0 to 10. For any given slope, it appears to goes up roughly 10 units for the y value while x1 goes up 10 which roughly equates to the estimate of beta1 shown below. From the center points in the data, there seems to be a spread of approximately plus or minus 12 which would roughly equate to the estimated standard deviation shown below.   
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q2C2.png){}
+
+## (C)
+
+Similar to A and B except myData is altered for the specific lines of code. 
+
+```
+#.............................................................................
+# # Introductory figures of chapter:
+ myData = read.csv( file="MultLinRegrPlotUnif.csv" )
+ myData = myData[101:150,]
+ yName = "y" ; xName = c("x1","x2")
+ fileNameRoot = "MultLinRegrPlotUnif-" 
+ numSavedSteps=11000 ; thinSteps=2
+#.............................................................................
+```
+
+From the correlation matrix, x1 to x2 is -0.075.
+
+```
+CORRELATION MATRIX OF PREDICTORS:
+        x1     x2
+x1  1.000 -0.075
+x2 -0.075  1.000
+```
+
+Although various plots were generated, only the plot for the distributions of beta1, beta2, beta0, along with sigma, log of nu and R2 are shown. Here, a mode of 10.1 is close to the value of 10 for beta0 shown in Figure 18.1, beta1 has a mode of 0.855 which is relatively close to 1 from Figure 18.1 and beta2 has a mode of 2.09 which is close to the value of 2 from Figure 18.1; the HDIs definitively contain the values from the textbook figure. Additionally, the standard deviation with a mode of 1.94 shown below is noticeably close to the standard deviation of 2 from the textbook figure. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q2A1.png){}
+
+```
+#.............................................................................
+ myData = read.csv( file="MultLinRegrPlotUnif.csv" )
+ myData = myData[101:150,]
+ yName = "y" ; xName = c("x1")
+ fileNameRoot = "MultLinRegrPlotUnif-x1only-" 
+ numSavedSteps=11000 ; thinSteps=2
+#.............................................................................
+```
+
+When running only x1, and analyzing the same figures, beta0 has doubled in value, beta1 is approximately 30% less, and the standard deviation is almost 3.5 times larger. Overall, it appears that these values deviate more so from what was being observed in the book and what was previously being generated. It's also worth noting that the HDI of beta1 decreases dramatically on the lower end when exclusively analyzing these values. 
+
+JK made an excellent point to include here, from the answers, that including both predictors even when they are uncorrelated helps to produce more precise estimates on the slope for x1. 
+
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q2B.png){}
+
+# Task 3: Exercise 18.3
+
+From the book:
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\fig187.png){}
+
+Footnote:
+
+```
+The prior distribution was created in JAGS in a different way than explained in Section 8.5 (p. 211).
+In general, to get JAGS to sample from the prior, we give it empty data. In previous models we
+accomplished that by commenting out the data (y) in the dataList. But we cannot do that here because
+the model needs the y values for computing sd(y), which is used for transforming parameters. Instead,
+we comment out the specification of standardized zy in the JAGS data block. The entire loop, for
+( i in 1:Ntotal ) { zy[i] <- ( y[i] - ym ) / ysd }, is commented out.
+```
+
+The figure references using the same data shown in Figure 18.3 which is Gubber; this is provided in the script for a redundant predictor:
+
+```
+#.............................................................................
+# # Two predictors with redundant predictor:
+ myData = read.csv( file="Guber1999data.csv" )
+ PropNotTake = (100-myData[,"PrcntTake"])/100
+ myData = cbind( myData , PropNotTake )
+ yName = "SATT" ; xName = c("Spend","PrcntTake","PropNotTake")
+ fileNameRoot = "Guber1999data-Jags-Redund-" 
+ numSavedSteps=15000 ; thinSteps=15
+#.............................................................................
+```
+
+As specified in the footnotes, the loop for standardizing the data is commented out:
+
+```
+  #-----------------------------------------------------------------------------
+  # THE MODEL.
+  modelString = "
+  # Standardize the data:
+  data {
+    ym <- mean(y)
+    ysd <- sd(y)
+  #  for ( i in 1:Ntotal ) { # This is the loop specified in the footnotes that was commented out
+  #    zy[i] <- ( y[i] - ym ) / ysd
+  #  }
+    for ( j in 1:Nx ) {
+      xm[j]  <- mean(x[,j])
+      xsd[j] <-   sd(x[,j])
+      for ( i in 1:Ntotal ) {
+        zx[i,j] <- ( x[i,j] - xm[j] ) / xsd[j]
+      }
+    }
+  }
+  # Specify the model for standardized data:
+  model {
+    for ( i in 1:Ntotal ) {
+      zy[i] ~ dt( zbeta0 + sum( zbeta[1:Nx] * zx[i,1:Nx] ) , 1/zsigma^2 , nu )
+    }
+    # Priors vague on standardized scale:
+    zbeta0 ~ dnorm( 0 , 1/2^2 )  
+    for ( j in 1:Nx ) {
+      zbeta[j] ~ dnorm( 0 , 1/2^2 )
+    }
+    zsigma ~ dunif( 1.0E-5 , 1.0E+1 )
+    nu ~ dexp(1/30.0)
+    # Transform to original scale:
+    beta[1:Nx] <- ( zbeta[1:Nx] / xsd[1:Nx] )*ysd
+    beta0 <- zbeta0*ysd  + ym - sum( zbeta[1:Nx] * xm[1:Nx] / xsd[1:Nx] )*ysd
+    sigma <- zsigma*ysd
+  }
+  " # close quote for modelString
+  # Write out modelString to a text file
+  writeLines( modelString , con="TEMPmodel.txt" )
+  #-----------------------------------------------------------------------------
+```
+
+Overall, the figures produced appear similar. There is deviation in the produced mode values but the HDIs appear similar; notably when producing the figure as specified in the footnotes, sigma appears uniform in distribution. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q31.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q32.png){}
+
+# Task 4: Exercise 18.4
+
+From the book:
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\fig1815.png){}
+
+## (A)
+
+This is the default settings provided in the script without any adjustments, the first 2 and last 2 plots are shown and they look virtually identical to Figure 18.15 shown above so it appears to have worked. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4A1.png){}
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4A2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4A3.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4A4.png){}
+
+## (B)
+
+Modified code:
+
+```
+    ## Uncomment one of the following specifications for sigmaBeta:
+     sigmaBeta <- 10
+    # sigmaBeta ~ dunif( 1.0E-5 , 1.0E+2 )
+    # sigmaBeta ~ dgamma(1.1051,0.1051) # mode 1.0, sd 10.0
+    # sigmaBeta <- 1/sqrt(tauBeta) ; tauBeta ~ dgamma(0.001,0.001) 
+```
+
+When sigmaBeta is changed to a fixed value only 4 model probability figures are produced as shown below. Some notable observations from below: the first model prob figure showing intercept, beta2, and R2 aligns with the second figure shown above except the model probability above is 0.217 while the model prop below is 0.649 (3 times larger). The proportion of this difference is not consistent but there is a large difference observed in every model probability including some where the previous figures have substantial higher probabilities too for comparable figures. An interesting observation though is that, when comparing identical models, even though the probabilities differ the HDIs are virtually identical on the betas.
+
+JK points out an important observation in the answers too where the prior on beta is diffuse leading to the prior probability of beta being small. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4B1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4B2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4B3.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4B4.png){}
+
+## (C)
+
+```
+  #-----------------------------------------------------------------------------
+  # THE MODEL.
+  modelString = "
+  # Standardize the data:
+  data {
+    ym <- mean(y)
+    ysd <- sd(y)
+    for ( i in 1:Ntotal ) {
+      zy[i] <- ( y[i] - ym ) / ysd
+    }
+    for ( j in 1:Nx ) {
+      xm[j]  <- mean(x[,j])
+      xsd[j] <-   sd(x[,j])
+      for ( i in 1:Ntotal ) {
+        zx[i,j] <- ( x[i,j] - xm[j] ) / xsd[j]
+      }
+    }
+  }
+  # Specify the model for standardized data:
+  model {
+    for ( i in 1:Ntotal ) {
+      zy[i] ~ dt( zbeta0 + sum( delta[1:Nx] * zbeta[1:Nx] * zx[i,1:Nx] ) , 
+                  1/zsigma^2 , nu )
+    }
+    # Priors vague on standardized scale:
+    zbeta0 ~ dnorm( 0 , 1/2^2 )  # 
+    for ( j in 1:Nx ) {
+      zbeta[j] ~ dt( 0 , 1/sigmaBeta^2 , 1 ) 
+      delta[j] ~ dbern( 0.2 )
+      #delta[j] ~ dbern( theta ) # estimate prior inclusion probability
+    }
+    # theta ~ dbeta(1,1) # estimate prior inclusion probability
+    zsigma ~ dunif( 1.0E-5 , 1.0E+1 )
+    ## Uncomment one of the following specifications for sigmaBeta:
+    # sigmaBeta <- 10
+    # sigmaBeta ~ dunif( 1.0E-5 , 1.0E+2 )
+     sigmaBeta ~ dgamma(1.1051,0.1051) # mode 1.0, sd 10.0
+    # sigmaBeta <- 1/sqrt(tauBeta) ; tauBeta ~ dgamma(0.001,0.001) 
+    nu ~ dexp(1/30.0)
+    # Transform to original scale:
+    beta[1:Nx] <- ( delta[1:Nx] * zbeta[1:Nx] / xsd[1:Nx] )*ysd
+    beta0 <- zbeta0*ysd  + ym - sum( delta[1:Nx] * zbeta[1:Nx] * xm[1:Nx] 
+                                     / xsd[1:Nx] )*ysd
+    sigma <- zsigma*ysd
+  }
+  " # close quote for modelString
+  # Write out modelString to a text file
+  writeLines( modelString , con="TEMPmodel.txt" )
+  #-----------------------------------------------------------------------------
+```
+
+Comparing the results to part A, the figure showing the intercept, beta1, and beta2 below has a model prob of 0.301 which is less than the value above of 0.48. Similarly, the model above for the intercept and beta2 is 0.217 while the figure produced here is 0.6. Consistently the model probability differs between the two problems but it is important to note that the modes and HDIs are almost identical. This indicates that altering delta[j] only alters the model probability but doesn't have an effect on the parameters. 
+
+JK provides an additional point from the answers where the prior on the inclusion indicators prefers models with fewer included predictors and so do the models. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4C1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4C2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4C3.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\Q4C4.png){}
+
+# Task 5
+
+## (A, B, & C)
+
+```
+ myData = read.csv(file = "BOILERS.csv")
+ myData = cbind(myData, CapXPress = myData[,"Capacity"] * myData[, "Pressure"])
+ yName = "Man.HRs"
+ xName = c("Capacity", "Pressure", "CapXPress")
+ fileNameRoot = "BOILERS-JAGS-INTERACTION-"
+ numSavedSteps = 15000
+ thinSteps = 50
+```
+
+From the hierarchical model, the summary output, diagnostic plots, and marginal posterior plots are shown below. The point intervals for beta0, beta1, beta2, beta3, and sigma specifically are 2.849132e+03, 4.103107e+00, -1.230859e+00, 3.005625e-03, and 1.461318e+03, respectively. The corresponding 0.95 HDIs are displayed visually and in the summary output as well. For each individual parameter, the ESS appears fairly high exceeding 14,000 consistently. The autocorrelation also approaches a value of 0 quickly, the parameter values are iterated randomly and without issue and the density overlays accordingly. Notably from the HDIs, beta1, beta2, and beta3 include 0 which could be indicative of whether or not these are legitimate contributing factors. 
+
+*Summary:*
+
+```
+> show(summaryInfo)
+                   Mean        Median          Mode     ESS HDImass        HDIlow      HDIhigh CompVal PcntGtCompVal ROPElow ROPEhigh
+CHAIN      2.500000e+00  2.500000e+00  4.000520e+00     1.5    0.95  1.000000e+00 4.000000e+00      NA            NA      NA       NA
+beta0      2.849132e+03  2.844715e+03  2.851257e+03 15467.9    0.95  1.397030e+03 4.373990e+03      NA            NA      NA       NA
+beta[1]    4.103107e+00  4.104850e+00  4.187501e+00 14350.6    0.95 -9.366430e-02 8.654470e+00      NA            NA      NA       NA
+beta[2]   -1.230859e+00 -1.215690e+00 -1.228451e+00 15079.6    0.95 -3.572870e+00 9.913110e-01      NA            NA      NA       NA
+beta[3]    3.005625e-03  3.030390e-03  3.263680e-03 14542.6    0.95 -2.552320e-04 6.354960e-03      NA            NA      NA       NA
+sigma      1.461318e+03  1.447070e+03  1.443515e+03 15000.0    0.95  1.046830e+03 1.885060e+03      NA            NA      NA       NA
+zbeta0     2.707508e-03  2.463155e-03  6.794908e-03 15222.1    0.95 -1.900610e-01 1.928830e-01      NA            NA      NA       NA
+zbeta[1]   4.272388e-01  4.274200e-01  4.360268e-01 14350.6    0.95 -9.752860e-03 9.011520e-01      NA            NA      NA       NA
+zbeta[2]  -2.525925e-01 -2.494795e-01 -2.520967e-01 15079.6    0.95 -7.332110e-01 2.034330e-01      NA            NA      NA       NA
+zbeta[3]   6.511624e-01  6.565270e-01  7.070692e-01 14542.6    0.95 -5.529560e-02 1.376790e+00      NA            NA      NA       NA
+zsigma     5.406839e-01  5.354115e-01  5.340972e-01 15000.0    0.95  3.873240e-01 6.974660e-01      NA            NA      NA       NA
+nu         3.515043e+01  2.597310e+01  1.087717e+01 15770.4    0.95  1.277870e+00 9.634360e+01      NA            NA      NA       NA
+log10(nu)  1.390748e+00  1.414524e+00  1.518510e+00 15720.2    0.95  6.417338e-01 2.108464e+00      NA            NA      NA       NA
+```
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\beta0.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\beta1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\beta2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\beta3.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\sigma.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\nu.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\diag.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_12\corr.png){}
+
+## (D)
+
+```{r}
+library(MYREAD)
+library(readxl)
+```
+
+```{r}
+boil <- myread("BOILERS.xls")
+head(boil)
+```
+
+Comparing the classical approach to the Bayesian model above, the residual standard error (standard deviation) produced is almost identical to the point estimate of the Bayesian model. Additionally, beta3's point estimate is almost identical to the classical model; beta0, beta1, and beta2 align closely but do deviate by approximately 10% from one and other. From both a classical and Bayesian model, the interaction between capacity and pressure is statistically significant and should be included. 
+
+```{r}
+ylm <- lm(`Man-HRs` ~ Capacity + Pressure + Capacity * Pressure, boil)
+summary(ylm)
+```
+

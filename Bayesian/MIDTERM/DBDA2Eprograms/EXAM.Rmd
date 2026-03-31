@@ -1,0 +1,641 @@
+---
+title: "EXAM"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Question 1:
+
+## (A)
+
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\20250301_210143.jpg){}
+
+## (B)
+
+```{r}
+n <- 10
+x <- 4
+a <- 2
+b <- 3
+alpha <- x + a
+beta <- n - x + b
+theta <- seq(0, 1, length = 1000)
+db <- dbeta(x = theta,
+            shape1 = alpha,
+            shape2 = beta)
+plot(theta, db, type = 'l', col = 'blue', xlab = "X", ylab = "Density", main = "Posterior & Prior")
+text(0.4, 3, "Posterior")
+
+# Can't remember prior plot
+```
+
+## (C)
+
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\20250301_210202.jpg){}
+
+## (D)
+
+I can't remember the exact formula, I just remember that p(D|theta) is nearly zero and that you need a large sample size so you sample from the posterior instead. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\20250301_210351.jpg){}
+
+## (E)
+
+```{r}
+recipD <- function(N,n,x,a,b, h){# h is a density function
+  #N is num. iterations, n = number of trials, x = number of successes, a = shape1, b = shape2 for beta prior
+  theta <- rbeta(N, shape1 = a, shape2 = b) # posterior sample
+  sim <- h(theta)/(dbinom(x,n,theta)*dbeta(theta,a,b))
+  layout(matrix(1:2, ncol =2))
+  plot(sim)
+  pDinv <- x/n
+  skew <- moments::skewness(sim)
+  
+  abline(h = pDinv, lwd = 2, col = "blue")
+  boxb <- boxplot(sim,range = 3)
+  lexact <- lbeta(a,b) - lchoose(n,x)  - lbeta(x+a,n-x+b)
+  exact <- exp(lexact)
+  l <- list(simpDinv = pDinv,  exactpDinv = exact, out = boxb$out, skewness = skew)
+  invisible(l)
+}
+```
+
+```{r}
+h <- function(x) dbeta(x, 2,2)
+recipD(N= 1000, n = 10, x = 4, a = 1, b= 1, h = h)
+```
+
+## (F)
+
+As the "h" density changes, the distribution of dots change to fit within the range specified. The majority of the density will be localized with few outliers. 
+
+The central plot has low variability due to the h value being a dbeta of 2,2 localizing the density to a tighter range.
+
+## (G)
+
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\20250301_210240.jpg){}
+
+Didn't have enough time to finish this part. 
+
+```
+set.seed(32)
+recipDMCMC <- function(N,n,x,a,b){# h is a density function
+  #theta <- rbeta(....) # posterior sample
+  
+library(rjags)
+library(coda)
+
+model_string <- paste("model{
+
+  # Likelihood
+  x ~ dbinom(theta, n)
+
+  # Prior
+  theta ~ dbeta(alpha, beta)\n",
+  "alpha <- ", a,"\n", 
+  "beta <- ", b,"\n",
+
+"}")
+
+
+dataList = list(x = x, n = n)
+
+model <- jags.model(file = textConnection(model_string), 
+                    data = dataList)
+
+update(model, n.iter = 1000)
+
+
+Nrep <-  N # number of values to simulate
+
+posterior_sample <- coda.samples(model,
+                                 variable.names = c("theta"),
+                                 n.iter = Nrep)
+
+
+mat <- as.matrix(posterior_sample)
+
+  theta <- mat[,1]
+  
+  # Make an h function that creates shape1 and shape2 from the MCMC sample 
+  # using mu and sigma squared - you will need to change the code betweeen the hashed lines
+  ##################################################################
+  alpha <- 2
+  beta <- 2
+  h <- function(x) dbeta(x, shape1 = alpha, shape2 = beta)
+  ##################################################################
+  sim <- h(theta)/(dbinom(x,n,theta)*dbeta(theta,a,b))
+  layout(matrix(1:2, ncol =2))
+  
+  plot(sim)
+  pDinv <- mean(sim)
+  skew <- moments::skewness(sim)
+
+  abline(h = pDinv, lwd = 2, col = "blue")
+  boxb <- boxplot(sim, range = 3)
+  lexact <- lbeta(a,b) - lchoose(n,x)  - lbeta(x+a,n-x+b)
+  exact <- exp(lexact)
+  l <- list(simpDinv = pDinv,  exactpDinv = exact, out = boxb$out, skewness = skew)
+  invisible(l)
+}
+```
+
+
+# Question 2:
+
+## (A)
+
+Binomial:
+
+```
+# Jags-ExampleScript.R 
+# Accompanies the book:
+#   Kruschke, J. K. (2014). Doing Bayesian Data Analysis: 
+#   A Tutorial with R, JAGS, and Stan. 2nd Edition. Academic Press / Elsevier.
+
+# Optional generic preliminaries:
+graphics.off() # This closes all of R's graphics windows.
+rm(list=ls())  # Careful! This clears all of R's memory!
+
+# Load the functions used below:
+source("DBDA2E-utilities.R") # Must be in R's current working directory.
+require(rjags)               # Must have previously installed package rjags.
+
+fileNameRoot="Jags-ExampleScript" # For output file names.
+
+# Load the data:
+myData = read.csv("z15N50.csv") # Read data file; must be in curr. work. dir.
+y = myData$y        # The y values are in the column named y.
+Ntotal = length(y)  # Compute the total number of flips.
+dataList = list(    # Put the information into a list.
+  #y = y ,
+  Ntotal = Ntotal 
+)
+
+# Define the model:
+modelString = "
+model {
+  for ( i in 1:Ntotal ) {
+    y[i] ~ dbinom( theta )
+  }
+  theta ~ dbeta( 1 , 1 )
+}
+" # close quote for modelString
+writeLines( modelString , con="TEMPmodel.txt" )
+
+# Initialize the chains based on MLE of data.
+# Option: Use single initial value for all chains:
+#  thetaInit = sum(y)/length(y)
+#  initsList = list( theta=thetaInit )
+# Option: Use function that generates random values for each chain:
+initsList = function() {
+  resampledY = sample( y , replace=TRUE )
+  thetaInit = sum(resampledY)/length(resampledY)
+  thetaInit = 0.001+0.998*thetaInit # keep away from 0,1
+  return( list( theta=thetaInit ) )
+}
+
+# Run the chains:
+jagsModel = jags.model( file="TEMPmodel.txt" , data=dataList , inits=initsList , 
+                        n.chains=3 , n.adapt=500 )
+update( jagsModel , n.iter=500 )
+codaSamples = coda.samples( jagsModel , variable.names=c("theta") ,
+                            n.iter=3334 )
+save( codaSamples , file=paste0(fileNameRoot,"Mcmc.Rdata") )
+
+# Examine the chains:
+# Convergence diagnostics:
+diagMCMC( codaObject=codaSamples , parName="theta" )
+saveGraph( file=paste0(fileNameRoot,"ThetaDiag") , type="eps" )
+# Posterior descriptives:
+openGraph(height=3,width=4)
+par( mar=c(3.5,0.5,2.5,0.5) , mgp=c(2.25,0.7,0) )
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost") , type="eps" )
+# Re-plot with different annotations:
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) , 
+          cenTend="mean" , compVal=0.5 , ROPE=c(0.45,0.55) , credMass=0.95 )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost2") , type="eps" )
+
+```
+
+
+## (B):
+
+Uniform Prior:
+
+```
+# Jags-ExampleScript.R 
+# Accompanies the book:
+#   Kruschke, J. K. (2014). Doing Bayesian Data Analysis: 
+#   A Tutorial with R, JAGS, and Stan. 2nd Edition. Academic Press / Elsevier.
+
+# Optional generic preliminaries:
+graphics.off() # This closes all of R's graphics windows.
+rm(list=ls())  # Careful! This clears all of R's memory!
+
+# Load the functions used below:
+source("DBDA2E-utilities.R") # Must be in R's current working directory.
+require(rjags)               # Must have previously installed package rjags.
+
+fileNameRoot="Jags-ExampleScript" # For output file names.
+
+# Load the data:
+myData = read.csv("z15N50.csv") # Read data file; must be in curr. work. dir.
+y = myData$y        # The y values are in the column named y.
+Ntotal = length(y)  # Compute the total number of flips.
+dataList = list(    # Put the information into a list.
+  #y = y ,
+  Ntotal = Ntotal 
+)
+
+# Define the model:
+modelString = "
+model {
+  for ( i in 1:Ntotal ) {
+    y[i] ~ dbern( theta )
+  }
+  theta ~ dbeta( 1 , 1 )
+}
+" # close quote for modelString
+writeLines( modelString , con="TEMPmodel.txt" )
+
+# Initialize the chains based on MLE of data.
+# Option: Use single initial value for all chains:
+#  thetaInit = sum(y)/length(y)
+#  initsList = list( theta=thetaInit )
+# Option: Use function that generates random values for each chain:
+initsList = function() {
+  resampledY = sample( y , replace=TRUE )
+  thetaInit = sum(resampledY)/length(resampledY)
+  thetaInit = 0.001+0.998*thetaInit # keep away from 0,1
+  return( list( theta=thetaInit ) )
+}
+
+# Run the chains:
+jagsModel = jags.model( file="TEMPmodel.txt" , data=dataList , inits=initsList , 
+                        n.chains=3 , n.adapt=500 )
+update( jagsModel , n.iter=500 )
+codaSamples = coda.samples( jagsModel , variable.names=c("theta") ,
+                            n.iter=3334 )
+save( codaSamples , file=paste0(fileNameRoot,"Mcmc.Rdata") )
+
+# Examine the chains:
+# Convergence diagnostics:
+diagMCMC( codaObject=codaSamples , parName="theta" )
+saveGraph( file=paste0(fileNameRoot,"ThetaDiag") , type="eps" )
+# Posterior descriptives:
+openGraph(height=3,width=4)
+par( mar=c(3.5,0.5,2.5,0.5) , mgp=c(2.25,0.7,0) )
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost") , type="eps" )
+# Re-plot with different annotations:
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) , 
+          cenTend="median" , compVal=0.5 , ROPE=c(0.45,0.55) , credMass=0.90 )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost2") , type="eps" )
+
+```
+
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\DBDA2Eprograms\Theta_Uniform.png)
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\DBDA2Eprograms\ThetaCross_Uniform.png)
+
+## (C)
+
+95% HDI
+
+```
+# Jags-ExampleScript.R 
+# Accompanies the book:
+#   Kruschke, J. K. (2014). Doing Bayesian Data Analysis: 
+#   A Tutorial with R, JAGS, and Stan. 2nd Edition. Academic Press / Elsevier.
+
+# Optional generic preliminaries:
+graphics.off() # This closes all of R's graphics windows.
+rm(list=ls())  # Careful! This clears all of R's memory!
+
+# Load the functions used below:
+source("DBDA2E-utilities.R") # Must be in R's current working directory.
+require(rjags)               # Must have previously installed package rjags.
+
+fileNameRoot="Jags-ExampleScript" # For output file names.
+
+# Load the data:
+myData = read.csv("z15N50.csv") # Read data file; must be in curr. work. dir.
+y = myData$y        # The y values are in the column named y.
+Ntotal = length(y)  # Compute the total number of flips.
+dataList = list(    # Put the information into a list.
+  y = y ,
+  Ntotal = Ntotal 
+)
+
+# Define the model:
+modelString = "
+model {
+  for ( i in 1:Ntotal ) {
+    y[i] ~ dbern( theta )
+  }
+  theta ~ dbeta( 1 , 1 )
+}
+" # close quote for modelString
+writeLines( modelString , con="TEMPmodel.txt" )
+
+# Initialize the chains based on MLE of data.
+# Option: Use single initial value for all chains:
+#  thetaInit = sum(y)/length(y)
+#  initsList = list( theta=thetaInit )
+# Option: Use function that generates random values for each chain:
+initsList = function() {
+  resampledY = sample( y , replace=TRUE )
+  thetaInit = sum(resampledY)/length(resampledY)
+  thetaInit = 0.001+0.998*thetaInit # keep away from 0,1
+  return( list( theta=thetaInit ) )
+}
+
+# Run the chains:
+jagsModel = jags.model( file="TEMPmodel.txt" , data=dataList , inits=initsList , 
+                        n.chains=3 , n.adapt=500 )
+update( jagsModel , n.iter=500 )
+codaSamples = coda.samples( jagsModel , variable.names=c("theta") ,
+                            n.iter=3334 )
+save( codaSamples , file=paste0(fileNameRoot,"Mcmc.Rdata") )
+
+# Examine the chains:
+# Convergence diagnostics:
+diagMCMC( codaObject=codaSamples , parName="theta" )
+saveGraph( file=paste0(fileNameRoot,"ThetaDiag") , type="eps" )
+# Posterior descriptives:
+openGraph(height=3,width=4)
+par( mar=c(3.5,0.5,2.5,0.5) , mgp=c(2.25,0.7,0) )
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost") , type="eps" )
+# Re-plot with different annotations:
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) , 
+          cenTend="mean" , compVal=0.5 , ROPE=c(0.45,0.55) , credMass=0.95 )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost2") , type="eps" )
+```
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\DBDA2Eprograms\HDI.png)
+
+## (D)
+
+ROPE
+
+```
+# Jags-ExampleScript.R 
+# Accompanies the book:
+#   Kruschke, J. K. (2014). Doing Bayesian Data Analysis: 
+#   A Tutorial with R, JAGS, and Stan. 2nd Edition. Academic Press / Elsevier.
+
+# Optional generic preliminaries:
+graphics.off() # This closes all of R's graphics windows.
+rm(list=ls())  # Careful! This clears all of R's memory!
+
+# Load the functions used below:
+source("DBDA2E-utilities.R") # Must be in R's current working directory.
+require(rjags)               # Must have previously installed package rjags.
+
+fileNameRoot="Jags-ExampleScript" # For output file names.
+
+# Load the data:
+myData = read.csv("z15N50.csv") # Read data file; must be in curr. work. dir.
+y = myData$y        # The y values are in the column named y.
+Ntotal = length(y)  # Compute the total number of flips.
+dataList = list(    # Put the information into a list.
+  y = y ,
+  Ntotal = Ntotal 
+)
+
+# Define the model:
+modelString = "
+model {
+  for ( i in 1:Ntotal ) {
+    y[i] ~ dbern( theta )
+  }
+  theta ~ dbeta( 1 , 1 )
+}
+" # close quote for modelString
+writeLines( modelString , con="TEMPmodel.txt" )
+
+# Initialize the chains based on MLE of data.
+# Option: Use single initial value for all chains:
+#  thetaInit = sum(y)/length(y)
+#  initsList = list( theta=thetaInit )
+# Option: Use function that generates random values for each chain:
+initsList = function() {
+  resampledY = sample( y , replace=TRUE )
+  thetaInit = sum(resampledY)/length(resampledY)
+  thetaInit = 0.001+0.998*thetaInit # keep away from 0,1
+  return( list( theta=thetaInit ) )
+}
+
+# Run the chains:
+jagsModel = jags.model( file="TEMPmodel.txt" , data=dataList , inits=initsList , 
+                        n.chains=3 , n.adapt=500 )
+update( jagsModel , n.iter=500 )
+codaSamples = coda.samples( jagsModel , variable.names=c("theta") ,
+                            n.iter=3334 )
+save( codaSamples , file=paste0(fileNameRoot,"Mcmc.Rdata") )
+
+# Examine the chains:
+# Convergence diagnostics:
+diagMCMC( codaObject=codaSamples , parName="theta" )
+saveGraph( file=paste0(fileNameRoot,"ThetaDiag") , type="eps" )
+# Posterior descriptives:
+openGraph(height=3,width=4)
+par( mar=c(3.5,0.5,2.5,0.5) , mgp=c(2.25,0.7,0) )
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost") , type="eps" )
+# Re-plot with different annotations:
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) , 
+          cenTend="median" , compVal=0.5 , ROPE=c(0.10,0.14) , credMass=0.90 )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost2") , type="eps" )
+```
+
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\DBDA2Eprograms\Theta_Rope.png)
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\DBDA2Eprograms\ThetaCross_Rope.png)
+
+## (E)
+
+Central Tendency
+
+```
+# Jags-ExampleScript.R 
+# Accompanies the book:
+#   Kruschke, J. K. (2014). Doing Bayesian Data Analysis: 
+#   A Tutorial with R, JAGS, and Stan. 2nd Edition. Academic Press / Elsevier.
+
+# Optional generic preliminaries:
+graphics.off() # This closes all of R's graphics windows.
+rm(list=ls())  # Careful! This clears all of R's memory!
+
+# Load the functions used below:
+source("DBDA2E-utilities.R") # Must be in R's current working directory.
+require(rjags)               # Must have previously installed package rjags.
+
+fileNameRoot="Jags-ExampleScript" # For output file names.
+
+# Load the data:
+myData = read.csv("z15N50.csv") # Read data file; must be in curr. work. dir.
+y = myData$y        # The y values are in the column named y.
+Ntotal = length(y)  # Compute the total number of flips.
+dataList = list(    # Put the information into a list.
+  y = y ,
+  Ntotal = Ntotal 
+)
+
+# Define the model:
+modelString = "
+model {
+  for ( i in 1:Ntotal ) {
+    y[i] ~ dbern( theta )
+  }
+  theta ~ dbeta( 1 , 1 )
+}
+" # close quote for modelString
+writeLines( modelString , con="TEMPmodel.txt" )
+
+# Initialize the chains based on MLE of data.
+# Option: Use single initial value for all chains:
+#  thetaInit = sum(y)/length(y)
+#  initsList = list( theta=thetaInit )
+# Option: Use function that generates random values for each chain:
+initsList = function() {
+  resampledY = sample( y , replace=TRUE )
+  thetaInit = sum(resampledY)/length(resampledY)
+  thetaInit = 0.001+0.998*thetaInit # keep away from 0,1
+  return( list( theta=thetaInit ) )
+}
+
+# Run the chains:
+jagsModel = jags.model( file="TEMPmodel.txt" , data=dataList , inits=initsList , 
+                        n.chains=3 , n.adapt=500 )
+update( jagsModel , n.iter=500 )
+codaSamples = coda.samples( jagsModel , variable.names=c("theta") ,
+                            n.iter=3334 )
+save( codaSamples , file=paste0(fileNameRoot,"Mcmc.Rdata") )
+
+# Examine the chains:
+# Convergence diagnostics:
+diagMCMC( codaObject=codaSamples , parName="theta" )
+saveGraph( file=paste0(fileNameRoot,"ThetaDiag") , type="eps" )
+# Posterior descriptives:
+openGraph(height=3,width=4)
+par( mar=c(3.5,0.5,2.5,0.5) , mgp=c(2.25,0.7,0) )
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost") , type="eps" )
+# Re-plot with different annotations:
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) , 
+          cenTend="mean" , compVal=0.5 , ROPE=c(0.45,0.55) , credMass=0.90 )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost2") , type="eps" )
+
+```
+
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\DBDA2Eprograms\Theta_mean.png)
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\DBDA2Eprograms\ThetaCross_mean.png)
+
+## (F)
+
+Name
+
+```
+# Jags-ExampleScript.R 
+# Accompanies the book:
+#   Kruschke, J. K. (2014). Doing Bayesian Data Analysis: 
+#   A Tutorial with R, JAGS, and Stan. 2nd Edition. Academic Press / Elsevier.
+
+# Optional generic preliminaries:
+graphics.off() # This closes all of R's graphics windows.
+rm(list=ls())  # Careful! This clears all of R's memory!
+
+# Load the functions used below:
+source("DBDA2E-utilities.R") # Must be in R's current working directory.
+require(rjags)               # Must have previously installed package rjags.
+
+fileNameRoot="Jags-ExampleScript" # For output file names.
+
+# Load the data:
+myData = read.csv("z15N50.csv") # Read data file; must be in curr. work. dir.
+y = myData$y        # The y values are in the column named y.
+Ntotal = length(y)  # Compute the total number of flips.
+dataList = list(    # Put the information into a list.
+  y = y ,
+  Ntotal = Ntotal 
+)
+
+# Define the model:
+modelString = "
+model {
+  for ( i in 1:Ntotal ) {
+    y[i] ~ dbern( theta )
+  }
+  theta ~ dbeta( 1 , 1 )
+}
+" # close quote for modelString
+writeLines( modelString , con="TEMPmodel.txt" )
+
+# Initialize the chains based on MLE of data.
+# Option: Use single initial value for all chains:
+#  thetaInit = sum(y)/length(y)
+#  initsList = list( theta=thetaInit )
+# Option: Use function that generates random values for each chain:
+initsList = function() {
+  resampledY = sample( y , replace=TRUE )
+  thetaInit = sum(resampledY)/length(resampledY)
+  thetaInit = 0.001+0.998*thetaInit # keep away from 0,1
+  return( list( theta=thetaInit ) )
+}
+
+# Run the chains:
+jagsModel = jags.model( file="TEMPmodel.txt" , data=dataList , inits=initsList , 
+                        n.chains=3 , n.adapt=500 )
+update( jagsModel , n.iter=500 )
+codaSamples = coda.samples( jagsModel , variable.names=c("theta") ,
+                            n.iter=3334 )
+save( codaSamples , file=paste0(fileNameRoot,"Mcmc.Rdata") )
+
+# Examine the chains:
+# Convergence diagnostics:
+diagMCMC( codaObject=codaSamples , parName="theta" )
+saveGraph( file=paste0(fileNameRoot,"ThetaDiag") , type="eps" )
+# Posterior descriptives:
+openGraph(height=3,width=4)
+par( mar=c(3.5,0.5,2.5,0.5) , mgp=c(2.25,0.7,0) )
+plotPost( codaSamples[,"theta"] , main="theta" , xlab=bquote(theta) )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost") , type="eps" )
+# Re-plot with different annotations:
+plotPost( codaSamples[,"theta"] , main="Alex Force's theta Chart" , xlab=bquote(theta) , 
+          cenTend="mean" , compVal=0.5 , ROPE=c(0.45,0.55) , credMass=0.90 )
+saveGraph( file=paste0(fileNameRoot,"ThetaPost2") , type="eps" )
+```
+
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\DBDA2Eprograms\NAME.png)
+
+## (G)
+
+IMPORT
+
+I was already running them so I don't know if this is what this problem wants or not.
+
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\DBDA2Eprograms\G1.png)
+![](C:/Users\tcaal\Desktop\Bayesian\MIDTERM\DBDA2Eprograms\G2.png)
+
+## (H)
+
+Top left plot shows iterations to param value which shows randomness in the MCMC  chain, autocorrelation and lag in the top right shows the expected sample sized based on the parameters and also it is observed autocorrelation should be close to 0 except for a lag of 0. The bottom left shows shrink factor which should approach a value of 1 where the median and 97.5% approach 1 for the last iteration in a chain. The bottom right shows the density plot and its HDI. 
+
+## (I)
+
+**I had been modifying and running the script for the prior questions so the answers below are mostly related to part G**
+
+Under the assumption that we are using a rope of 0.10 to 0.14, the HDI of 0.207 to 0.412 is fully outside of the rope indicating we reject the null hypothesis.
+
+For the graph shown in G, 0.2 of theta is above 0.5.
+
+A 90% HDI shown in question G indicates that 90% of the density of the observed values fall within the range of 0.207 to 0.412. 

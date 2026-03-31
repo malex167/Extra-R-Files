@@ -1,0 +1,118 @@
+---
+title: "Lab 2"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Task 1: Exercise 2.2
+
+```{r}
+A <- matrix(c(-1, 3, 
+              4, 2), ncol = 2, byrow = TRUE)
+
+B <- matrix(c(4, -3,
+              1, -2, 
+              -2, 0), ncol = 2, byrow = TRUE)
+
+C <- matrix(c(5,
+              -4,
+              2), ncol = 1, byrow = TRUE)
+A
+B
+C
+```
+
+## (A)
+
+5A
+
+```{r}
+5 * A
+```
+
+## (B)
+
+BA
+
+```{r}
+B %*% A
+```
+
+## (C)
+
+A'B'
+
+```{r}
+t(A) %*% t(B)
+```
+
+## (D)
+
+C'B
+
+```{r}
+t(C) %*% B
+```
+
+## (E)
+
+Is AB defined?
+
+No, for AB and BA to be defined the matricies have to be the same dimensions (page 58 of JW). A is a (2x2) while B is a (3,2) so you are unable to do A * B. The prior problem had B * A which was (3,2) * (2,2) which is conformable. 
+
+```{r, eval = FALSE}
+A %*% B
+# Error in A %*% B : non-conformable arguments
+```
+
+# Task 2: Exercise 2.3
+
+![](C:/Users/tcaal/Desktop/Advanced_Stats/Module2/TASK2A.jpg){width=200%}
+
+![](C:/Users/tcaal/Desktop/Advanced_Stats/Module2/TASK2B.jpg){width=200%}
+
+![](C:/Users/tcaal/Desktop/Advanced_Stats/Module2/TASK2C.jpg){width=200%}
+
+To illustrate the point of part d, I created 2 new matrices where the columns of A don't match the rows of B, as a result AB cannot be multiplied since they are non-conformable. Furthermore, it was shown in part C that if you are able to multiply 2 matrices (that they are conformable) and you take the transpose of the resulting matrix then this would be equal to the matrix produced by multiplying the transpose of each individual matrix. 
+
+```{r}
+A <- matrix(c(1,2,
+              3,4), ncol = 2, byrow = TRUE)
+
+B <- matrix(c(1, 1,
+              2, 2,
+              3, 3), ncol = 2, byrow = TRUE)
+A
+B
+```
+
+```{r, eval = FALSE}
+A %*% B
+
+# Error in A %*% B : non-conformable arguments
+```
+
+# Task 3: Exercise 2.4
+
+![](C:/Users/tcaal/Desktop/Advanced_Stats/Module2/TASK3A.jpg){width=200%}
+
+![](C:/Users/tcaal/Desktop/Advanced_Stats/Module2/TASK3B.jpg){width=200%}
+
+# Task 4: Exercise 2.5
+
+
+![](C:/Users/tcaal/Desktop/Advanced_Stats/Module2/TASK4.jpg){width=200%}
+
+# Task 5: Exercise 2.6
+
+![](C:/Users/tcaal/Desktop/Advanced_Stats/Module2/TASK5A.jpg){width=200%}
+
+![](C:/Users/tcaal/Desktop/Advanced_Stats/Module2/TASK5B.jpg){width=200%}

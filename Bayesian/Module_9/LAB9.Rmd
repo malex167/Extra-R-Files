@@ -1,0 +1,339 @@
+---
+title: "Lab 9"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+library(readxl)
+library(tidyr)
+library(dplyr)
+library(MYREAD)
+```
+
+# Task 1: Exercise 16.1
+
+## (A)
+
+Section of code altered for this data set:
+
+```
+# Load The data file 
+
+#myDataFrame = read.csv( file="TwoGroupIQ.csv" )
+#yName="Score"
+#xName="Group"
+#fileNameRoot = "TwoGroupIQrobustHet-" 
+myDataFrame = read.csv( file="ShohatOphirKAMH2012dataReduced.csv" )
+xName="Group"
+yName="PreferenceIndex"
+fileNameRoot="ShohatOphirKAMHdata-"
+RopeMuDiff=c(-0.1,0.1) ; RopeSdDiff=c(-0.1,0.1) ; RopeEff=c(-0.1,0.1)
+#RopeMuDiff=c(-0.5,0.5) ; RopeSdDiff=c(-0.5,0.5) ; RopeEff=c(-0.1,0.1)
+```
+
+The difference of means has an HDI of 0.0819 to 0.518 which excludes 0 but does partially include the rope so this indicates insufficient evidence is present to make a conclusion regarding the null hypothesis. The difference of scales does have an HDI that includes 0 and the HDI fully incorporates the ROPE indicating there could be identical standard deviations. Finally, the effect size has an HDI that excludes 0 and completely excludes the ROPE indicating you reject the null hypothesis. Here, statistically there is a difference in the groups from both the HDI and ROPE test. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q1A.png){}
+
+## (B)
+
+New y value for Grand total:
+
+```
+# Load The data file 
+
+#myDataFrame = read.csv( file="TwoGroupIQ.csv" )
+#yName="Score"
+#xName="Group"
+#fileNameRoot = "TwoGroupIQrobustHet-" 
+myDataFrame = read.csv( file="ShohatOphirKAMH2012dataReduced.csv" )
+xName="Group"
+#yName="PreferenceIndex"
+yName="GrandTotal"
+fileNameRoot="ShohatOphirKAMHdata-"
+RopeMuDiff=c(-0.1,0.1) ; RopeSdDiff=c(-0.1,0.1) ; RopeEff=c(-0.1,0.1)
+#RopeMuDiff=c(-0.5,0.5) ; RopeSdDiff=c(-0.5,0.5) ; RopeEff=c(-0.1,0.1)
+```
+
+All the figures demonstrating differences in mean, standard deviation, and effect size have HDIs that contain 0 while also containing the specified ROPE indicating you fail to reject the null hypothesis; the difference between the two groups could be zero and the consumption of alcohol is not dependent on food consumption. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q1B.png){}
+
+# Task 2: Exercise 16.2
+
+## (A)
+
+JAGS was used from the following script:
+
+```
+source("Jags-Ymet-Xnom2grp-MrobustHet-Example.R")
+```
+
+Modified Code:
+
+The rope for mean and sigma were set to 7 days since it seemed a week should be sufficient time for a noticeable difference. For the effect size, 0.1 seemed like a small enough size and it was used in the prior question. 
+
+After reviewing the answers it appears JK went with a value of 10 for the ROPE although, primarily do the relatively small difference between 7 and 10 with respect to the sample size, identical conclusions were reached. 
+
+```
+# Load The data file 
+myDataFrame = read.csv( file="RatLives.csv" )
+xName="Group"
+yName="DaysLive"
+fileNameRoot = "RatsLivesData-"
+RopeMuDiff=c(-7,7)
+RopeSdDiff=c(-7,7)
+RopeEff=c(-0.1,0.1)
+```
+
+In all instances of difference of means, difference of scales, and effect size the HDI excludes 0 and is considerably far away from the ROPE values indicating differences in the groups. The graph labelled "Data for Restrict w. Post. Pred." doesn't appear normally distributed though and instead has a long tail to the left side. 
+
+After reviewing the answers JK highlighted an important point that I didn't touch on where the normality parameter is extremely small indicating non-normal data with tails. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q2A.png){}
+
+## (B)
+
+Transformation:
+
+Since the data was squared the values for the lower and upper end of the rope were scaled proportionally too. 
+
+```
+yDataFrame = read.csv( file="RatLives.csv" )
+myDataFrame = cbind( myDataFrame , DaysLiveSq = myDataFrame$ DaysLiveˆ2 )
+yName="DaysLiveSq"
+RopeMuDiff=c(-49,49)
+RopeSdDiff=c(-49,49)
+RopeEff=c(-0.1,0.1)
+```
+
+Identical conclusions were made regarding difference of means, difference in scale, and effect size since the rope and data values scaled proportionally to one and other. The primary thing that changed was that the "Data for Restrict w. Post. Pred." doesn't appear nearly as skewed with a left tail but rather more normally distributed. The mode for the normality parameter is also almost 3 times larger indicating more normal data too. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q2B.png){}
+
+# Task 3: Exercise 16.3
+
+## (A)
+
+For the script to display the prior, the section of code used to produce the t distribution for the likelihood needs to be commented out in the same fashion mentioned in the videos when using STAN instead of JAGS.
+
+```
+  model {
+    sigma ~ uniform( unifLo , unifHi ) ; // vectorized
+    mu ~ normal( meanY , normalSigma ) ; // vectorized
+    nu ~ exponential( expLambda ) ;
+    // for ( i in 1:Ntotal ) {
+    //  y[i] ~ student_t( nu , mu[x[i]] , sigma[x[i]] ) ;
+    // }
+  }
+```
+
+This question definitely seemed like it was leading to this conclusion but yes, STAN appears to have an issue with convergence. Below is shown the autocorrelation for sigma 1 and mu 1 although these same observations were made in sigma 2 and mu 2. The resulting difference of means doesn't appear normally distributed and most of the data doesn't appear easily interpreted like the JAGS simulations previously conducted. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q3A_1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q3A_2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q3A_3.png){}
+
+## (B)
+
+This is something we've been doing previously where, for JAGS, the "y" section in the data list is commented out to sample from the prior.
+
+```
+  dataList = list(
+    #y = y ,
+    x = x ,
+    Ntotal = Ntotal ,
+    meanY = mean(y) ,
+    sdY = sd(y)
+  )
+```
+JAGS ran considerably better and was able to produce the prior with low autocorrelation and data that was more clearly distributed as shown below.
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q3B_1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q3B_2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q3B_3.png){}
+
+## (C)
+
+A noncommittal prior would be one that contributes little to the posterior distribution, in the case of the prior produced in the previous section, the standard deviation is uniform while the mean, and difference of means/difference of scale are normally distributed with the differences containing 0 as a value. Since the parameters are well distributed, as they should be, and since the differences contain 0 the prior is noncommittal. 
+
+# Task 4
+
+```{r}
+circuit <- myread("CIRCUITS.xls")
+head(circuit)
+```
+
+## (A)
+
+At an alpha level of 0.05, the t value exceeds the critical value indicating you reject the null hypothesis; there is a difference in the means. 
+
+```{r}
+t.test(circuit$STANDARD, circuit$HUFFMAN, paired = TRUE)
+qt(0.05/2, 10, lower.tail = FALSE)
+```
+
+## (B)
+
+
+```{r}
+df <- circuit |>
+  mutate(dif = STANDARD - HUFFMAN)
+head(df)
+```
+
+Identical confidence interval from t test.
+
+```{r}
+t <- qt(0.975, 10)
+n <- length(df$dif)
+mean(df$dif) - t * (sd(df$dif)/sqrt(n))
+mean(df$dif) + t * (sd(df$dif)/sqrt(n))
+```
+
+## (JAGS)
+
+The one group script analyzes the individual groups rather than comparing the difference of means between both groups, in the following sections is the script running the standard group and then the code from the Huffman group. The mode for the mean on the standard group is 0.841 while the mode for the Huffman mean is 0.712 which does have a difference of 0.129 aligning closely with the calculations shown in the prior sections. The difference in the lower and upper bounds for the HDI differ dramatically from the t test and confidence interval calculated above though.
+
+### (Standard)
+
+Altered data
+
+```
+#------------------------------------------------------------------------------- 
+# Load The data file 
+#myDataFrame = read.csv( file="TwoGroupIQ.csv" )
+myDataFrame = read_xls("C:/Users/tcaal/Desktop/R/K25936_Downloads/Excel/CIRCUITS.XLS")
+myDataFrame <-  myDataFrame |>
+  pivot_longer(cols = c(STANDARD, HUFFMAN), names_to = "METHOD", values_to = "VALUE")
+# For purposes of this one-group example, use data from Smart Drug group:
+#myData = myDataFrame$Score[myDataFrame$Group=="Smart Drug"]
+myData = myDataFrame$VALUE[myDataFrame$METHOD=="STANDARD"]
+```
+
+```
+#------------------------------------------------------------------------------- 
+# Get summary statistics of chain:
+summaryInfo = smryMCMC( mcmcCoda , 
+                        compValMu=0 , ropeMu=c(-0.1,0.1) ,
+                        compValSigma= 0, ropeSigma=c(-0.1,0.1) ,
+                        compValEff=0.0 , ropeEff=c(-0.1,0.1) ,
+                        saveName=fileNameRoot )
+show(summaryInfo)
+# Display posterior information:
+plotMCMC( mcmcCoda , data=myData , 
+          compValMu=0 , ropeMu=c(-0.1,0.1) ,
+          compValSigma=0 , ropeSigma=c(-0.1,0.1) ,
+          compValEff=0.0 , ropeEff=c(-0.1,0.1) ,
+          pairsPlot=TRUE , showCurve=FALSE ,
+          saveName=fileNameRoot , saveType=graphFileType )
+#------------------------------------------------------------------------------- 
+```
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q4.png){}
+
+
+### (Huffman)
+
+
+```
+# Load The data file 
+#myDataFrame = read.csv( file="TwoGroupIQ.csv" )
+myDataFrame = read_xls("C:/Users/tcaal/Desktop/R/K25936_Downloads/Excel/CIRCUITS.XLS")
+myDataFrame <-  myDataFrame |>
+  pivot_longer(cols = c(STANDARD, HUFFMAN), names_to = "METHOD", values_to = "VALUE")
+# For purposes of this one-group example, use data from Smart Drug group:
+#myData = myDataFrame$Score[myDataFrame$Group=="Smart Drug"]
+myData = myDataFrame$VALUE[myDataFrame$METHOD=="HUFFMAN"]
+```
+
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q4B.png){}
+
+
+# Task 5
+
+```
+# Example for Stan-Ymet-Xnom2grp-MrobustHet.R 
+#------------------------------------------------------------------------------- 
+# Optional generic preliminaries:
+graphics.off() # This closes all of R's graphics windows.
+rm(list=ls())  # Careful! This clears all of R's memory!
+#------------------------------------------------------------------------------- 
+# Load The data file 
+#myDataFrame = read.csv( file="TwoGroupIQ.csv" )
+myDataFrame = read.csv("C:/Users/tcaal/Desktop/R/K25936_Downloads/Excel/SILICA.csv")
+myDataFrame <-  myDataFrame |>
+ pivot_longer(cols = c(WOUT, WITH), names_to = "METHOD", values_to = "VALUE")
+myDataFrame <- as.data.frame(myDataFrame)
+#------------------------------------------------------------------------------- 
+# Load the relevant model into R's working memory:
+source("Stan-Ymet-Xnom2grp-MrobustHet.R")
+#------------------------------------------------------------------------------- 
+# Optional: Specify filename root and graphical format for saving output.
+# Otherwise specify as NULL or leave saveName and saveType arguments 
+# out of function calls.
+fileNameRoot = "Q5-Stan-" 
+graphFileType = "eps" 
+#------------------------------------------------------------------------------- 
+# Generate the MCMC chain:
+mcmcCoda = genMCMC( datFrm=myDataFrame , yName="VALUE" , xName="METHOD" ,
+                    numSavedSteps=20000 , saveName=fileNameRoot )
+#------------------------------------------------------------------------------- 
+# Display diagnostics of chain, for specified parameters:
+parameterNames = varnames(mcmcCoda) # get all parameter names
+for ( parName in parameterNames ) {
+  diagMCMC( codaObject=mcmcCoda , parName=parName , 
+            saveName=fileNameRoot , saveType=graphFileType )
+}
+#------------------------------------------------------------------------------- 
+# Get summary statistics of chain:
+summaryInfo = smryMCMC( mcmcCoda , RopeMuDiff=c(-0.5,0.5) , 
+                        RopeSdDiff=c(-0.5,0.5) , RopeEff=c(-0.1,0.1) , 
+                        saveName=fileNameRoot )
+show(summaryInfo)
+# Display posterior information:
+plotMCMC( mcmcCoda , datFrm=myDataFrame , yName="VALUE" , xName="METHOD" , 
+          RopeMuDiff=c(-0.5,0.5) , RopeSdDiff=c(-0.5,0.5), RopeEff=c(-0.1,0.1) , 
+          pairsPlot=TRUE , saveName=fileNameRoot , saveType=graphFileType )
+#------------------------------------------------------------------------------- 
+
+```
+
+Using the two group script and STAN for the SILICA data frame, the difference of mean HDI excludes the ROPE and also does not contain 0 rejecting the null hypothesis and concluding a difference between the groups' mean values. Similar conclusions can be drawn from the difference of scales indicating a statistical difference in the standard deviations along with a significant difference observed in effect size. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_9\Q5.png){}
+
+# Task 6
+
+## MS 8.50 (CIRCUITS)
+
+The difference of mean is approximately 0.13 which closely aligns with the classical and Bayesian approach conducted in task 4. The HDI does include the value of 0 though rendering it plausible that the means are identical, this was also observed in the difference in scale's HDI. The mode of which was approximately 0.03 differing slightly from the difference calculated from the individuals using the single group which produced a value of 0.025 (0.161 mode for the standard and 0.136 mode for the Huffman). Overall, the BEST package produced similar results to computing the individual groups' values and then finding the differences although inconsistencies arose primarily surrounding the effect size since this isn't as simple as finding the difference in mode values. Here, the individual modes for standard and Huffman were 4.38 and 4.52, respectively, which had a difference of -0.14 while the mode produced from the paired BEST function is 4.38. 
+
+```{r}
+df <- read_xls("C:/Users/tcaal/Desktop/R/K25936_Downloads/Excel/CIRCUITS.XLS")
+obj <- BEST::BESTmcmc(y1 = df$STANDARD, y2 = df$HUFFMAN)
+BEST::plotAll(obj)
+```
+
+
+## MS 8.38 (SILICA)
+
+The 2 group script and the BEST package produced figures that are virtually identical; in the case of difference of means, both had identical modes of -41.1 and identical HDIs. The difference in scales were virtually identical where the script had a mode of 1.16 and the BEST package had a mode of 1.16, the HDI lower and upper limits were close as well. These observations are observed in effect size where mode and HDI are virtually identical along with shared similarities in the accompanying plots. 
+
+```{r}
+df <- read_xls("C:/Users/tcaal/Desktop/R/K25936_Downloads/Excel/SILICA.xls")
+obj <- BEST::BESTmcmc(y1 = df$WOUT, y2 = df$WITH)
+BEST::plotAll(obj)
+```
+

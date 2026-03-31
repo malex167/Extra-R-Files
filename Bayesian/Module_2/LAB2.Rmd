@@ -1,0 +1,302 @@
+---
+title: "Lab 2"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+library(xtable)
+```
+
+
+# Task 1: Exercise 5.1
+
+$$P(Present \space | \space +) = \frac{P(+ \space | \space Present) * P(Present)}{P(+ \space | \space Present) * P(Present) + P(+ \space | \space Absent) * P(Absent)}$$
+
+
+$$P(Present \space | \space + , -) = \frac{P(- \space | \space Present) * P(Present \space | \space +)}{P(- \space | \space Absent) * P(Absent) + P(- \space | \space Present) * P(Present)}$$
+
+```{r}
+Present <- 0.001
+Absent <- 1 - Present
+PositiveGivenPresent <- 0.99
+NegativeGivenPresent <- 1 - PositiveGivenPresent
+PositiveGivenAbsent <- 0.05
+NegativeGivenAbsent <- 1 - PositiveGivenAbsent
+
+PresentGivenPositive <- (PositiveGivenPresent * Present) / (PositiveGivenPresent * Present + PositiveGivenAbsent * Absent)
+PresentGivenPositive
+
+PresentGiven_NP <- (NegativeGivenPresent * PresentGivenPositive) / (NegativeGivenAbsent * Absent + NegativeGivenPresent * Present)
+PresentGiven_NP
+Positive <- (PositiveGivenPresent * Present + PositiveGivenAbsent * Absent)
+Negative <- 1- Positive
+```
+
+# Task 2: Exercise 5.2
+
+## (A)
+
+$$P(+ \space | \space Absent)*P(Absent) * N = 0.05 * (1 - 0.001) * 100,000 = 4995$$
+$$P(- \space | \space Absent)*P(Absent) * N = (1 - 0.05) * (1 - 0.001) * 100,000 = 94905$$
+$$P(+)*N = 0.05094 * 100,000 = 5094$$
+$$P(-)*N = 0.94906 * 100,000 = 94906$$
+
+## (B)
+
+$$P(Present \space | \space +) = \frac{P(+ \space | \space Present)P(Present)}{P(+)}$$
+
+Intuitively this follows the previous problem where the probability of having the disease given you test positive is the same as having the disease given you initially tested positive and then retested and were positive. 
+
+```{r}
+PresentGivenPositive <- (PositiveGivenPresent * Present) / Positive
+PresentGivenPositive
+```
+
+## (C)
+
+$$P(+ \space | Present, Present) = 9,900$$
+$$P(+ \space | Absent, Absent) = 100$$
+$$P(+ \space | Absent, Absent) = 499,500$$
+$$P(- \space | Absent, Absent) = 9,490,500$$
+```{r}
+PositiveGivenPresent * 10000
+PositiveGivenAbsent * 9990000
+NegativeGivenPresent * PositiveGivenPresent * 10000
+NegativeGivenAbsent * PositiveGivenAbsent * 9990000
+```
+$$P(- \space | +, Present) = 99$$
+$$P(- \space | +, Absent) = 474,525$$
+
+## (D)
+
+This value is identical to the one shown in the first problem. 
+
+```{r}
+(NegativeGivenPresent * PositiveGivenPresent * 10000) / (NegativeGivenPresent * PositiveGivenPresent * 10000 + NegativeGivenAbsent * PositiveGivenAbsent * 9990000)
+```
+
+# Task 3: Exercise 5.3
+
+## (A)
+
+$$P(Present | -) = \frac{P(-|Present)P(Present)}{P(-)}$$
+
+```{r}
+PresentGivenNegative <- (NegativeGivenPresent * Present) / Negative
+PresentGivenNegative
+```
+
+## (B)
+
+$$P(Present |-, +) = \frac{P(+|Present)P(Present|-)}{P(+)}=\frac{P(+|Present)P(Present|-)}{P(+ \space | \space Absent) * P(Absent) + P(+ \space | \space Present) * P(Present)}$$
+
+```{r}
+PresentGiven_PN <- (PresentGivenNegative * PositiveGivenPresent) / Positive
+PresentGiven_PN
+```
+
+# Task 4: Exercise 5.4
+
+```{r}
+source("DBDA2E-utilities.R")
+source("BernGrid.R")
+
+# The first example illustrates a single coin flip with theta being split into 5 "teeth", the prior has the largest p(theta) value at 0.5 and looks normally distributed/symmetrical. The prior influences the posterior mostly with some influence from the likelihood shown in the posterior favoring 0.75 as slightly higher than 0.25. 
+
+Theta = seq( 0 , 1 , length=5 )  # Sparse teeth for Theta.
+pTheta = pmin( Theta , 1-Theta ) # Triangular shape for pTheta.
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,0),rep(1,1))      # Single flip with 1 head
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="None" , showHDI=FALSE , showpD=FALSE )
+
+# The second example is virtually identical to the first in that it is a single coin flip with a distribution similar to that of example one except there are now 11 teeth which provides a more definitive prior. Similar observations were made from the first example to the second in regard to the prior and likelihood influencing the posterior. 
+
+Theta = seq( 0 , 1 , length=11 )  # Sparse teeth for Theta.
+pTheta = pmin( Theta , 1-Theta ) # Triangular shape for pTheta.
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,0),rep(1,1))      # Single flip with 1 head
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="None" , showHDI=FALSE , showpD=FALSE )
+
+# This is also a single coin flip where substantially more teeth for theta and a uniform shape for pTheta lead to an overall uniform distribution for the prior. The likelihood then is linear and contributes the most to the posterior.
+
+Theta = seq( 0 , 1 , length=1001 ) # Fine teeth for Theta.
+pTheta = rep(1,length(Theta))      # Uniform (horizontal) shape for pTheta.
+pTheta = pTheta/sum(pTheta)        # Make pTheta sum to 1.0
+Data = c(rep(0,0),rep(1,1))        # Single flip with 1 head
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="None" , showHDI=FALSE , showpD=FALSE )
+
+# This demonstrates a single coin flip with many iterations for theta but only extreme values for p(Theta), this leads to a greater influence from the prior on the posterior compared to the previous example even though the likelihoods are both linear. 
+
+Theta = seq( 0 , 1 , length=1001 ) # Fine teeth for Theta.
+pTheta = rep(0,length(Theta))      # Only extremes are possible!
+pTheta[2] = 1                      # Only extremes are possible!
+pTheta[length(pTheta)-1] = 1       
+pTheta = pTheta/sum(pTheta)        # Make pTheta sum to 1.0
+Data = c(rep(0,0),rep(1,1))        # Single flip with 1 head
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="None" , showHDI=FALSE , showpD=FALSE )
+
+# This is a more complex example with 4 coins flips consisting of only a single heads which is observed in the likelihood graph, theta is still broken into many fine teeth. P(Theta) uses pmin to create a triangular shape that has somewhat of an influence on the posterior although the asymetric likelihood appears to be having the predominant influence. 
+
+Theta = seq( 0 , 1 , length=1001 )  # Fine teeth for Theta.
+pTheta = pmin( Theta , 1-Theta ) # Triangular shape for pTheta.
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,3),rep(1,1))      # 25% heads, N=4
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="Mode" , showHDI=TRUE , showpD=FALSE )
+
+# This is virtually identical to the prior example except raising pTheta to the power of 10 dramatically increases the fine point observed in the prior leading to a greater influence on the posterior as shown in a fine peak present here as well. 
+
+Theta = seq( 0 , 1 , length=1001 )  # Fine teeth for Theta.
+pTheta = pmin( Theta , 1-Theta ) # Triangular shape for pTheta.
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+pTheta = pTheta^10               # Sharpen pTheta !
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,3),rep(1,1))      # 25% heads, N=4
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="Mode" , showHDI=TRUE , showpD=FALSE )
+
+# Flattening pTheta over a uniform distribution, even over 4 coin flips, results in a similar graph that was observed earlier from a flattened distribution. Here, the majority of the contribution on the posterior comes from the likelihood. 
+
+Theta = seq( 0 , 1 , length=1001 )  # Fine teeth for Theta.
+pTheta = pmin( Theta , 1-Theta ) # Triangular shape for pTheta.
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+pTheta = pTheta^0.1              # Flatten pTheta !
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,3),rep(1,1))      # 25% heads, N=4
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="Mode" , showHDI=TRUE , showpD=FALSE )
+
+# Even with a triangular shape, the overall flattened prior doesn't influence substantially on the posterior where it is shown that the likelihood and posterior resemble each other significantly particularly since the likelihood consists of 40 iterations of coin flips. 
+
+Theta = seq( 0 , 1 , length=1001 )  # Fine teeth for Theta.
+pTheta = pmin( Theta , 1-Theta ) # Triangular shape for pTheta.
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,30),rep(1,10))    # 25% heads, N=40
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="Mode" , showHDI=TRUE , showpD=FALSE )
+
+# Sharpening the peak observed on the prior has a greater effect on the posterior compared to the prior example where the posterior has a tighter shape although, because there are 40 iterations of flips, the likelihood is still greatly influencing the posterior. 
+
+Theta = seq( 0 , 1 , length=1001 )  # Fine teeth for Theta.
+pTheta = pmin( Theta , 1-Theta ) # Triangular shape for pTheta.
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+pTheta = pTheta^10               # Sharpen pTheta !
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,30),rep(1,10))    # 25% heads, N=40
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="Mode" , showHDI=TRUE , showpD=FALSE )
+
+# This is another example of how a flattened prior contributes little information to the posterior where the likelihood appears to contribute the most. 
+
+Theta = seq( 0 , 1 , length=1001 )  # Fine teeth for Theta.
+pTheta = pmin( Theta , 1-Theta ) # Triangular shape for pTheta.
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+pTheta = pTheta^0.1              # Flatten pTheta !
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,30),rep(1,10))    # 25% heads, N=40
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="Mode" , showHDI=TRUE , showpD=FALSE )
+
+
+# This example uses a likelihood of almost 50% heads where there are 27 total coin flips and 14 heads, 2 separate peaks are produced for pTheta which has a significant influence on the posterior. The likelihood is also influencing the posterior resulting in a figure similar to both the prior and posterior. 
+
+Theta = seq( 0 , 1 , length=1000 )  # Fine teeth for Theta.
+# Two triangular peaks on a small non-zero floor:
+pTheta = c( rep(1,200),seq(1,100,length=50),seq(100,1,length=50),rep(1,200) , 
+            rep(1,200),seq(1,100,length=50),seq(100,1,length=50),rep(1,200) )
+pTheta = pTheta/sum(pTheta)      # Make pTheta sum to 1.0
+Data = c(rep(0,13),rep(1,14)) 
+
+posterior = BernGrid( Theta, pTheta , Data , plotType="Bars" , 
+                      showCentTend="None" , showHDI=FALSE , showpD=FALSE )
+```
+
+# Task 5
+
+```{r}
+coin <- function(theta, prior, n, z, alpha){
+  
+  likelihood <- dbinom(z, n, prob = theta)
+  
+  if (prior == "uniform"){
+    pTheta <- rep(1, length(theta))
+    pTheta <- pTheta / sum(pTheta)
+  }
+  else {
+    pTheta <- pmin(theta, 1- theta)
+    pTheta <- pTheta / sum(pTheta)
+  }
+  
+  data <- pTheta * likelihood
+  posterior <- data/sum(data)
+  
+  mat <- matrix(c(theta, pTheta, likelihood, data, posterior),
+                nrow = length(theta),
+                ncol = 5,
+                byrow = FALSE)
+  
+  colnames(mat) <- c("Theta", "Prior", "Likelihood", "Data", "Posterior")
+  df <- as.data.frame(mat)
+  table <- xtable(df)
+  
+  cpos <- cumsum(posterior)
+  Prior_mean <- sum(df$Prior*theta)
+  Posterior_mean <- sum(df$Posterior*theta)
+  
+  Lower <-  max(which(cpos < alpha / 2))
+  Upper <-  min(which(cpos > 1 - alpha / 2))
+  BCI <- df$Theta[c(Lower,Upper)]
+  
+  plt <- df |>
+    ggplot(aes(x = Theta, color = "Theta")) +
+    geom_point(aes(y = Prior, color = "Prior")) +
+    geom_point(aes(y = Likelihood, color = "Likelihood")) +
+    geom_point(aes(y = Posterior, color = "Posterior")) +
+    ylab("Prior/Likelihood/Posterior") +
+    ggtitle("Alex Force's Bayesian Plot")
+  
+  list <- list(Posterior_Probabilities = df$Posterior,
+               BCI = BCI, 
+               Prior_mean = Prior_mean,
+               Posterior_mean = Posterior_mean)
+  invisible(list)
+  print(plt)
+}
+```
+
+
+```{r}
+u <- coin(theta = seq(0,1,length = 101), prior = "uniform", n = 10, z = 4, alpha = 0.05)
+u$Posterior_Probabilities
+u$BCI
+u$Prior_mean
+u$Posterior_mean
+```
+
+```{r}
+coin(theta = seq(0,1,length = 101), prior = "triangular", n = 10, z = 4, alpha = 0.05)
+```

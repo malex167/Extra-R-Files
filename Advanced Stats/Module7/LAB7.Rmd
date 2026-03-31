@@ -1,0 +1,419 @@
+---
+title: "Lab 7"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(JWREAD)
+library(dplyr)
+library(ggplot2)
+library(MASS)
+library(s20x)
+```
+
+
+# Task 1:
+
+$$\begin{align} |\hat{p}_{i1}-0.683| &> 3\sqrt{\frac{(0.683)(0.317)}{n}}=\frac{1.396}{\sqrt{n}}\\ |\hat{p}_{i2}-0.954| &> 3\sqrt{\frac{(0.954)(0.046)}{n}}=\frac{0.628}{\sqrt{n}} \end{align}$$
+
+For a Binomial Distribution:
+
+$$\mu = np \\
+\sigma^2 = np(1-p) \\
+\mu_{\hat{p}} = p \\
+\sigma_{\hat{p}} = \sqrt{\frac{p(1-p)}{n}}$$
+
+$$p \approx \hat{P} \pm z_{\alpha/2}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$$
+
+For 1 standard deviation on a multivariate problem where p = 0.683:
+
+$$3*\sqrt{\frac{0.683*(1 - 0.683)}{n}} = 1.395922/\sqrt{n}$$
+
+For 2 standard deviations when p = 0.954:
+
+$$3*\sqrt{\frac{0.954*(1 - 0.954)}{n}} = 0.6284553/\sqrt{n}$$
+
+```{r}
+df <- jwread("T4-6.DAT")
+names(df) <- c("Indep", "Supp", "Benev", "Conform", "Leader", "Gender", "Socio")
+head(df, 3)
+```
+
+```{r}
+propnorm <- function(df,varfact,...){
+  names(df) <- varfact
+  new <- df |>
+    select_if(is.numeric)
+  
+  n <- (dim(new)[2])
+  p1p2 <- matrix(ncol = dim(new)[2],
+                nrow = 2)
+
+  Norm <- matrix(ncol = dim(new)[2],
+                 nrow = 3)
+  
+  for (i in 1:n){
+    temp <- sort(new[,i])
+    q <- qnorm((1:length(temp) - 0.5)/length(temp), 0, 1)
+    mu <- mean(temp)
+    sig <- sd(temp)
+    L1 <- mu - sig
+    L2 <- mu - 2*sig
+    U1 <- mu + sig
+    U2 <- mu + 2*sig
+    mat <- matrix(nrow = length(temp), ncol = 1)
+
+    for (k in 1:length(temp)){
+      mat[k,1] <- ifelse(temp[k] < L2 | temp[k] > U2, 3, 
+                     ifelse(temp[k] >= L1 & temp[k] <= U1, 1, 2))
+    }
+    
+      p1p2[1,i] <- length(which(mat[,1] == 1))/length(mat[,1])
+      p1p2[2,i] <- length(which(mat[,1] == 1))/length(mat[,1]) + length(which(mat[,1] == 2))/length(mat[,1])
+      Norm[1,i] <- ifelse(round(p1p2[1,i], 3) > 0.673 & round(p1p2[1,i], 3) < 0.693, "Norm", "NonNorm")
+      Norm[2,i] <- ifelse(round(p1p2[2,i], 3) > 0.944 & round(p1p2[2,i], 3) < 0.964, "Norm", "NonNorm")
+      Norm[3,i] <- ifelse(Norm[1,i] == "Norm" & Norm[2,i] == "Norm", "Both", "One or Neither")
+      
+      frame <- data.frame(Data = temp,
+                          Quantile = q)
+      
+      plt <- frame |>
+        ggplot(aes(x = Quantile, y = Data)) +
+        geom_point(col = 'orange') +
+        stat_smooth(method = "lm", formula = y ~ x) +
+        ggtitle(paste0("Q-Q Plot: Variable_", i))
+        
+      print(plt)
+  }
+  
+  con <- matrix(nrow = 1, ncol = dim(new)[2])
+  
+  for (i in 1: dim(new)[2]){
+    con[,i] <- ifelse(Norm[3,i] == "Both", "Norm", "NonNorm")
+  }
+  list(P1_P2_Matrix = p1p2,
+            Norm_Matrix = Norm,
+       Conclusion = con)
+  }
+```
+
+```{r}
+df <- jwread("T4-6.DAT")
+var <- c("Indep", "Supp", "Benev", "Conform", "Leader", "Gender", "Socio")
+
+df[,7] <- as.factor(df[,7])
+df[,6] <- as.factor(df[,6])
+propnorm(df = df,
+         varfact = var)
+```
+
+# Task 2: Exercise 4.26
+
+## (A, B, & C)
+
+```{r}
+statdist <- function(df){
+  S <- cov(df)
+  mu <- colMeans(df)
+  mumat <- matrix(mu, ncol = 1)
+  distance <- matrix(nrow = length(df[,1]))
+  for (i in 1:length(df[,1])){
+    distance[i,] <- t(df[i,] - mumat) %*% solve(S) %*% (df[i,] - mumat)
+  }
+  
+  limit <- qchisq(0.5, df = dim(df)[2])
+  c <- sqrt(limit)
+  e <- eigen(S)
+  vec <- e$vectors
+  eig <- sqrt(e$values)
+  a <- c * eig[1]
+  b <- c * eig[2]
+  phi <- atan(vec[,1][2] / vec[,1][1])
+  t <- seq(0, 2 * pi, length=(1000)) 
+  x <- mu[1] + a * cos(t) * cos(phi) - b * sin(t) * sin(phi)
+  y <- mu[2] + a * cos(t) * sin(phi) + b * sin(t) * cos(phi)
+  plot(x,y,type = "l", col='red', xlab = "X1", ylab = "X2", main = "50% Constant Density Contour")
+  points(df[,1],df[,2], pch = 16, cex = 0.5, col = 'black')
+
+  q <- qchisq((df[,1] - 0.5)/length(df[,1]), 2)
+  qq <- data.frame(y = sort(distance),
+                   x = q)
+  plt <- qq |>
+      ggplot(aes(x = x, y= y)) +
+      geom_point() +
+      stat_smooth(method = "lm", formula = y ~ x) +
+    ggtitle("Theoretical to Tested Quantiles") +
+    xlab("Theoretical Quantiles") +
+    ylab("Experimental Quantiles")
+  print(plt)
+  list(distance = distance)
+}
+```
+
+
+```{r}
+x1 <- c(1, 2, 3, 3, 4, 5, 6, 8, 9, 11)
+x2 <- c(18.95, 19, 17.95, 15.54, 14, 12.95, 8.94, 7.49, 6, 3.99)
+df <- matrix(data = c(x1, x2),
+             ncol = 2)
+statdist(df = df)
+```
+
+## (D)
+
+5 out of the 10 points fall within the 50% contour plot indicating that the data is normally distributed on the plot from part b and the plot from part c appears linear indicating that the data is, overall, a bivariate normal distribution. 
+
+# Task 3: Excercise 4.28
+
+```{r}
+df <- jwread("T1-5.DAT")
+head(df)
+```
+
+```{r}
+q <- qnorm((1:length(df$V2) - 0.5)/length(df$V2), 0, 1)
+mat <- cbind(sort(df$V2), q)
+mat <- data.frame(mat)
+plt <- mat |>
+  ggplot(aes(x = V1, y = q)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~ x) +
+  ggtitle("Q-Q Plot: Solar Radiation") +
+  xlab("Solar Radiation Values") +
+  ylab("Quantiles")
+plt
+```
+
+The resulting rQ value is 0.9693258; from table 4.2, for a sample size n = 40 and an alpha value of 0.05, the value is 0.9726 which is greater than the calculated r value indicating we reject the hypothesis of normality for this test at this level. 
+
+```{r}
+c <- cor(df)
+mu <- mean(df$V2)
+q <- qnorm((1:length(df$V2) - 0.5)/length(df$V2), 0, 1)
+xi <- sort(df$V2)
+A <- matrix()
+B <- matrix()
+C <- matrix()
+for (i in 1:length(df$V2)){
+  A[i] <- (xi[i] - mu) * q[i]
+  B[i] <- (xi[i] - mu)^2
+  C[i] <- q[i]^2
+}
+A <- sum(A)
+B <- sum(B)
+C <- sum(C)
+A / (sqrt(B) * sqrt(C))
+```
+
+# Task 4: Exercise 4.30
+
+```{r}
+x1 <- c(1, 2, 3, 3, 4, 5, 6, 8, 9, 11)
+x2 <- c(18.95, 19, 17.95, 15.54, 14, 12.95, 8.94, 7.49, 6, 3.99)
+df <- data.frame(x1 = x1,
+                 x2 = x2)
+```
+
+## (A)
+
+```{r}
+out <- boxcox(df$x1~1)
+ind <- which.max(out$y)
+ind
+lambda1 <- out$x[ind]
+lambda1
+transformation <- sort((df$x1^lambda1 - 1)/lambda1)
+q <- qnorm((1:length(transformation) - 0.5)/length(transformation), 0, 1)
+dt1 <- data.frame(Quantile = q,
+                 Data = transformation)
+plt <- dt1 |>
+  ggplot(aes(x = Quantile, y = transformation)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~x) +
+  ggtitle("QQ Plot of Transormation Data: X1")
+print(plt)
+```
+
+## (B)
+
+```{r}
+out <- boxcox(df$x2~1)
+ind <- which.max(out$y)
+ind
+lambda2 <- out$x[ind]
+lambda2
+transformation <- sort((df$x2^lambda2 - 1)/lambda2)
+q <- qnorm((1:length(transformation) - 0.5)/length(transformation), 0, 1)
+dt2 <- data.frame(Quantile = q,
+                 Data = transformation)
+plt <- dt2 |>
+  ggplot(aes(x = Quantile, y = transformation)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~x) +
+  ggtitle("QQ Plot of Transormation Data: X2")
+print(plt)
+```
+
+## (C)
+
+The joint appears in between the marginal lambda values found prior. 
+
+```{r}
+out <- boxcox(df$x1~df$x2)
+ind <- which.max(out$y)
+ind
+lambda <- out$x[ind]
+lambda
+```
+
+# Task 5: Exercise 4.32
+
+```{r}
+df <- jwread("T1-7.DAT")
+head(df)
+```
+
+Since the question specified to use whatever method I saw fit, I found it easiest to use normcheck from s20x. Here, plots 1, 2, and 6 correlate to a p value less than the alpha value of 0.05 indicating a lack of normality while plots 3, 4, and 5 have a p value greater than 0.05 accepting the null hypothesis that the data is normally distributed. The findings from the propnorm function developed state that the data is not normal though, this is due to the tight threshold required for normality to occur in the function. 
+
+```{r}
+for (i in 1:dim(df)[2]){
+  normcheck(df[,i], shapiro.wilk = TRUE)
+}
+df[,6] <- as.factor(df[,6])
+propnorm(df = df, varfact = c(1, 2, 3, 4, 5, 6))
+```
+
+# Task 6: Exercise 4.38
+
+```{r}
+df <- jwread("T1-10.DAT")
+head(df)
+new <- df[,c('V3', 'V4', 'V5', 'V7', 'V8', 'V9')]
+head(new)
+```
+
+On the premise of marginal distributions, the shapiro Wilks test concludes that the first, third, fourth, and fifth variables have p values greater than 0.05 indicating they are normally distributed. 
+
+```{r}
+for (i in 1:dim(new)[2]){
+  normcheck(new[,i], shapiro.wilk = TRUE)
+}
+```
+
+The multivariate analysis indicates that overall, the joint is not normally distributed. 
+
+```{r}
+new <- as.matrix(new)
+statdist(df = new)
+```
+
+# Task 7: Exerise 4.39
+
+```{r}
+df <- jwread("T4-6.DAT")
+head(df)
+df <- df[,-c(6,7)]
+head(df)
+```
+
+## (A)
+
+The Shapiro-Wilk test indicates that the third and fourth variables are normally distributed while the propnorm function previously developed indicates that the first and second variables are normally distributed. 
+
+```{r}
+for (i in 1:dim(df)[2]){
+  normcheck(df[,i], shapiro.wilk = TRUE)
+}
+propnorm(df = df, varfact = c(1, 2, 3, 4, 5))
+```
+
+## (B)
+
+The multivariate analysis indicates that all of the variables are not multivariate normal. 
+
+```{r}
+new <- as.matrix(df)
+statdist(df = new)
+```
+
+## (C)
+
+The following transformations were done under the conclusions made by the Shapiro Wilk test:
+
+```{r}
+nonnorm <- new[,-c(3,4)]
+head(nonnorm)
+```
+
+The lambda values that are used in the transformation are:0.5050505, 1.393939, 1.272727 for variables 1, 2, and 5, respectively. 
+
+```{r}
+for (i in 1:length(nonnorm[1,])){
+  out <- boxcox(new[,i] ~ 1)
+  ind <- which.max(out$y)
+  lambda <- out$x[ind]
+transformation <- sort((new[,1]^lambda - 1)/lambda)
+q <- qnorm((1:length(transformation) - 0.5)/length(transformation), 0, 1)
+df <- data.frame(Quantile = q,
+                 Data = transformation)
+plt <- df |>
+  ggplot(aes(x = Quantile, y = Data)) +
+  geom_point() +
+  stat_smooth(method = "lm", formula = y ~x) +
+  ggtitle("QQ Plot of Transormation Data")
+print(plt)
+print(lambda)
+}
+```
+
+# Task 8: 
+
+$$(\lambda) = -\frac{n}{2}ln\left[\frac{1}{n} \sum_{j = 1}^n (x_j^{(\lambda)}-\overline{x^{(\lambda)}})^2\right] + (\lambda - 1)\sum_{j=1}^n ln(x_j)$$
+
+![](C:/Users\tcaal\Desktop\Advanced_Stats\Module7\20250227_122504.jpg){}
+
+# Task 9:
+
+```{r}
+t41 <- jwread("T4-1.DAT")
+names(t41) <- "Radiation"
+head(t41)
+```
+
+```{r}
+myboxcox <- function(df){
+  n <- length(df[,1])
+  x <- df[,1]
+  myfun <- function(lambda){
+    ifelse(lambda != 0, -n/2 * log(sum(((x^lambda - 1)/lambda - mean((x^lambda - 1)/lambda))^2)/n) + (lambda - 1) * sum(log(x)),
+           -n/2 * log(sum((log(x) - mean(log(x))^2)/n) + (lambda - 1) * sum(log(x))))
+  }
+  
+  optimize(myfun, interval = c(-2, 2), maximum = TRUE)
+}
+
+myboxcox(df = t41)
+```
+
+```{r}
+ylm <- lm(Radiation ~ 1, t41)
+out <- MASS::boxcox(object = ylm)
+ind <- which.max(out$y)
+lambda <- out$x[ind]
+lambda
+```
+
+While the function is producing the maximum value, which is considerably close to the value produced in boxcox, it is not an identical match. I am unsure why but it is evident even when manually entering the found lambda values from my function and boxcox where the maximum lies. Here, it is shown that the maximum is slightly higher when a lambda value of approximately 0.2626 is used although I am unsure why optimize isn't identifying this. 
+
+
+
+

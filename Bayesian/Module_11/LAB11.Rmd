@@ -1,0 +1,418 @@
+---
+title: "Lab 11"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Question 1: Exercise 17.1
+
+The code was already provided in the script for this file I just had to remove the "#".
+
+```
+#------------------------------------------------------------------------------- 
+# Load data file and specity column names of x (predictor) and y (predicted):
+#myData = read.csv( file="HierLinRegressData.csv" )
+#xName = "X" ; yName = "Y" ; sName="Subj"
+
+ myData = read.csv( file="IncomeFamszState.csv" )
+ xName = "Famsz" ; yName = "Income" ; sName="State"
+ fileNameRoot = "IncomeFamszState-Lin-Jags-" 
+
+# myData = read.csv( file="BugsRatsData.csv" )
+# xName = "Day" ; yName = "Weight" ; sName="Subj"
+# fileNameRoot = "BugsRatsData-Jags-" 
+
+graphFileType = "eps" 
+#------------------------------------------------------------------------------- 
+```
+
+The data is not well defined for a linear model, this is because the fit doesn't accurately describe the actual data. There appears to be a range where the linear model fits specific Famsz values but at the ends of the data are non linear deviations that don't align with the linear fit. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q1A1.png){}
+
+## (B)
+
+Posterior predictive checks can and should be Bayesian: Comment on Gelman and Shalizi, ‘Philosophy and the practice of Bayesian statistics’:
+
+```
+https://jkkweb.sitehost.iu.edu/articles/Kruschke2013BJMSP.pdf
+```
+
+From the article listed above, there appears to be a way to reject a model and use the discrepancy to create a Bayesian P value although this isn't recommended based on the statement "In particular, I show that the ‘Bayesian p-value’, from which an analyst attempts to reject a model without recourse to an alternative model, is ambiguous and inconclusive.". Here, the Bayesian p value is the p value used to test a hypothesis where there is a difference of means between 2 groups. In the article there is posterior for Tact and Trep; the region above a difference of zero is the Bayesian p value. 
+
+An additional point that was made by JK in the answers was that the model should actually use the desired systematicity so that the parameter can be estimated in a Bayesian way.
+
+# Question 2: Exercise 17.2
+
+New file name in example:
+
+```
+# Load data file and specity column names of x (predictor) and y (predicted):
+myData = read.csv( file="HtWtData30.csv" )
+xName = "height" ; yName = "weight"
+fileNameRoot = "Lab11Q2HtWtData30-Jags-" 
+graphFileType = "eps" 
+#------------------------------------------------------------------------------- 
+# Load the relevant model into R's working memory:
+source("Jags-Ymet-Xmet-Mrobust-LAB11.R")
+#------------------------------------------------------------------------------- 
+```
+
+Exert of code from Stan script used in helping rewrite JAGS script:
+
+```
+    unifLo <- sdY/1000 ;
+    unifHi <- sdY*1000 ;
+    expLambda <- 1/30.0 ;
+    beta1sigma <- 10*fabs(sdY/sdX) ;
+    beta0sigma <- 10*fabs(meanX*sdY/sdX) ;
+```
+
+Modified Model String:
+
+```
+  #-----------------------------------------------------------------------------
+  # THE MODEL.
+  modelString = "
+  # Standardize the data:
+  data {
+    Ntotal <- length(y)
+    xm <- mean(x)
+    ym <- mean(y)
+    xsd <- sd(x)
+    ysd <- sd(y)
+    for ( i in 1:length(y) ) {
+      #zx[i] <- ( x[i] - xm ) / xsd # This was the code to standardize the data
+      #zy[i] <- ( y[i] - ym ) / ysd
+      zx[i] <- x[i] # Non-standardized data
+      zy[i] <- y[i]
+    }
+  }
+  # Specify the model for standardized data:
+  model {
+    for ( i in 1:Ntotal ) {
+      zy[i] ~ dt( zbeta0 + zbeta1 * zx[i] , 1/zsigma^2 , nu )
+    }
+    # Priors vague on standardized scale:
+    #zbeta0 ~ dnorm( 0 , 1/(10)^2 )  
+    #zbeta1 ~ dnorm( 0 , 1/(10)^2 )
+    #zsigma ~ dunif( 1.0E-3 , 1.0E+3 )
+    zbeta0 ~ dnorm(0, 1 / (10 * abs(xm * ysd / xsd))^2 ) # Stan code is: beta0sigma <- 10*fabs(meanX*sdY/sdX) ;
+    zbeta1 ~ dnorm(0, 1 / (10 * abs(ysd / xsd))^2 ) # Stan code is: beta1sigma <- 10*fabs(sdY/sdX) ;
+    zsigma ~ dunif(ysd / 1000, ysd * 1000 ) # Stan code is: unifLo <- sdY/1000 ; unifHi <- sdY*1000 ; and sigma ~ uniform( unifLo , unifHi ) ;
+    nu <- nuMinus + 1 
+    nuMinus ~ dexp(1/29) # Discussed on page 483 for robust linear regression
+    # Transform to original scale:
+    #beta1 <- zbeta1 * ysd / xsd  
+    #beta0 <- zbeta0 * ysd  + ym - zbeta1 * xm * ysd / xsd 
+    #sigma <- zsigma * ysd
+    beta1 <- zbeta1 # Keeps betas and sigma the same
+    beta0 <- zbeta0
+    sigma <- zsigma 
+  }
+```
+
+The diagnostic plots for beta0, beta1, sigma, and nu are shown below (zbeta0, zbeta1, and zsigma are identical in this instance), here, the autocorrelation observed (especially for the betas) is extremely high. The effective sample size is also abnormally low at 52.4 and 53.8. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\beta0.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11/beta1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\nu.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\sigma.png){}
+
+Rerunning script:
+
+```
+  # RUN THE CHAINS
+  parameters = c( "beta0" ,  "beta1" ,  "sigma", 
+                  "zbeta0" , "zbeta1" , "zsigma", "nu" )
+  adaptSteps = 500  # Number of steps to "tune" the samplers
+  burnInSteps = 1000
+  nChains = 4 
+  thinSteps = 30
+  nIter = ceiling( ( numSavedSteps * thinSteps ) / nChains )
+```
+
+Running for a long period of time seemed arbitrary; in my case I started with 30 steps instead of 1 which seemed to be enough although I did see in the answers that he went with 50. In either case, even though autocorrelation is occurring the trends are converging and the effective sample size is larger. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\b0.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\b1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\n.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\sig.png){}
+
+# Question 3: Exercise 17.3
+
+## (A)
+
+### JAGS
+
+The required code to show the time it took to run is already included in the script, it just needs to be changed to actually run as shown below:
+
+```
+#------------------------------------------------------------------------------- 
+# Generate the MCMC chain:
+startTime = proc.time()
+mcmcCoda = genMCMC( data=myData , 
+                    xName=xName , yName=yName , sName=sName , wName=wName ,
+                    numSavedSteps=20000 , thinSteps=15 , saveName=fileNameRoot )
+stopTime = proc.time()
+duration = stopTime - startTime
+show(duration)
+# #------------------------------------------------------------------------------- 
+```
+
+The runtime was 709.08 seconds which is 11.818, it seems these scripts take a good while to run. 
+
+```
+   user  system elapsed 
+  13.67    2.51  709.08
+```
+
+Some of the plots are displayed below, specifically most of the diagnostic plots. Only beta0 was shown for beta0, beta1, and beta2 but consistently all 3 had ESS above 10,000 and appeared to have good density plots along with no autocorrelation. This is contrasted with the beta mu plots where, even though beta 0 mu is above 10,000, the others are lower. The ESS on nu and sigma appear somewhat low being between 5000-6000.
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q3Abetas.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q3Anu.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q3Asigma.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q3Amu0.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q3Amu1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q3Amu2.png){}
+
+### STAN
+
+The same code was in this script too to show the run time but the steps and thinning are different from the default provided:
+
+```
+#------------------------------------------------------------------------------- 
+# Generate the MCMC chain:
+startTime = proc.time()
+mcmcCoda = genMCMC( data=myData , 
+                    xName=xName , yName=yName , sName=sName , wName=wName ,
+                    numSavedSteps=12000 , thinSteps=5 , saveName=fileNameRoot )
+stopTime = proc.time()
+duration = stopTime - startTime
+show(duration)
+# #------------------------------------------------------------------------------- 
+```
+
+The run time was 2604.31 seconds which is equivalent to 43.40517 minutes; this is almost 4 times longer than my JAGS run above. 
+
+```
+   user  system elapsed 
+1047.84    1.64 2604.31
+```
+
+Compared to the JAGS script, even though STAN took considerably longer, the ESS for for nu and sigma are greater yielding superior parameters. Comparatively, the beta and beta mu ESS values are fairly comparable though. It's also worth noting that STAN did this 12,000 steps and 5 thin steps while JAGS used 20,000 steps and 15 thin steps. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\ASTAN1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\ASTAN2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\ASTAN3.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\ASTAN4.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\ASTAN5.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\ASTAN6.png){}
+
+
+## (B)
+
+### JAGS
+
+Similar code to before except using a different file:
+
+```
+ myData = read.csv( file="HierLinRegressData.csv" )
+ xName = "X" ; yName = "Y" ; sName="Subj" ; wName=NULL
+ fileNameRoot = "HierLinRegressData-Quad-Jags-" 
+```
+
+Interestingly, JAGS seems to run pretty well on my computer while STAN has an extremely difficult time. Here, the run time was just under 3 minutes. 
+
+```
+   user  system elapsed 
+   6.01    1.18  171.39
+```
+
+Overall, the scripts seemed to function better for this data frame. The ESS for nu and sigma were considerably higher than previously observed in part A where, in this instance, the values are above 16,000. The beta mu ESS values for all 3 parameters are consistently higher too falling above 10,000 and the ESS for the beta parameters are all approximately 18,000. 
+
+From the footnote on pg. 504:
+
+```
+In JAGS, many runs take a long burn-in to converge, and even after that, most runs yield highly auto-
+correlated chains for the normality parameter. But all chains show similar smooth marginal distributions
+on the normality parameter, and all chains are well behaved on the other parameters. In Stan, burn-in is
+rapid, and the normality parameter is smoothly sampled, but most runs yield chains that get temporarily
+stuck and show unrepresentative bumps in the group-level means. Exercise 17.3 has you try this yourself.
+```
+
+This wasn't the case for me though and after reading through the answers JK himself didn't encounter an error for this question. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\JAGS1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\JAGS2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\JAGS3.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\JAGS4.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\JAGS5.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\JAGS6.png){}
+
+### STAN
+
+```
+#------------------------------------------------------------------------------- 
+# Generate the MCMC chain:
+startTime = proc.time()
+mcmcCoda = genMCMC( data=myData , 
+                    xName=xName , yName=yName , sName=sName , wName=wName ,
+                    numSavedSteps=12000 , thinSteps=5 , saveName=fileNameRoot )
+stopTime = proc.time()
+duration = stopTime - startTime
+show(duration)
+# #------------------------------------------------------------------------------- 
+```
+
+The run time was 1035.64 seconds, which is 17.26067 minutes; STAN was almost 6 times longer than JAGS for my computer. 
+
+```
+   user  system elapsed 
+ 359.18    1.14 1035.64
+```
+
+By comparing the identical graphs, the ESS appeared lower for all parameters. I reviewed the answers and it doesn't appear like there was something else to modify that I might have missed. It was mentioned in the answers that STAN encounters issues of getting stuck, these dark regions weren't as prevalent in my runs although I do see instances of where the posterior appears jagged. Overall, since the errors mentioned weren't produce and since JAGS had considerably lower run time, the JAGS approach seems superior in this instance compared to STAN. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\STAN1.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\STAN2.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\STAN3.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\STAN4.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\STAN5.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\STAN6.png){}
+
+# Question 4: Complete Example (MS 541 - FIREDAM)
+
+```{r}
+library(MYREAD)
+library(readxl)
+```
+
+```{r}
+fire <- myread("FIREDAM.xls")
+head(fire)
+```
+
+```
+source("Jags-Ymet-Xmet-Mrobust-Example.R")
+```
+
+
+```
+#------------------------------------------------------------------------------- 
+myData = read.csv("C:/Users/tcaal/Desktop/Bayesian/Module_8/FIREDAM.csv")
+xName = "DISTANCE" ; yName = "DAMAGE"
+fileNameRoot = "FIREDAM-Jags-Mrobust-"
+#............................................................................
+```
+
+### Summary Output:
+
+From the script mentioned above, the FIREDAM data set has point estimates for beta0, beta1, sigma, and nu of 10.33, 4.9, 2.51, and 35.6, respectively. The corresponding summary output is shown below which also includes the HDI interval for a 95% interval.
+
+From MS, the point estimates are: 10.277929, 4.919331, and 2.31635 for beta0, beta1, and sigma, respectively, which closely resemble (particularly in the case of beta0 and beta1) to the point estimates produced in JK's script. 
+
+```
+> show(summaryInfo)
+               Mean    Median      Mode     ESS HDImass    HDIlow   HDIhigh CompVal PcntGtCompVal ROPElow ROPEhigh PcntLtROPE PcntInROPE
+beta0     10.331346 10.342487 10.546259 20000.0    0.95 7.1635687 13.616141      NA            NA      NA       NA         NA         NA
+beta1      4.901168  4.901916  4.927285 20000.0    0.95 4.0262624  5.829646       0           100    -0.5      0.5          0          0
+sigma      2.509222  2.414538  2.256826 20000.0    0.95 1.5246998  3.678557      NA            NA      NA       NA         NA         NA
+nu        35.604233 26.862087 12.082995 20000.0    0.95 1.1516434 95.623831      NA            NA      NA       NA         NA         NA
+log10(nu)  1.401472  1.429140  1.449246 19423.5    0.95 0.6504034  2.109669      NA            NA      NA       NA         NA         NA
+          PcntGtROPE
+beta0             NA
+beta1            100
+sigma             NA
+nu                NA
+log10(nu)         NA
+```
+
+### Plots
+
+The corresponding plots are displayed for the previously mentioned parameters; the ESS are all extremely high with low autocorrelation, the iterations of parameter values are random and evenly distributed along with good density plots superimposed and relatively good shrink factors that approach 1.   
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q41.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q42.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q43.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q44.png){}
+
+# Question 5: Spruce
+
+### JAGS
+
+```{r}
+spruce <- myread("SPRUCE.xls")
+head(spruce)
+```
+
+First, and foremost, the spruce data set is well established as a 1st degree polynomial rather than a quadratic fit. With that being said, I am not completely sure if my approach below was correct but we'll see. 
+
+The hierQuad script requires a third column for the subject, since we weren't comparing different groups I treated all of the data as a single group (I did originally attempt treating each tree as a seperate group but you end up with 36 different betas and it doesn't provide a great model for interpretation). 
+
+```
+myData = read.csv(file = "C:/Users/tcaal/Desktop/Bayesian/Module_11/SPRUCE.csv")
+myData = myData |>
+  mutate(Tree = 1)
+yName = "Height" ; xName = "BHDiameter" ; sName = "Tree"; wName = NULL
+fileNameRoot = "SPRUCE-HierQuad-Jags-"
+```
+
+**Summary**
+
+The quadratic fit is not a comparable model to the conventional linear regression model shown at the end of this document and it also isn't comparable to the STAN script that follows but from the summary below, the point estimates for beta0, beta1, and beta2 are 0.642, 1.494, and -0.028, respectively. Sigma is 1.32 and nu is 30 as well. 
+
+```
+> show(summaryInfo)
+                     Mean      Median        Mode     ESS HDImass       HDIlow     HDIhigh CompVal PcntGtCompVal ROPElow ROPEhigh PcntLtROPE
+beta0        6.416054e-01  0.60847550  0.69222294 20000.0    0.95 -3.52661e+00   5.3168200      NA            NA      NA       NA         NA
+beta1        1.494684e+00  1.49729500  1.50399405 20000.0    0.95  1.00153e+00   1.9708100      NA            NA      NA       NA         NA
+beta2       -2.811977e-02 -0.02814700 -0.02808776 20000.0    0.95 -4.10575e-02  -0.0147315      NA            NA      NA       NA         NA
+beta0mu      1.749836e+01 15.69245000  5.44439450 20423.8    0.95 -7.46521e+02 800.2320000      NA            NA      NA       NA         NA
+beta1mu      2.733934e-02  0.10911600 -0.56756921 20427.7    0.95 -8.30268e+01  83.4208000      NA            NA      NA       NA         NA
+beta2mu      1.949589e-04 -0.00648286 -0.02484440 20000.0    0.95 -2.21953e+00   2.3297100      NA            NA      NA       NA         NA
+zbeta0       2.199073e-01  0.21945100  0.21129518 20000.0    0.95  3.49501e-02   0.4208380      NA            NA      NA       NA         NA
+zbeta1       7.933431e-01  0.79469650  0.80482451 20427.9    0.95  6.27037e-01   0.9633300      NA            NA      NA       NA         NA
+zbeta2      -2.249582e-01 -0.22517600 -0.22470207 20000.0    0.95 -3.28460e-01  -0.1178520      NA            NA      NA       NA         NA
+zbeta0mu     5.386933e-02  0.14633750  0.18956615 20000.0    0.95 -1.83905e+01  18.3331000      NA            NA      NA       NA         NA
+zbeta1mu     5.796604e-02  0.33849650  0.85925039 20000.0    0.95 -1.84327e+01  18.3128000      NA            NA      NA       NA         NA
+zbeta2mu     1.559583e-03 -0.05186285 -0.19875431 20000.0    0.95 -1.77563e+01  18.6377000      NA            NA      NA       NA         NA
+sigma        1.317775e+00  1.31009500  1.26652257 20427.9    0.95  8.96986e-01   1.7674000      NA            NA      NA       NA         NA
+nu           3.000221e+01 20.61715000  7.26338115 19570.5    0.95  1.33885e+00  88.2253000      NA            NA      NA       NA         NA
+zsigma       4.667819e-01  0.46406250  0.44862699 20427.9    0.95  3.17730e-01   0.6260500      NA            NA      NA       NA         NA
+zbeta0sigma  1.851903e+02 70.38080000 18.01997163 17019.4    0.95  5.72233e-03 759.2470000      NA            NA      NA       NA         NA
+zbeta1sigma  1.872709e+02 71.35700000 19.69060997 17416.2    0.95  3.50605e-03 768.6470000      NA            NA      NA       NA         NA
+zbeta2sigma  1.870973e+02 71.57250000 18.29876826 16583.6    0.95  2.68819e-03 772.1910000      NA            NA      NA       NA         NA
+```
+
+For all of the parameters, the ESS is rather high rendering a value of approximately 20,000. The autocorrelation and shrink factor is low although the density doesn't appear normal but rather skewed to one side and sharply pointed. 
+
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q51.png){}
+![](C:/Users\tcaal\Desktop\Bayesian\Module_11\Q52.png){}
+
+### STAN
+
+The point estimates for beta0, beta1, and sigma are 9.19, 0.48, and 1.73, respectively. The intervals are also displayed below in the summary output and the distribution is visualized in the plots. 
+
+```{r}
+library(brms)
+bso <- brm(formula = Height ~ BHDiameter, data = spruce)
+summary(bso)
+plot(bso)
+```
+
+```{r}
+spruce <- myread("SPRUCE.xls")
+ylm <- lm(Height ~ BHDiameter, spruce)
+summary(ylm)
+
+```
+
