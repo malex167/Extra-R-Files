@@ -1,0 +1,409 @@
+---
+title: "Final Exam"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document: 
+  toc: yes
+  toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(tidyverse)
+```
+
+
+# Question 1:
+
+## (a)
+
+```{r}
+k <- read.csv("C:/Users/tcaal/Desktop/R/4753/FINAL/KWHRS.csv")
+head(k , 6)
+```
+
+## (b)
+
+```{r}
+ylm <- lm(USAGE ~ SIZE, k)
+summary(ylm)
+coef <- summary(ylm)$coefficients
+coef
+```
+
+beta_0 = 903.0114685
+beta_1 = 0.3559405
+$$\hat{USAGE} = 903.0115 + 0.3559 SIZE$$
+## (c)
+
+sigma estimate = 155.3
+
+## (d)
+
+```{r}
+plot(ylm, which = 1)
+```
+
+## (e)
+
+The residuals and line of fit deviate significantly from 0, while the linear model does approximate 74.65% of the residuals (R^2), there is likely a better fit. 
+
+# Question 2:
+
+## (a)
+
+```{r}
+ylm2 <- lm(USAGE ~ SIZE + I(SIZE^2), k)
+summary(ylm2)
+```
+beta_0: -8.067e+02
+beta_1: 1.962e+00
+beta_2: -3.404e-04
+
+$$\hat{USAGE} = -0.08067 + 1.962 SIZE - 0.00034 SIZE^2$$
+## (b)
+
+```{r}
+plot(ylm2, which = 1)
+```
+
+## (c)
+
+```{r}
+predict(ylm2, newdata = data.frame(SIZE = 100), interval = "confidence", level = 0.90 )
+```
+
+## (d)
+
+```{r}
+predict(ylm2, newdata = data.frame(SIZE = 100), interval = "prediction", level = 0.95 )
+```
+
+## (e)
+
+```{r}
+sum <- summary(ylm)
+sum
+sum2 <- summary(ylm2)
+sum2
+```
+
+The linear fit contains an adjusted R^2 of  0.7465 while the quadratic contains an adjusted R^2 of 0.9735 clearly indicating that the quadratic fit represents the larger portion of the residuals of the data and is the better fit.
+
+# Question 3:
+
+## (a)
+
+```{r}
+ddt <- read.csv("C:/Users/tcaal/Desktop/R/4753/DDT.csv")
+head(ddt, 6)
+```
+
+## (b)
+
+```{r}
+plt <- ddt |>
+  filter(SPECIES != "SMBUFFALO") |>
+  ggplot(aes(x = SPECIES, y = WEIGHT, fill = SPECIES)) +
+  geom_boxplot()
+
+plt
+```
+
+## (c)
+
+```{r}
+df1 <- ddt |>
+  filter(SPECIES == "CCATFISH")
+df2 <- ddt |>
+  filter(SPECIES == "LMBASS")
+
+var.test(df1$WEIGHT, df2$WEIGHT)
+```
+The confidence interval contains the value of 1 so it is plausible that the variances are equal between the 2.
+
+```{r}
+t.test(df1$LENGTH, df2$LENGTH, conf.level = 0.95, var.equal = TRUE)
+```
+confidence interval of (15.41307, 20.96193)
+
+## (d)
+
+```{r}
+ddtz <- ddt |>
+  filter(SPECIES != "SMBUFFALO") |>
+  mutate(z = ((WEIGHT - mean(WEIGHT))/sd(WEIGHT))) |>
+  mutate(zpos = ifelse(abs(z) > 3, "out", ifelse(abs(z) >= 2 & abs(z) <= 3, "pos", "main line")))
+
+head(ddtz)
+tail(ddtz)
+```
+
+## (e)
+
+```{r}
+ddtz |>
+  ggplot(aes(x = SPECIES, y = z, fill = zpos)) +
+  geom_violin() +
+  ggtitle("WEIGHTS classified by z categories and SPECIES")
+```
+
+My violin plot ended up coming out slightly different than the example so I'm assuming there might be some issue with the calculation that I used, I don't get the error "Warning: Groups with fewer than two data points have been dropped" since the possible outliers for LMBASS have 2 data points and are being displayed accordingly.
+
+# Question 4:
+
+## (a)
+
+```{r}
+ddt |>
+  ggplot(aes(x = RIVER, y = DDT)) +
+  geom_point(color = 'red')
+```
+
+## (b)
+
+```{r}
+boxplot(ddt$DDT, ylab = "DDT", main = "DDT in all fish")
+```
+
+## (c)
+
+```{r}
+bout <- boxplot(ddt$DDT, range = 3, plot = FALSE)$out
+out <- ddt |>
+  filter(is.element(ddt$DDT, bout) == TRUE)
+out
+```
+
+## (d)
+
+```{r}
+ddt |>
+  filter(is.element(ddt$DDT, bout) == FALSE) |>
+  ggplot(aes(x = RIVER, y = DDT, fill = SPECIES)) +
+  geom_boxplot()
+```
+
+## (e)
+
+```{r}
+head(ddt)
+```
+Qualitative: RIVER & SPECIES
+
+# Question 5:
+
+The main panel didn't have the click="plot_click" portion added and the server didn't have a section to observe the event of the clicker working to feed into the output text.
+
+```{r, eval = FALSE}
+library(shiny)
+library(ggplot2)
+library(dplyr)
+
+ddt <- read.csv("C:/Users/tcaal/Desktop/R/4753/DDT.csv")
+
+ui <- fluidPage(
+  
+  # Application title
+  titlePanel("DDT plots"),
+  
+  
+  sidebarLayout(
+    sidebarPanel(
+      numericInput(inputId = "delete",label = "Data row to remove (index):",value = NA,min = 0,max = 144,step = 1)
+    ),
+    
+    
+    mainPanel(
+      plotOutput("DDTPlot", click = "plot_click"),
+      
+      verbatimTextOutput(outputId = "table")
+    )
+  )
+)
+
+
+server <- function(input, output) {
+  
+  ddtdrop <- reactive(input$delete)
+  
+  observeEvent(input$plot_click, {
+    output$table <- renderPrint({
+      req(input$plot_click)
+      y <- input$plot_click$y
+      cat("[", "LENGTH = ",y, "]", sep = "")
+    })
+  })
+  
+  output$DDTPlot <- renderPlot({
+    
+    req(input$delete)
+    
+    df <- if(ddtdrop() == 0) {
+      ddt} else(ddt[-ddtdrop(),])
+    
+    ggplot(df, aes(x = SPECIES, y = LENGTH)) +
+      geom_violin(aes(fill = SPECIES)) +
+      geom_point(bg = "Black", pch = 21, cex = 1.2) +
+      labs(title = "Violin drop row and clickable points")
+    
+  })
+  
+  
+  output$table <- renderPrint({
+    req(input$plot_click)
+    y <- input$plot_click$y
+    cat("[", "LENGTH = ",y, "]", sep = "")
+  })
+}
+
+# Run the application 
+shinyApp(ui = ui, server = server)
+
+```
+
+![](C:/Users/tcaal/Desktop/R/4753/FINAL/Q5shiny.png){width=150%}
+
+# Question 6:
+
+To fix this you either need to add the imported package "grDevices" and include the specific function used (rgb) within the roxygen skeleton or you need to directly call the function from the grDevices package as grDevices::rgb as shown below.
+
+## (a)
+
+```{r, eval = FALSE}
+#' My first function
+#'
+#' @param x A quantitative vector
+#'
+#' @return A list of components, x and y with a plot of y versus x
+#' @export
+#' @importFrom grDevices rgb
+#'
+#' @examples
+#' myfun(1:10)
+myfun <- function(x){
+  y <-x^2 + 20
+
+  plot(x,y, col = rgb(0,0,0.5))
+
+list(x = x, y = y)
+}
+```
+
+## (b)
+
+```{r, eval = FALSE}
+#' My first function
+#'
+#' @param x A quantitative vector
+#'
+#' @return A list of components, x and y with a plot of y versus x
+#' @export
+#'
+#' @examples
+#' myfun(1:10)
+myfun <- function(x){
+  y <-x^2 + 20
+
+  plot(x,y, col = grDevices::rgb(0,0,0.5))
+
+list(x = x, y = y)
+}
+```
+
+# Question 7:
+
+## (a)
+
+```{r}
+sens <- read.csv("C:/Users/tcaal/Desktop/R/4753/FINAL/SENSOR.csv")
+sens
+boxplot(ROTERR ~ INTRINSICS, data = sens[-1,])
+```
+
+## (b)
+
+```{r}
+sensnew <- sens[-1, ]
+sensnew
+```
+
+```{r}
+d1 <- sensnew |>
+  filter(INTRINSICS == "Yes")
+d2 <- sensnew |>
+  filter(INTRINSICS == "No")
+```
+
+
+```{r}
+t.test(d1$ROTERR, d2$ROTERR, conf.level = 0.9, paired = TRUE)
+t.test(d1$TRANERR, d2$TRANERR, conf.level = 0.9, paired = TRUE)
+```
+
+
+# Question 8:
+
+```{r}
+set.seed(33)
+y <- rchisq(50, df = 5)
+hist(y)
+```
+
+## (a)
+
+## (b)
+
+```{r}
+y <- rchisq(50, df = 5)
+
+boot <- function(x){
+  xx <- sample(x, length(x), replace = TRUE)
+  mean(xx)
+}
+
+alpha <- 0.05
+stat <- replicate(10000, boot(x = y))
+
+quantile(stat, c(alpha/2, 1-alpha/2))
+```
+
+
+# Question 9:
+
+## (a)
+
+```{r}
+mtbe <- read.csv("C:/Users/tcaal/Desktop/R/4753/FINAL/MTBE.csv")
+head(mtbe, 6)
+```
+
+
+```{r}
+tab <- with(mtbe, table(MTBE.Detect, WellClass ))
+addmargins(tab)
+
+mydiffp <- function(p1,p2,n1,n2,alpha){
+  z <- qnorm(1- alpha/2,0,1)
+  q1 <- 1-p1
+  q2 <- 1-p2
+  mp <- c(-1,1)
+  p1 - p2 + mp*z*sqrt(p1*q1/n1 + p2*q2/n2)
+}
+
+mydiffp(p1 = 48/120,p2 = 22/103, n1 = 120, n2 = 103, alpha = 0.05)
+```
+
+# Question 10:
+
+## (a)
+
+A pivotal statistic is a function of the data and the parameter of interest.
+
+## (b)
+
+![](C:/Users/tcaal/Downloads/20240816_112158.jpg){width=150%}

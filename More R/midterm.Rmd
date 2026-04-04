@@ -1,0 +1,195 @@
+---
+title: "Midterm"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(tidyverse)
+library(readxl)
+```
+
+# Q1
+
+## a & b
+
+```{r}
+ddt <- read_xls("C:/Users/tcaal/Desktop/R/DDT.xls")
+head(ddt, 3)
+```
+
+## c
+
+```{r}
+new <- ddt |>
+  mutate(z = (LENGTH - mean(LENGTH))/sd(LENGTH)) |>
+  filter(abs(z) > 2 & abs(z) < 3)
+new$LENGTH
+```
+
+## d
+
+```{r}
+b3 <- boxplot(ddt$LENGTH, range = 3)$out
+b15 <- boxplot(ddt$LENGTH, range = 1.5)$out
+setdiff(b15, b3)
+```
+
+## e
+
+```{r}
+ddt |>
+  ggplot(aes(x = SPECIES, y = LENGTH, fill = RIVER)) +
+  geom_boxplot() +
+  ggtitle("Alex Force")
+```
+
+# Q2
+
+## a
+
+Objective function:
+
+1-gamma-pnorm(N + 0.5, np, (np(1-np))^(1/2))
+
+## b
+
+```{r}
+
+fn <- function(n) {
+  np <- n * 0.96
+  abs(1 - 0.22 - pnorm(250.5, n*0.96, sqrt(np * (1 - np))))
+}
+```
+
+```{r}
+#plot(fn(250:280), type = 'l')
+```
+
+*I am unsure why the above code isn't functioning properly, it appears to have issues with the sqrt in the pnorm function.
+
+## c
+
+```{r}
+optimise(fn, c(250, 280))
+```
+
+* I also had similar issues here but I am fairly certain this is how you would use the optimise function on fn.
+
+## d
+
+```{r}
+f <- function(n) {
+  1 - 0.22 - pnorm(250.5, n * 0.96, sqrt(n * 0.96 * (1 - n - 0.96)))
+}
+#uniroot(f, interval(250, 280))
+```
+
+* Again, like the other questions, my function seems to have issues but I believe you would use something like this. uniroot requires that you have a function that isn't based on the absolute value of the objective function.
+
+
+# Q3
+
+```{r}
+mo <- read_xls("C:/Users/tcaal/Desktop/R/4753/MOAGUN.xls")
+```
+
+## a
+
+```{r}
+n <- mo |>
+  relocate(HorizS1, .before = HorizS2)
+n
+```
+
+## b
+
+```{r}
+s <- apply(n, 2, sd)
+range <- apply(n, 2, IQR)
+range/s
+```
+
+All 3 of the columns corresponding to standard deviations is within the range of 1.3 to 1.4 when dividing IQR by s confirming normality in each column.
+
+## c
+
+```{r}
+m1 <- mean(n$HorizS1)
+m2 <- mean(n$HorizS2)
+m3 <- mean(n$HorizS4)
+
+pnorm(6, m1, 1) - pnorm(4, m1, 1)
+pnorm(6, m2, 2) - pnorm(4, m2, 2)
+pnorm(6, m3, 4) - pnorm(4, m3, 4)
+```
+
+## d
+
+According to Chebyshev's rule, at least 75% of the data will be within 2 standard deviations of the mean. 
+
+## e
+
+```{r}
+s <- sd(n$HorizS4)
+m <- mean(n$HorizS4)
+t <- length(n$HorizS4)
+n |>
+  filter(HorizS4 < (2*s + m) & HorizS4 > (2 *s - m)) |>
+  summarise(p = (length(HorizS4))/t)
+
+
+```
+
+75.6% of the data is within 2 standard deviations of the mean, the empirical rule states that it should be 95% of the data but this isn't correct in this case. Instead, this is in line with Chebyshev's rule. 
+
+# Q4
+
+# a
+
+The data set isn't tidy because each column is broken up with corresponding values, this can be corrected by using pivot longer so that the 3 columns come together and you would end up with a column for Horiz and a column for the corresponding values.
+
+```{r}
+p <- n |>
+  pivot_longer(col = starts_with("HorizS"),
+               names_to = "Horiz",
+               values_drop_na = TRUE)
+
+head(p, 6)
+```
+
+## c
+
+```{r}
+p |>
+  ggplot(aes(x = value, fill = Horiz)) +
+  geom_histogram(bin = 35) +
+  facet_wrap(~Horiz) +
+  ggtitle("Alex Force")
+```
+
+# Q5
+
+## a
+
+Plotoutput is paired with the plot function which is plotting mtcars weight and mpg.
+
+## b
+
+The tableoutput is paired with the click function.
+
+## c
+
+Nearpoints requires a user to click somewhere on the existing plot near a point. 
+
+## d
+
+TRUE

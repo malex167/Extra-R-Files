@@ -1,0 +1,364 @@
+---
+title: "Lab 12"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+library(tidyverse)
+```
+
+
+# Task 1
+
+## (a)
+
+$$f(y)=\frac{1}{\sqrt{2 \pi}}e^{-(y-\mu)^2/2}$$
+$$L(\mu)=\sum(f(y_i))=\sum_{i=1}^n(\frac{1}{\sqrt{2 \pi}}e^{-(y-\mu)^2/2})=(\frac{1}{\sqrt{2 \pi}})^ne^{-\sum_{i=1}^n(y_i-\mu)^2/2}$$
+
+## (b)
+
+$$H_0: \mu = 0$$
+$$H_1: \mu > 0$$
+$$\lambda = \frac{L(0)}{L(\mu)} = \frac{L(0)}{L(\bar y)}$$
+$$L(0)=(\frac{1}{\sqrt{2 \pi}})^ne^{-\sum_{i=1}^n(0-\mu)^2/2}=(\frac{1}{\sqrt{2 \pi}})^ne^{-\sum_{i=1}^n\mu^2/2}$$
+$$L(\bar y)=(\frac{1}{\sqrt{2 \pi}})^ne^{-\sum_{i=1}^n(\bar y-\mu)^2/2}=(\frac{1}{\sqrt{2 \pi}})^n$$
+Where:
+$$\bar y = \mu$$
+$$\lambda=\frac{(\frac{1}{\sqrt{2 \pi}})^ne^{-\sum_{i=1}^n\mu^2/2}}{(\frac{1}{\sqrt{2 \pi}})^n}=e^{-n (\bar y)^2/2}$$
+
+## (c)
+
+$$P(\bar y \ge \bar y_\alpha)=\alpha$$
+$$P(\lambda \le \lambda_\alpha)=\alpha$$
+$$P(\lambda \le \lambda_\alpha) = P(\bar y \ge \bar y_\alpha)$$
+$$\lambda \le \lambda_\alpha = \bar y \ge \bar y_\alpha$$
+
+## (d)
+
+$$\lambda = e^{-n (\bar y)^2/2}$$
+$$ln(\lambda_{\alpha}) = \frac{-n(\bar y)^2}{2}$$
+$$\frac{2ln(\lambda_{\alpha})}{-n}=(\bar y)^2$$
+$$\bar y = \sqrt{\frac{-2ln(\lambda_{\alpha})}{n}}$$
+
+# Task 2
+
+```{r}
+mylambda <- function(iter, y, alpha = 0.05) {
+  
+  logl <- function(y) {
+    n <- length(y)
+    -n*(mean(y)^2)/2
+  }
+  
+  n <- length(y)
+  sam <- sample(x = y, size = n*iter, replace = TRUE)
+  mat <- matrix(sam, nrow = n, ncol = iter)
+  
+  xstat1 <- apply(X = mat, 2, FUN = "logl")
+  h1 <- hist(xstat1, plot = FALSE)
+  r1 <- h1$density/max(h1$density)
+  
+  xstat2 <- apply(X = mat, 2, FUN = "mean")
+  h2 <- hist(xstat2, plot = FALSE)
+  r2 <- h2$density/max(h2$density)
+  
+  loglambdacut <- quantile(xstat1,alpha)
+  ybarcut <- quantile(xstat2, 1 - alpha)
+  ybarestimate <- sqrt(-2 * loglambdacut/n)
+  hist(xstat1, 
+       freq = FALSE, 
+       col = rgb(r1, r1^2, 0),
+       xlab = "log(lambda)",
+       main = "Distribution of log(lambda)")
+  abline(v = loglambdacut, lwd = 2, col = 'blue')
+  
+    hist(xstat2, 
+       freq = FALSE, 
+       col = rgb(r2, r2^2, 0),
+       xlab = "Ybar",
+       main = "Distribution of Ybar")
+    abline(v = ybarcut, lwd = 2, col = 'blue')
+  
+  list(xstat1 = xstat1, xstat2 = xstat2, sam = sam, mat = mat, loglambdacut = loglambdacut, ybarcut = ybarcut, ybarestimate = ybarestimate)
+}
+```
+
+```{r}
+y <- c(4.5052, 5.4089, 4.8848, 5.0478, 6.9697, 4.4436, 3.8956, 5.9755, 4.6879, 6.1052)
+
+l <- mylambda(iter = 10000,y = y,alpha = 0.05)
+```
+
+# Task 3
+
+```{r, eval = FALSE}
+library(shiny)
+library(dplyr)
+
+mylambda1 <- function(iter, alpha = 0.05) {
+  y <- c(4.5052, 5.4089, 4.8848, 5.0478, 6.9697, 4.4436, 3.8956, 5.9755, 4.6879, 6.1052)
+  
+  logl <- function(y) {
+    n <- length(y)
+    -n*(mean(y)^2)/2
+  }
+  
+  n <- length(y)
+  sam <- sample(x = y, size = n*iter, replace = TRUE)
+  mat <- matrix(sam, nrow = n, ncol = iter)
+  
+  xstat1 <- apply(X = mat, 2, FUN = "logl")
+  h1 <- hist(xstat1, plot = FALSE)
+  r1 <- h1$density/max(h1$density)
+  
+  loglambdacut <- quantile(xstat1,alpha)
+  
+  plt1 <- hist(xstat1, 
+       freq = FALSE, 
+       col = rgb(r1, r1^2, 0),
+       xlab = "log(lambda)",
+       main = "Distribution of log(lambda)")
+  abline(v = loglambdacut, lwd = 2, col = 'blue')
+  
+  list(xstat1 = xstat1, sam = sam, mat = mat, loglambdacut = loglambdacut, plt1 = plt1)
+}
+
+mylambda2 <- function(iter, alpha = 0.05) {
+  y <- c(4.5052, 5.4089, 4.8848, 5.0478, 6.9697, 4.4436, 3.8956, 5.9755, 4.6879, 6.1052)
+  
+  logl <- function(y) {
+    n <- length(y)
+    -n*(mean(y)^2)/2
+  }
+  
+  n <- length(y)
+  sam <- sample(x = y, size = n*iter, replace = TRUE)
+  mat <- matrix(sam, nrow = n, ncol = iter)
+  
+  xstat2 <- apply(X = mat, 2, FUN = "mean")
+  h2 <- hist(xstat2, plot = FALSE)
+  r2 <- h2$density/max(h2$density)
+  
+  loglambdacut <- quantile(xstat1,alpha)
+  ybarcut <- quantile(xstat2, 1 - alpha)
+  ybarestimate <- sqrt(-2 * loglambdacut/n)
+  
+  plt2 <- hist(xstat2, 
+               freq = FALSE, 
+               col = rgb(r2, r2^2, 0),
+               xlab = "Ybar",
+               main = "Distribution of Ybar")
+  abline(v = ybarcut, lwd = 2, col = 'blue')
+  
+  list(xstat2 = xstat2, sam = sam, mat = mat, loglambdacut = loglambdacut, ybarcut = ybarcut, ybarestimate = ybarestimate, plt2 = plt2)
+}
+
+ui <- fluidPage(
+  
+  titlePanel("Hypothesis Testing: Normal Distribution"),
+  
+  sidebarLayout(
+    sidebarPanel(
+      sliderInput("iter",
+                  "Number of iterations:",
+                  min = 0,
+                  max = 25000,
+                  value = 1000,
+                  step = 1),
+      
+      sliderInput("alpha", 
+                  "Alpha value:",
+                  min = 0,
+                  max = 1,
+                  value = 0.02, 
+                  step = 0.01)
+    ),
+    
+    mainPanel(
+      plotOutput("hist1"),
+      plotOutput("hist2")
+    )
+  )
+)
+
+server <- function(input, output) {
+  
+  alpha <- reactive(input$alpha)
+  iter <- reactive(input$iter)
+  
+  p1 <- reactive({
+    mylambda1(alpha = alpha(),
+             iter = iter())
+  })
+  
+  p2 <- reactive({
+    mylambda2(alpha = alpha(),
+             iter = iter())
+  })
+  
+  output$hist1 <- renderPlot({
+    
+    p1()$plt1
+    
+  })
+  
+  output$hist2 <- renderPlot({
+    
+    p2()$plt2
+    
+  })
+}
+
+shinyApp(ui = ui, server = server)
+
+```
+
+
+![](C:/Users/tcaal/Desktop/R/4753/Module 12/shinyapp.png)
+
+# Task 4
+
+## (a)
+
+$$Z_{\alpha/2} + Z_\beta=\frac{\delta \sqrt{n}}{\sigma}$$
+$$Z_\beta=pnorm(Z_\beta, 0, 1) = pnorm(\frac{\delta \sqrt{n}}{\sigma} - Z_{\alpha/2}, 0, 1)$$
+$$H_1: \mu = \mu_0 + \delta$$
+$$H_1: 12 = 10 + \delta, \delta = 2$$
+
+Since Yi is distributed normally with a standard deviation of 2:
+
+$$Z_\beta = pnorm(\frac{2 \sqrt{n}}{2} - Z_{\alpha/2}, 0, 1)=pnorm(\sqrt{n} - qnorm(1-alpha/2, 0 , 1), mean = 0,sd = 1)$$
+
+## (b)
+
+```{r}
+n <- 10
+alpha <- 0.05
+pnorm(q = sqrt(n)-qnorm(1-alpha/2, 0 , 1), mean = 0,sd = 1)
+```
+
+```{r}
+mypower <- function(n, delta, sigma, alpha) {
+  n <- 1:n
+  zb <- delta * sqrt(n)/sigma
+  Power <- pnorm(zb - qnorm(1 - alpha/2, 0, 1), mean = 0, sd = 1)
+  plot(Power, 
+       type = "l", 
+       xlab = "n", 
+       main = paste0("Power Calculation: Delta = ",delta, " Sigma = ", sigma, " Alpha = ", alpha, " n = ", length(n)))
+  list(power = Power[length(n)], n = length(n), delta = delta, alpha = alpha, beta = 1 - Power[length(n)])
+}
+```
+
+
+```{r}
+mypower(n = 10,
+        delta = 2,
+        sigma = 2,
+        alpha = 0.05)
+
+mypower(n = 30,
+        delta = 2,
+        sigma = 2,
+        alpha = 0.05)
+```
+
+# Task 5
+
+```{r, eval = FALSE}
+library(dplyr)
+library(shiny)
+
+mypower <- function(n, delta, sigma, alpha) {
+  n <- 1:n
+  zb <- delta * sqrt(n)/sigma
+  Power <- pnorm(zb - qnorm(1 - alpha/2, 0, 1), mean = 0, sd = 1)
+  plot(Power, 
+       type = "l", 
+       xlab = "n", 
+       main = paste0("Power Calculation: Delta = ",delta, " Sigma = ", sigma, " Alpha = ", alpha, " n = ", length(n)))
+  list(power = Power[length(n)], n = length(n), delta = delta, alpha = alpha, beta = 1 - Power[length(n)])
+}
+
+ui <- fluidPage(
+  
+  titlePanel("Calculating Power:"),
+  
+  sidebarLayout(
+    sidebarPanel(
+      sliderInput("n",
+                  "Sample Length:",
+                  min = 0,
+                  max = 50,
+                  value = 10,
+                  step = 1),
+      
+      sliderInput("alpha", 
+                  "Alpha value:",
+                  min = 0,
+                  max = 1,
+                  value = 0.02, 
+                  step = 0.01),
+      
+      sliderInput("delta",
+                  "Delta Value:",
+                  min = 0,
+                  max = 25,
+                  value = 2,
+                  step = 1),
+      
+      sliderInput("sigma",
+                  "Standard Deviation:",
+                  min = 0,
+                  max = 25,
+                  value = 2,
+                  step = 1)
+    ),
+    
+    mainPanel(
+      plotOutput("hist", click = "plot_click"),
+      textOutput("power")
+    )
+  )
+)
+
+server <- function(input, output) {
+  
+  alpha <- reactive(input$alpha)
+  n <- reactive(input$n)
+  delta <- reactive(input$delta)
+  sigma <- reactive(input$sigma)
+  
+  p <- reactive({
+    mypower(alpha = alpha(),
+            n = n(),
+            delta = delta(),
+            sigma = sigma())
+  })
+  
+  observeEvent(input$plot_click, {
+    output$power <- renderText({
+      c("Power Value:", round(input$plot_click$y, 4))
+    })
+  })
+  
+  output$hist <- renderPlot({
+    p()
+  })
+}
+
+shinyApp(ui = ui, server = server)
+```
+
+
+![](C:/Users/tcaal/Desktop/R/4753/Module 12/shinyapp2.png)

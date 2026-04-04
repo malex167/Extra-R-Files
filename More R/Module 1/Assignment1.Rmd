@@ -1,0 +1,89 @@
+---
+title: 'Lab 1: Foundations'
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Question 1:
+
+## part a
+
+```{r}
+library(tidyverse)
+library(palmerpenguins)
+palmerpenguins::penguins
+glimpse(penguins)
+```
+
+## part b
+
+There are 8 column variables: species, island, bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, sex, and year. 
+
+## part c
+
+Species is qualitative, non numeric in nature.
+
+## part d
+
+344 rows indicates that there are 344 penguins in total.
+
+## part e
+
+```{r}
+penguins |> filter(species == "Adelie") |>
+ggplot(aes(x = bill_depth_mm, y = bill_length_mm)) +
+geom_point() + ggtitle("Alex Force") +
+facet_wrap(~island)
+```
+
+# Question 2:
+
+```{r}
+z <- penguins |> 
+  mutate(zscale = scale(bill_length_mm)[,1]) |>
+  mutate(zclass = if_else(abs(zscale) < 2,"Main Line", "Possible Outlier")) |>
+  drop_na()
+z |>
+   ggplot(aes(x = bill_depth_mm, y = bill_length_mm, color = zclass)) +
+   geom_point() +
+   ggtitle("Alex Force") 
+```
+
+# Question 3:
+
+```{r}
+penguins |>
+  filter(bill_depth_mm > 17) |>
+  ggplot(aes(x = species, y = bill_depth_mm, fill = species)) +
+  geom_boxplot(outlier.color = "Black") +
+  facet_wrap(~island) +
+  ggtitle("Alex Force")
+```
+
+# Question 4:
+
+```{r}
+penguins |>
+  group_by(species) |>
+  summarise(n = n(), meanD = mean(bill_depth_mm, na.rm = TRUE), sdD = sd(bill_depth_mm, na.rm = TRUE))
+```
+
+# Question 5:
+
+```{r}
+penguins |>
+  drop_na() |>
+  ggplot(aes(x = sex, y = bill_depth_mm, fill = sex)) +
+  geom_violin() +
+  facet_wrap(species ~ island) +
+  ggtitle("Alex Force")
+```
+

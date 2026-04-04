@@ -1,0 +1,153 @@
+---
+title: "Quiz 10"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readxl)
+library(tidyverse)
+```
+
+# Bootstrap Example
+
+```{r}
+ddt <- read_xls("C:/Users/tcaal/Desktop/R/DDT.xls")
+
+df <- ddt %>% filter(SPECIES == "LMBASS") 
+df$LENGTH
+f <- function(x) {
+ ybar <- sample(x = x,size = length(x), replace = TRUE)
+ ybar
+}
+
+v <- replicate(10000, f(df$LENGTH))
+
+quantile(x = v, c(0.05/2, 1-0.05/2))
+```
+
+# uCCATFISH - uLMBASS
+
+```{r}
+df1 <- ddt |>
+  filter(SPECIES == "CCATFISH")
+
+df2 <- ddt |>
+  filter(SPECIES == "LMBASS")
+
+t.test(df1$LENGTH, df2$LENGTH, var.equal = TRUE)
+var.test(df1$LENGTH, df2$LENGTH)$conf.int
+```
+
+# One-Sample point and interval estimate Formulae
+
+```{r}
+b <- ddt |>
+  filter(SPECIES == "LMBASS")
+
+mymusig <- function(y, alpha){
+   n <- length(y)
+   ybar <- mean(y)
+   z <- qnorm(1-alpha/2)
+   t <- qt(1-alpha/2, n-1)
+   mp <- c(-1,1)
+   
+   if(n >=30){
+     ci <- ybar + mp * z * sqrt(var(y)/n)
+   }
+  else({
+     ci <- ybar + mp * t * sqrt(var(y)/n)
+})
+
+ci2 <- c(NA,NA)
+ci2[1] <- (n-1)*var(y)/qchisq(1-alpha/2, n-1)
+ci2[2] <- (n-1)*var(y)/qchisq(alpha/2, n-1)
+
+list(muest = ybar,cimu = ci, civar = ci2)
+}
+
+out <- mymusig(b$WEIGHT, alpha = 0.03)
+out$muest^2/out$civar[1]
+```
+
+# One-Sample P value for Binom
+
+```{r}
+myp <- function(y,n,alpha){ # y nu of sucesses, n = number of fish
+  phat <- y/n
+  mp <- c(-1,1)
+  z <- qnorm(1-alpha/2, 0 , 1)
+  if(n*phat >= 4 & n*(1-phat) >= 4){
+   ci <- phat + mp * z * sqrt((phat * (1 - phat))/n)
+  }
+  else({
+    stop("n is not sufficiently big enough!!")
+  })
+  list(phat = phat, ci = ci)
+}
+
+table(ddt$SPECIES)
+
+myp(36, 144, 0.05)
+```
+
+# mu1 - mu2 Formulae
+
+```{r}
+df2 <- ddt %>% filter(SPECIES == "LMBASS" | SPECIES == "SMBUFFALO")
+Lsmb <- df2 %>% filter(SPECIES == "SMBUFFALO")
+Llmb <- df2 %>% filter(SPECIES == "LMBASS")
+df2 %>% group_by(SPECIES) %>% summarise(mean = mean(df2$WEIGHT), n = n())
+
+mydiffmu <- function(y1,y2, alpha){
+  n1 <- length(y1)
+  n2 <- length(y2)
+  z <- qnorm(1-alpha/2, 0, 1)
+  mp <- c(-1,1)
+  if(n1 >= 30 & n2 >= 30) { 
+    
+   ci <-  mean(y1) - mean(y2) + mp * z * sqrt(var(y1)/n1 + var(y2)/n2)
+  
+  } 
+  else({
+    ci <- t.test(y1,y2, var.equal = TRUE, conf.level = 1-alpha)$conf.int
+  })
+  ci
+}
+
+mydiffmu(y1 = Lsmb$LENGTH, y2 = Llmb$LENGTH, alpha = 0.02)
+```
+
+# Two-Sampled Matched Pairs
+
+```{r}
+shal <- read_xls("C:/Users/tcaal/Desktop/R/4753/Module 10/SHALLOW.XLS")
+
+mymud <- function(y1,y2, alpha){
+  d <- y1 - y2
+  n <- length(d)
+  z <- qnorm(1-alpha/2,0, 1)
+  t <- qt(1-alpha/2, n-1)
+  mp <- c(-1,1)
+  
+  if(n >=30){
+    ci <- mean(d) + mp * z * sqrt(var(d)/n)
+  }
+  else({
+    ci <- mean(d) + mp * t * sqrt(var(d)/n)
+  })
+  ci
+}
+
+mymud(shal$Actual,shal$Predict, alpha = 0.08)
+```
+
+

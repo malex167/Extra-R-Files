@@ -1,0 +1,94 @@
+---
+title: "Midterm Review"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readxl)
+library(tidyverse)
+```
+
+
+# Finding probability example
+
+Continuous distribution where Y ~ N(mu = 10, sigma = 5)
+
+P(8 < Y <= 12)
+
+```{r}
+pnorm(12, 10, 5) - pnorm(7, 10, 5)
+```
+
+# w-F Theory/ r-stem functions
+
+Initially create a random sample where w <- runif(100, 0 ,1) and then you set it equal to F(y), where w = F(y), to solve for F(y).
+
+This example is similar to lab 9
+
+```{r}
+rmygamma <- function(n, a,b) qgamma(runif(1000), a, b)
+d <- rmygamma(1000, 3,5)
+hist(d, freq = FALSE)
+curve(dgamma(x,3,5), add = TRUE)
+```
+
+# Random sample of w-F
+
+Draw a random sample of n = 5 using w-F theorem when alpha = 2 and beta = 1:
+
+Here we have f(y) = beta(a, b), find the cumulative distribution using integration from lower limit up to variable and solve. Then, set w = F(y) and solve for y. If you can't solve for something simple like a gamma or beta function then instead use the F(y) - w = 0 and uniroot to solve. Or, use abs(f(y)) with optimize. 
+
+# Boxplots and Z score
+
+example using ddt:
+
+```{r}
+ddt <- read_xls("C:/Users/tcaal/Desktop/R/DDT.xls")
+b3 <- boxplot(ddt$DDT, range = 3)$out # this will find all outliers
+b15 <- boxplot(ddt$DDT, range = 1.5)$out # finds possible outliers and real outliers
+setdiff(b15, b3) #This will take out all the outliers found in b3 from b15 to leave only possible outliers
+
+#Finding Z values
+new <- ddt |>
+  mutate(z = (DDT - mean(DDT))/sd(DDT)) |>
+  filter(abs(z) > 2)
+new$DDT
+```
+
+# apply() function
+
+The function is structured as follows:
+apply(data set (like a matrix), specific location to apply function(1 is everything, 2 is by column), the function)
+
+```{r}
+t <- rnorm(100, 10, 5)
+mat <- matrix(t, nrow = 5, ncol = 20)
+apply(mat, 2, mean)
+```
+
+# Pivot longer 
+
+
+The function is essentially elongating a table where we select something to act upon, like columns that start with sem, and then we rename them semester and drop NAs and return the corresponding values. 
+
+```{r}
+p <- read.csv("C:/Users/tcaal/Desktop/R/4753/Module 1/pivLong.csv")
+
+p |>
+  pivot_longer(
+    cols = starts_with("sem"),
+    names_to = "Semester",
+    values_drop_na = TRUE)
+```
+
+
+

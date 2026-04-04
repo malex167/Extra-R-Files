@@ -1,0 +1,236 @@
+---
+title: "Project2"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Project2}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(MATH4753GALEXFORCEPROJECT2)
+```
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(s20x)
+```
+
+# Task 1
+
+```{r}
+dowse <- read.csv("C:/Users/tcaal/Desktop/R/4753/Module 14/DOWSING.csv")
+tail(dowse, 4)
+```
+
+# Task 2
+
+```{r, fig.height=4, fig.width=5}
+plt <- dowse |>
+  ggplot(aes(x = GUESS, y = PIPE)) +
+  geom_point(col = 'blue') +
+  geom_smooth(method = 'lm', formula = 'y ~ x')
+  ggtitle("Alex Force's PIPE ~ GUESS: lm Method")
+  
+ylm <- lm(formula = PIPE ~ GUESS, data = dowse)
+summary(ylm)
+plt
+```
+
+$$\begin{align}
+\hat{PIPE} & = \beta_0 + \beta_1 \space GUESS \\
+& =30.0737 + 0.3079\space GUESS
+\end{align}$$
+
+# Task 3
+
+## (a)
+
+```{r, fig.height=4, fig.width=5}
+dowse_ri <- dowse |>
+  mutate(r_i = residuals(ylm), yhat = 30.0737 + 0.3079 * GUESS)
+
+plt2 <- dowse_ri |>
+  ggplot(aes(x = yhat, y = r_i)) +
+  geom_point(col = 'blue') +
+  geom_smooth(method = 'loess', formula = 'y ~ x') +
+  ggtitle("Alex Force's y hat to residuals Plot")
+
+plt2
+```
+
+## (b)
+
+```{r, fig.height=4, fig.width=5}
+s20x::normcheck(ylm, shapiro.wilk = TRUE)
+```
+
+## (c)
+
+Visually, the residuals of the linear model for PIPE ~ GUESS are normally distributed as shown in the figure on the right. Statistically, the p value from the Shapiro-Wilk test is far greater than any alpha value typically analyzed indicating an acceptance of the null hypothesis where the data is in fact normal. From the W statistic, the value of 0.9869 only deviates slightly from normal where a value of 1 would be an exact linear fit. 
+
+# Task 4
+
+```{r, fig.height=4, fig.width=5}
+SLR <- function(x, alpha, f) {
+  s <- summary(x)
+  ssq <- sum(x$residuals^2)/x$df.residual
+  cilim <- qchisq(c(1-alpha/2, alpha/2), x$df.residual)
+  cisigma2 <- ssq*((x$df.residual)/cilim)
+  pm <- c(-1, 1)
+  talpha2 <- qt(1-alpha/2, x$df.residual)
+  cib0 <- x$coefficients[1] + pm * talpha2 * s$coefficients[3]
+  cib1 <- x$coefficients[2] + pm * talpha2 * s$coefficients[4]
+  cib <- rbind(cib0, cib1)
+  colnames(cib) <-  c(alpha/2, 1 - alpha/2)
+  
+  mu <- mean(x$residuals)
+  sig <- sd(x$residuals)
+  
+  h <- hist(x$residuals, plot = FALSE)
+  r <- h$density/max(h$density)
+  hist(x$residuals, 
+     freq = FALSE,
+     col = rgb(r, r^2, 0),
+     main = "Distribution of Residuals by Alex Force",
+     xlab = "Residuals")
+  curve(dnorm(x, mu, sig), add = TRUE, col = 'green', lw = 3)
+
+  scatter <- cbind(x$fitted, x$residuals)
+  plot(scatter,
+       pch = 21,
+       cex = 1.5,
+       bg = 'green',
+       main = "Diagnostic Plot by Alex Force",
+       xlab = "Fitted",
+       ylab = "Residuals")
+  lines(lowess(scatter, f= f), 
+        col = 'blue', 
+        lw = 3)
+  
+  list(b_0 = x$coefficients[1], 
+       b_1 = x$coefficients[2], 
+       cib = cib, 
+       sigma2 = ssq, 
+       cisigma2 = cisigma2,
+       fitted = x$fitted.values,
+       residuals = x$residuals)
+}
+
+SLR(x = ylm, alpha = 0.05, f = 0.6)
+```
+
+# Task 5
+
+```{r, fig.height=4, fig.width=5}
+summary(ylm)
+```
+
+The provided hypothesis, shown where the null hypothesis has a beta_1 value equal to zero and the alternative not equal to zero, is used to access the utility of the function.
+
+$$E(y) = \beta_0 + \beta_1x$$
+In terms of expected value, if the slope (beta_1) is equal to zero then the x component wouldn't contribute and the expected value would be equal to the intercept indicating poor utility. From the summary shown above, beta_1 corresponds to a p-value of 0.1182 which is greater than our alpha value of 0.05. This is then indicative of accepting the null hypothesis which then indicates this model has poor utility. Further components, such as the control limits for beta_1, correspond to lower and upper limits of (-0.08427417, 0.6999993) which contains the null hypothesis indicating that a beta_1 of 0 is plausible. Additionally, beta_1 correlates to a Tcalc value of 1.620 which is below the t_alpha/2 value of 2.063899 (as shown in the calculation below) which indicates an acceptance of the null hypothesis where Tcalc < t_alpha/2. This is in relation to our "Rejection-Acceptance-Rejecion" model placing Tcalc in the acceptance region. To conclude, all 3 analysis methods are indicative of poor utility where the null hypothesis of beta_1 equaling zero is accepted. 
+
+```{r}
+region <- qt(c(0.05/2, 1 - 0.05/2), 24)
+region
+```
+
+# Piecewise Regression
+
+```{r}
+spruce <- read.csv("C:/Users/tcaal/Desktop/R/4753/Module 13/SPRUCE.csv")
+head(spruce)
+```
+
+```{r, fig.height=4, fig.width=5}
+myf2 = function(x,xk,xk2,coef){
+  coef[1]+coef[2]*(x) + coef[3]*(x-xk)*(x-xk>0)+ coef[4]*(x-xk2)*(x-xk2>0)
+}
+
+coeff = function(xk,xk2){ # data=spruce.df
+  df=within(spruce, 
+            {
+            X<-(BHDiameter-xk)*(BHDiameter>xk) 
+            X2<-(BHDiameter-xk2)*(BHDiameter>xk2)
+            }
+            ) 
+  lmp=lm(Height ~ BHDiameter + X + X2, data=df)
+  coef(lmp)
+}
+
+
+with(spruce,plot(BHDiameter, Height,
+                    pch = 21, 
+                    cex=1.5,
+                    bg="green",
+                    main="Height Vs BHDiameter using piecewise regression"
+                    ))
+
+cf = coeff(10,18)
+curve(myf2(x,10,18,cf), add=TRUE, lwd=2,col="Blue")
+```
+
+# Task 6
+
+```{r, fig.height=4, fig.width=5}
+myknot <- function(xk, x, y){
+  
+  coeff <- function(xk){
+    df <- within(spruce, 
+              {
+                X <- (BHDiameter-xk)*(BHDiameter>xk)
+              }
+    ) 
+    lmp <- lm(Height ~ BHDiameter + X, data=df)
+    list(coefficients = lmp$coefficient, residuals = lmp$residuals)
+  }
+  
+  cf <- coeff(xk)
+
+  RSS <- sum(cf$residuals^2)
+  TSS <- sum((y - mean(y))^2)
+  R2 <- 1 - (RSS)/TSS
+  
+R2
+}
+
+myknot(xk = 17,
+       x = spruce$BHDiameter,
+       y = spruce$Height)
+```
+```{r}
+diam <- spruce$BHDiameter
+height <- spruce$Height
+nvalues <- 1000
+x <- seq(min(diam), max(diam), length = nvalues)
+y <- vector(mode = "numeric", length = nvalues)
+for(i in 1:nvalues){
+  y[i] <- myknot(x[i],x = diam,y = height)
+}
+
+nmax <- which.max(y)
+plot(x,y, type = "l",lwd = 1.2, col = "Red")
+abline(v = x[nmax], lwd = 3)
+```
+
+```{r, fig.height=4, fig.width=5}
+x_k <- x[nmax]
+myknot(xk = x_k,x=diam,y=height)
+x_k
+```
+
+```{r}
+optimize(myknot,interval = c(15,20), x = diam, y = height, maximum = TRUE)
+```
+
+![](C:/Users/tcaal/Desktop/R/4753/Module 14/shiny1.png){width=150%}
+

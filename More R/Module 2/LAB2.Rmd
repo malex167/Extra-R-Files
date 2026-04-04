@@ -1,0 +1,186 @@
+---
+title: 'Lab 2: Advanced Features'
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(tidyverse)
+library(babynames)
+library(nycflights13)
+ddt <- read.csv("C:/Users/tcaal/Desktop/R/DDT.csv")
+```
+
+# Question 1:
+
+## part a
+
+```{r}
+ddt |>
+  ggplot(aes(x = SPECIES, y = after_stat(prop), group = 1)) +
+  geom_bar() +
+  ggtitle("Barplot of SPECIES by Alex Force")
+```
+
+## part b
+
+```{r}
+ddt |>
+  ggplot(aes(x = RIVER, fill = SPECIES)) +
+  geom_bar(position = "dodge") +
+  ggtitle("Barplots of RIVER by SPECIES, Alex Force")
+```
+
+## part c
+
+```{r}
+ddt |>
+  ggplot(aes(x = RIVER, fill = SPECIES)) +
+  geom_bar(position = "dodge") +
+  ggtitle("Barplots of RIVER by SPECIES, Alex Force") +
+  coord_flip()
+```
+
+## part d
+
+```{r}
+ddt |>
+  filter(SPECIES == "CCATFISH") |>
+  ggplot(aes(x = SPECIES, y = LENGTH, fill = RIVER)) +
+  geom_boxplot() +
+  ggtitle("Boxplots of CATFISH LENGTH over RIVER by Alex Force")
+```
+
+## part e
+
+```{r}
+ddt |>
+  mutate(log_LENGTH = log(LENGTH), log_WEIGHT = log(WEIGHT)) |>
+  group_by(SPECIES) |>
+  summarise(n = n(), meanL = mean(LENGTH), meanW = mean(WEIGHT), sdlL = sd(log_LENGTH), sdlW = sd(log_WEIGHT))
+```
+
+## part f
+
+```{r}
+ddt |>
+  filter(RIVER == "TRM") |>
+  ggplot(aes(x = LENGTH, y = WEIGHT, color = SPECIES)) +
+  geom_point() +
+  geom_smooth(method = 'lm', formula = y ~ x + I(x^2)) +
+  ggtitle("Quadratic Relationship for Points corresponding to fish in the TRM RIVER by Alex Force")
+```
+
+# Question 2:
+
+## part a
+
+```{r}
+carriers <- flights |> 
+  count(carrier, sort = TRUE)
+slice_tail(carriers, n = 4)
+```
+
+## part b
+
+```{r}
+flights |>
+  group_by(origin) |>
+  summarize(n = n(), delay = median(dep_delay, na.rm = TRUE))
+```
+
+## part c
+
+```{r}
+flights |>
+  filter(dep_delay < 0 & arr_delay < 0) |>
+  ggplot(aes(x = carrier)) +
+  geom_bar() +
+  ggtitle("Early Departure and Early Arrival by Alex Force")
+```
+
+## part d
+
+```{r}
+flights |> 
+  group_by(year, month, day) |> 
+  summarize(
+    prop_delayed = mean(dep_delay <= 30, na.rm = TRUE),
+    number_long_delay = sum(arr_delay >= 180, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+## part e
+
+```{r}
+df <- flights |>
+  mutate(
+    situation = case_when(
+      is.na(arr_delay)     ~ "cancelled",
+      arr_delay < -25      ~ "very early",
+      arr_delay < -10      ~ "early",
+      abs(arr_delay) <= 10 ~ "on time",
+      arr_delay < 60       ~ "late",
+      arr_delay < Inf      ~ "very late"
+    ),
+    .keep = "used"
+)
+df |>
+  mutate(situation = fct_inorder(situation)) |>
+  ggplot(aes(x = situation, fill = situation)) +
+  geom_bar()
+```
+I am unsure why this is the order it picks when using "fct_inorder", I'm assuming there is something else that needs to be added or this is the incorrect function to get them in the correct order. 
+
+## part f
+
+```{r}
+flights |>
+  filter(origin == "JFK" | origin == "EWR") |>
+  ggplot(aes(x = air_time, fill = origin)) +
+  geom_histogram(bins = 40) +
+  ggtitle("Histogram of Air Time by Alex Force")
+```
+
+# Question 3
+
+```{r}
+babynames |> 
+  mutate(name = str_to_lower(name)) |>
+  filter(str_detect(name, "^(...)[aeiou]\\1$")) |>
+  summarize(name = name)
+```
+I tried to initially find a command that would reverse the initial sequence found, I'm guessing it's out there but I couldn't find it. I then tried the following code thinking if I treated the names as palindromes then I could find matches but this doesn't take into account the vowel in the middle.
+
+```{r}
+library(stringi)
+babynames |>
+  mutate(name = str_to_lower(name)) |>
+  mutate(reverse = stri_reverse(name)) |>
+  mutate(r = if_else(reverse == name, "match", "no match")) |>
+  filter(r == "match") |>
+  summarize(name = name)
+```
+
+
+
+# Question 4:
+
+```{r}
+babynames |> 
+  mutate(name = str_to_lower(name)) |>
+  filter(str_detect(name, "^(..)([aeiou][aeiou])(..)(\\1)\\2$")) |>
+  summarize(name = name)
+```
+
+
+

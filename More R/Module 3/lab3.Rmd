@@ -1,0 +1,105 @@
+---
+title: 'Lab 3: Package Building'
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Task 1:
+
+✔  checking package subdirectories ...
+✔  checking whether the package can be loaded ... 
+✔  checking whether the package can be loaded with stated dependencies ... 
+✔  checking whether the package can be unloaded cleanly (347ms)
+✔  checking whether the namespace can be loaded with stated dependencies (360ms)
+✔  checking whether the namespace can be unloaded cleanly (577ms)
+✔  checking loading without being on the library search path (578ms)
+─  checking examples ... NONE (949ms)
+✔  checking for non-standard things in the check directory
+✔  checking for detritus in the temp directory
+   
+   
+── R CMD check results ─────────── MATH4753GALEXFLAB3 0.1.0 ────
+Duration: 20.4s
+
+0 errors ✔ | 0 warnings ✔ | 0 notes ✔
+
+R CMD check succeeded
+
+# Task 2:
+
+![](C:/Users/tcaal/Desktop/R/4753/Module 3/git.jpg){}
+
+# Task 3
+
+![](C:/Users/tcaal/Desktop/R/4753/Module 3/mtbe.jpg){}
+
+# Task 4
+
+✔  checking DESCRIPTION meta-information (1.1s)
+✔  checking top-level files ...
+✔  checking for left-over files
+✔  checking index information
+✔  checking package subdirectories ...
+✔  checking whether the package can be loaded ... 
+✔  checking whether the package can be loaded with stated dependencies ... 
+✔  checking whether the package can be unloaded cleanly ... 
+✔  checking whether the namespace can be loaded with stated dependencies ... 
+✔  checking whether the namespace can be unloaded cleanly (457ms)
+✔  checking loading without being on the library search path (577ms)
+─  checking examples ... NONE (1s)
+✔  checking for non-standard things in the check directory
+✔  checking for detritus in the temp directory
+   
+   
+── R CMD check results ─────────── MATH4753GALEXFLAB3 0.1.0 ────
+Duration: 20.4s
+
+0 errors ✔ | 0 warnings ✔ | 0 notes ✔
+
+R CMD check succeeded
+
+# Task 5
+
+```{r}
+ddt <- read.csv("C:/Users/tcaal/Desktop/R/DDT.csv")
+MATH4753GALEXFLAB3::ggmytable(ddt,"SPECIES","RIVER", "LENGTH")
+```
+
+# Task 6:
+
+tar.gz has also been uploaded to CANVAS. 
+
+✔  checking Rd contents ... 
+✔  checking for unstated dependencies in examples (356ms)
+✔  checking contents of 'data' directory
+✔  checking data for non-ASCII characters (341ms)
+✔  checking LazyData
+✔  checking data for ASCII and uncompressed saves ... 
+✔  checking installed files from 'inst/doc'
+✔  checking files in 'vignettes'
+✔  checking examples (1.7s)
+✔  checking for unstated dependencies in vignettes (471ms)
+✔  checking package vignettes in 'inst/doc' ...
+✔  checking re-building of vignette outputs (3.8s)
+✔  checking for non-standard things in the check directory
+✔  checking for detritus in the temp directory
+   
+   
+── R CMD check results ─────────── MATH4753GALEXFLAB3 0.1.0 ────
+Duration: 1m 3.8s
+
+0 errors ✔ | 0 warnings ✔ | 0 notes ✔
+
+R CMD check succeeded
+
+# Task 7
+
+Vignette has been uploaded to CANVAS as well. 

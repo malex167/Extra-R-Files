@@ -1,0 +1,194 @@
+---
+title: "Lab 8"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Task 1
+
+## Q1
+
+$$f_1(x) = e^{-x}, x > 0$$
+$$f_2(y) = e^{-y}, y > 0$$
+$$f(x,y) = f_1(x)*f_2(y)=e^{-x}*e^{-y}=e^{-(x+y)}$$
+
+## Q2
+
+$$A = \frac{X}{X+Y}$$
+$$B=X+Y$$
+$$f_Y(y_1, y_2) = |J|f_x(v_1(y_1,y_2),v_2(y_1,y_2))$$
+Jacobian:
+
+$$J = \begin{vmatrix}
+      \frac{\partial v_1(y_1,y_2)}{\partial y_1} & \frac{\partial v_1(y_1,y_2)}{\partial y_2}\\
+      \frac{\partial v_2(y_1,y_2)}{\partial y_1} & \frac{\partial v_2(y_1,y_2)}{\partial y_2}
+      \end{vmatrix}$$
+      
+$$X=AB, Y=B(1-A)$$      
+
+$$f(a,b)=e^{-ab}*e^{-b(1-a)}=e^{-b}$$
+
+$$|J|= \Bigg| {\begin{bmatrix}
+      b & a\\
+      -b & 1-a
+      \end{bmatrix}}\Bigg| = \big |{(b-ab)+ab} \big |= b$$
+     
+$$g(a, b)=be^{-b}, 0<a<1, b>0$$
+
+## Q3
+
+$$\int_0^{\infty}\int_0^1 be^{-b}dadb=\int_0^1be^{-b}db=-be^{-b}-e^{-b}\Bigg|_0^\infty=1$$
+
+## Q4
+
+A is a uniform distribution with the upper bound, typically designated as "b", equal to 1 and the lower bound, typically designated as "a", of 0. It possesses a height of 1/(b-a).
+
+## Q5
+
+$$g(b)=\int_0^1be^{-b}da=be^{-b}$$
+
+## Q6
+
+```{r}
+a <- runif(10, 0 ,1)
+g_1 <- function(a) dunif(a, 0, 1)
+
+b <- seq(0, 10, length = 10000)
+g_2 <- function(b) b*exp(-b)
+
+plot(a, g_1(a), type = "l")
+plot(b, g_2(b), type = "l")
+```
+
+## Q7
+
+$$E(a)=\int_0^1 a da = \frac{a^2}{2}\Bigg|_0^1=\frac{1}{2}$$
+
+$$V(a)=E(a^2)-E(a)^2=\int_0^1a^2da-\frac{1}{4}=\frac{a^3}{3}\Bigg|_0^1-\frac{1}{4}=\frac{1}{3}-\frac{1}{4}=\frac{1}{12}$$
+
+## Q8
+
+$$\alpha=2,\beta=1$$
+
+From the gamma probability distribution, the value of alpha would have to equal 2 because the numerator (where y is equivalent to b) is raised to the "alpha-1" and in our expression b is raised to the power of 1. The exponential expression, along with the beta on the denominator and gamma function on the denominator, would indicate that beta is equal to 1 so that the denominator equals 1 and the exponential is simply raised to the value of -y (or -b in our case).
+
+## Q9
+
+$$E(b)=\mu=\alpha\beta=2*1=2$$
+$$V(b)=\alpha\beta^2=2*1^2=2$$
+
+## Q10
+
+$$G(B) = \int_0^B be^{-b}db=-be^{-b}-e^{-b}\Bigg|_0^B=-Be^{-B}-e^{-B}, B > 0$$
+
+```{r}
+B <- 0:10
+G <- function(B) -B*exp(-B)-exp(-B)
+plot(B, G(B), type = "l")
+```
+
+# Task 2
+
+## Q1
+
+```{r}
+mysimA <- function(iter) {
+  
+  Asim <- runif(iter, 0, 1)
+  q <- quantile(Asim, prob=c(0.25, 0.5, 0.975))
+  meanA <- mean(Asim)
+  varA <- var(Asim)
+  varATheoretical <- 1/12
+  hist(Asim, freq = FALSE)
+  abline(h = 1, col = 'blue', lwd = 2)
+  
+  l <- list(q = q,
+       meanA = meanA,
+       varA = varA,
+       varATheoretical = varATheoretical)
+  
+  print(l)
+}
+
+mysimA(1000)
+```
+
+## Q2
+
+```{r}
+mysimB <- function(iter) {
+  
+  Bsim <- rgamma(iter, 2, 1)
+  q <- quantile(Bsim, prob=c(0.25, 0.5, 0.975))
+  meanB <- mean(Bsim)
+  varB <- var(Bsim)
+  varBTheoretical <- 2
+  
+  hist(Bsim, 
+       freq = FALSE,
+       xlim = c(0, 15),
+       ylim = c(0, 0.4))
+  curve(dgamma(x, 2, 1), 
+        add = TRUE, 
+        col = 'blue', 
+        lwd = 2)
+  
+    l <- list(q = q,
+       meanB = meanB,
+       varB = varB,
+       varBTheoretical = varBTheoretical)
+  
+  print(l)
+}
+
+mysimB(1000)
+```
+
+## Q3
+
+```{r}
+rmyF <- function(iter) {
+  
+  val <- vector(mode = "numeric", length = iter)
+  op <- vector(mode = "numeric", length = iter)
+  B <- seq(0, 20, length = 10000)
+  G <- function(B) {
+    
+    abs(-w + B*exp(-B) + exp(-B))
+    
+  }
+  
+  for (i in 1:iter) {
+    w <- runif(1)
+    n <- G(B)
+    ind <- which.min(n)
+    val[i] <- B[ind]
+  }
+  w_F <- val
+  
+  hist(w_F,
+     freq = FALSE,
+     ylim = c(0, 0.4),
+     xlab = "B")
+curve(dgamma(x, 2, 1),
+      col = 'blue',
+      lwd = 2,
+      add = TRUE)
+}
+
+rmyF(1000)
+```
+
+
+
+
+
+
+
+
+

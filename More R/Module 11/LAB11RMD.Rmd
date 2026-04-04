@@ -1,0 +1,70 @@
+---
+title: 'Lab 11: Hypothesis Testing'
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+html_document:
+  toc: yes
+  toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+```
+
+
+# Task 1
+
+## (a)
+
+
+$$T = \frac{\bar y - \mu}{\frac{s}{\sqrt{n}}}$$
+$$P(t_{\alpha_1} < T < t_{\alpha_2}) = 1 - \alpha$$
+$$P(t_{\alpha_1} < \frac{\bar y - \mu}{\frac{s}{\sqrt{n}}} < t_{\alpha_2}) = 1 - \alpha$$
+$$P(t_{\alpha_1}\frac{s}{\sqrt{n}} < \bar y - \mu < t_{\alpha_2}\frac{s}{\sqrt{n}})=1 - \alpha$$
+$$P(\bar y + t_{1 - \alpha_1}\frac{s}{\sqrt{n}} <  \mu < \bar y + t_{\alpha_2}\frac{s}{\sqrt{n}})=1 - \alpha$$
+$$(\bar Y + t_{1-\alpha_1}\frac{s}{\sqrt{n}}, \bar Y + t_{\alpha_2}\frac{s}{\sqrt{n}})$$
+
+## (b)
+
+```{r}
+ciNonSym <- function(df, alpha, alpha2, mu0, epsilon, ...){
+  
+  t <- c(qt(1 - (alpha - alpha2), length(df) - 1, lower.tail = FALSE), 
+         qt(alpha2, length(df) - 1, lower.tail = FALSE))
+  
+  ci <- c(mean(df) + t[1] * sd(df)/sqrt(length(df)), mean(df) + t[2] * sd(df)/sqrt(length(df)))
+  
+  
+  inout <- if_else(df > as.numeric(ci[1]) & df < as.numeric(ci[2]), "in", "out")
+  
+  ball <- mu0 + c(-epsilon, epsilon)
+  new <- as.data.frame(cbind(df, inout))
+  test <- ifelse(ball[1] > ci[1] & ball[2] < ci[2], "TRUE", "FALSE")
+  p <- new |>
+    ggplot(aes(x = as.numeric(df), fill = inout)) +
+    geom_histogram(...) +
+    xlab("x")
+  
+  list(ci = ci, t = t, test = test, ball = ball, p = p)
+}
+```
+
+```{r}
+ddt <- read.csv("DDT.CSV")
+
+df <- ddt |> filter(SPECIES == "CCATFISH")
+
+ciNonSym(df = df$LENGTH, 
+         alpha = 0.05,
+         alpha2 = 0.02, 
+         mu0 = 45, 
+         epsilon = 4,
+         bins = 25)
+```
+
+

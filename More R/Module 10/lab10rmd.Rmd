@@ -1,0 +1,511 @@
+---
+title: "Lab 10"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Grid Approximation
+
+```{r}
+library(tidyverse)
+library(patchwork)
+library(readxl)
+```
+
+
+```{r}
+logbin <- function(x,param) log(dbinom(x,prob = param,size = 10))
+logpoiss <- function(x,param) log(dpois(x,lambda = param)) 
+logexp <- function(x,param) log(dexp(x,rate = param))
+
+mymaxlik <- function(lfun,x,param,...){
+# how manyparam values are there?
+np <- length(param)
+# outer -- notice the order, x then param
+# this produces a matrix -- try outer(1:4,5:10,function(x,y) paste(x,y,sep=" "))   to understand
+z <- outer(x,param,lfun)
+# z is a matrix where each x,param is replaced with the function evaluated at those values
+
+y <- apply(z,2,sum)
+
+# y is a vector made up of the column sums
+# Each y is the log lik for a new parameter value
+
+plot(param,
+     y,
+     col="Blue",
+     type="l",
+     lwd=2,
+     ...)
+
+# which gives the index for the value of y == max.
+# there could be a max between two values of the parameter, therefore 2 indices
+# the first max will take the larger index
+i <- max(which.max(y))
+
+abline(v=param[i],
+       lwd=2,
+       col="Red")
+
+# plots a nice point where the max lik is
+points(param[i],
+       y[i],
+       pch=19,
+       cex=1.5,
+       col="Black")
+
+axis(3,
+     param[i],
+     round(param[i],2))
+
+#check slopes. If it is a max the slope shoud change sign from + to 
+# We should get three + and two -vs
+ifelse(i-3 >= 1 & i+2 <= np, 
+       slope <-  (y[(i-2):(i+2)]-y[(i-3):(i+1)])/(param[(i-2):(i+2)]-param[(i-3):(i+1)]),
+       slope <- "NA")
+
+return(invisible(list(i = i,
+                      parami = param[i],
+                      yi = y[i],
+                      slope = slope)
+                      ))
+}
+```
+
+```{r}
+v <- mymaxlik(x=c(2),
+         param=seq(0,1,length=1000),
+         lfun=logbin,xlab=expression(pi),
+         main="Binomial",
+         cex.main=2)
+
+v
+```
+
+# Task 1
+
+## (a)
+
+$$ f(y) = {N \choose y} p^y(1 - p)^{N-y}$$
+
+$$L(y)=ln({N \choose y} p^y(1 - p)^{N-y})=ln(\sum_{i=1}^n{N \choose y}p^{\sum_{i=1}^n y_i}(1-p)^{n-\sum_{i=1}^ny_i})$$
+$$l(y)=ln(\sum_{i=1}^n{N \choose y})+{\sum_{i=1}^n y_i}ln(p)+({Nn-\sum_{i=1}^ny_i})ln((1-p))$$
+$$\frac{d}{dy}[l(y)]=0+\frac{\sum_{i=1}^n y_i}{p}-\frac{Nn-\sum_{i=1}^ny_i}{1-p}=0$$
+$$ \hat p = \frac{\bar y}{Nn}=\frac{9+10+11}{3*20}=0.5$$
+
+## (b)
+
+```{r}
+logbin <- function(x,param) log(dbinom(x,prob = param,size = 20))
+t <- mymaxlik(x=c(9, 10, 11),
+         param=seq(0,1,length=1000),
+         lfun=logbin,
+         xlab="p[i]",
+         main="Binomial",
+         cex.main=2)
+t
+```
+The "i" value returned from the list corresponds to the position of the maximum value of each column for the z object, which corresponds to a matrix of each x, param values having the "logbin" function applied, when the sum function is applied. The "param" output corresponds to the param value (at the position "i") which is determined in a seq between 0 and 1 of 1000 samples. Using the "i" position of param provides the specific param value on the pi axis that corresponds to the maximum of the function. The yi value then corresponds to the y value, at the "i" position, which is the maximum of the expression. Finally, multiple slopes (dependent on an interval determined by "i" values along with n*p) calculates the rate of change at different points. The sign change of the slope is indicative of locating a maximum.
+
+## (c)
+
+From the plot, the expression is maximized with a value of 0.5 on the axis labeled pi, as shown with the red line running vertically through the center. This value is located just below 0 on the y axis, from here the function decreases symmetrically when moving away from the maximum value. This occurs between 0 and 1 (this corresponds to the seq interval which was initially used when generating the function which also corresponds to probabilities between 0 and 1).
+
+# Task 2
+
+```{r}
+logpoiss <- function(x,param) log(dpois(x,lambda = param))
+```
+
+
+## (a)
+
+**iid**
+
+$$y_i \sim Pois(\lambda)$$
+
+$$f(y)=\frac{\lambda^ye^{-\lambda}}{y!}$$
+
+## (b)
+
+```{r}
+p <- mymaxlik(x=0:100,
+         param=c(5, 5, 6, 7),
+         lfun=logpoiss,
+         xlab=expression(lambda),
+         main="Poisson",
+         cex.main=2)
+p
+mean(0:100)
+```
+```{r}
+p <- mymaxlik(x=0:10,
+         param=c(5, 5, 6, 7),
+         lfun=logpoiss,
+         xlab=expression(lambda),
+         main="Poisson",
+         cex.main=2)
+p
+mean(0:10)
+```
+
+## (c)
+
+For the specific values of lambda provided, corresponding to the rate of decay, the max of the expression is dependent on the sequence of y values used. From the MLE of a poisson distribution, the function is maximized when lambda is equal to the mean of the sequence. This is shown in the second plot where a sequence of 0:10 was used, producing a mean of 5, which corresponds to a maximum where lambda is also 5. For the initial plot a sequence of 0:100, with a mean of 50, is shown. The provided values for lambda don't contain a value of 50 so the expression is maximized with the lambda value closest to the mean. 
+
+# Task 3
+
+```{r}
+mymld=function(lfun,x,param,delta=0.0001){    # param = parameter values, delta=accuracy, x=data
+z=outer(x,param,lfun)    # create outer product and evaluate at lfun
+y=apply(z,2,sum) # x by param, 2=columns , sum columns = sum of log lik
+
+i=max(which(y==max(y)))# the index for which y is biggest, if two then take the last one
+
+param2=seq(param[i-2],param[i+2],by=delta)# The maximum will be between these two, increments by delta
+zz=outer(x,param2,lfun) # new z, call it zz
+yy=apply(zz,2,sum)   # new y, call it yy
+ii=max(which(yy==max(yy)))# new i,  call it ii , if two, take max of them (last one)
+layout(matrix(c(1,2),nrow = 1,ncol = 2,byrow = TRUE))# divide plotting space for two graphs
+plot(param,y,col = "Blue",type = "l",lwd = 2,ylab = "Log. Lik.",xlab = expression(theta))# plot log lik Vs parameter values
+abline(v=param[i],lwd=2,col="Red") # Show vertical line at estimated value          
+axis(3,param[i],round(param[i],2))
+points(param[i],y[i],pch=19,cex=1.5,col="Black")# Plot the point
+plot(param2,yy,col="Blue",type="l",lwd=2,ylab="Log. Lik.",xlab=expression(theta),las=2) # construct new plot for refined estimate
+abline(v=param2[ii],lwd=2,col="Red")  # new verical line
+val=round(param2[ii],abs(log10(delta))) ## rounds to the nth place where n is st delta=10^-n.         
+axis(3,param2[ii],val)
+points(param2[ii],yy[ii],pch=19,cex=1.5,col="Black")
+v <- param2[ii]
+v
+}
+```
+
+```{r}
+logbin = function(x,param) log(dbinom(x,prob=param,size=20))
+logpoiss = function(x,param) log(dpois(x,lambda=param)) 
+
+b <- mymld(x=c(9, 10, 11),
+         param=seq(0,1,length=1000),
+         lfun=logbin)
+
+p <- mymld(x=0:10,
+         param=1:10,
+         lfun=logpoiss)
+
+b / p
+```
+
+This supports the statements made in the previous task, particularly towards using a sequence of 0:10 where the expression is maximized when lambda equals the mean of the sequence. 
+
+# Task 4
+
+```{r}
+mymaxlikg=function(lfun="logbin2",theta) { # default log lik is a combination bin
+nth <- length(theta)  # nu. of values used in theta
+thmat <- matrix(theta,nr=nth,nc=1,byrow=TRUE) # Matrix of theta
+z <- apply(thmat,1,lfun) # z holds the log lik values
+zmax <- max(which(z==max(z)))  # finding the INDEX of the max lik
+plot(theta,exp(z),type="l") # plot of lik
+abline(v=theta[zmax],col="Blue")   #  verical line through max
+axis(3,theta[zmax],round(theta[zmax],4))  # one tick on the third axis 
+theta[zmax]   # theta corresponding to max lik
+}
+```
+
+```{r}
+logbin2=function(theta){log(dbinom(1,prob=theta,size=2)) + log(dbinom(7,prob=theta,size=8))}
+
+mymaxlikg(theta=seq(0,1,length=10000))
+```
+
+## (a)
+
+```{r}
+mymaxlikg=function(lfun="logbin2",theta) { # default log lik is a combination bin
+nth <- length(theta)  # nu. of values used in theta
+thmat <- matrix(theta,nr=nth,nc=1,byrow=TRUE) # Matrix of theta
+z <- apply(thmat,1,lfun) # z holds the log lik values
+zmax <- max(which(z==max(z)))  # finding the INDEX of the max lik
+plot(theta,exp(z),type="l", ylab = "y", xlab = expression(theta), main = "MLE of Independent binomials") # plot of lik
+abline(v=theta[zmax],col="Blue")   #  verical line through max
+axis(3,theta[zmax],round(theta[zmax],4))  # one tick on the third axis 
+theta[zmax]   # theta corresponding to max lik
+}
+
+logbin2=function(theta){log(dbinom(1,prob=theta,size=2)) + log(dbinom(7,prob=theta,size=8))}
+
+mymaxlikg(theta=seq(0,1,length=10000))
+```
+
+## (b)
+
+```{r}
+logbin2=function(theta){log(dbinom(4,prob=theta,size=10)) + log(dbinom(12,prob=theta,size=20)) + log(dbinom(7,prob=theta,size=15))}
+
+mymaxlikg(theta=seq(0,1,length=10000))
+```
+
+# Task 5
+
+## (a)
+
+```{r}
+mymlnorm=function(x,mu,sig,...){  #x sample vector
+nmu=length(mu) # number of values in mu
+nsig=length(sig)
+n=length(x) # sample size
+zz=c()    ## initialize a new vector
+lfun=function(x,m,p) log(dnorm(x,mean=m,sd=p))   # log lik for normal
+for(j in 1:nsig){
+z=outer(x,mu,lfun,p=sig[j]) # z a matrix 
+# col 1 of z contains lfun evaluated at each x with first value of mu, 
+# col2 each x with 2nd value of m 
+# all with sig=sig[j]
+y=apply(z,2,sum)
+# y is a vector filled with log lik values, 
+# each with a difft mu and all with the same sig[j]
+zz=cbind(zz,y)
+## zz is the matrix with each column containing log L values, rows difft mu, cols difft sigmas 
+}
+maxl=max(exp(zz))
+coord=which(exp(zz)==maxl,arr.ind=TRUE)
+maxlsig=apply(zz,1,max)
+contour(mu,sig,exp(zz),las=3,xlab=expression(mu),ylab=expression(sigma),axes=TRUE,
+main=expression(paste("L(",mu,",",sigma,")",sep="")),...)
+mlx=round(mean(x),2)  # theoretical
+mly=round(sqrt((n-1)/n)*sd(x),2)
+#axis(1,at=c(0:20,mlx),labels=sort(c(0:20,mlx)))
+#axis(2,at=c(0:20,mly),labels=TRUE)
+abline(v=mean(x),lwd=2,col="Green")
+abline(h=sqrt((n-1)/n)*sd(x),lwd=2,col="Red")
+
+# Now find the estimates from the co-ords
+muest=mu[coord[1]]
+sigest=sig[coord[2]]
+
+abline(v=muest, h=sigest)
+return(list(x=x,muest = muest, sigest = sigest,maxl=maxl, mlx = mlx, mly = mly))
+}
+```
+
+```{r}
+n <- mymlnorm(x = c(5,7,7,8,10),
+              mu = 5:10,
+              sig = 0:5)
+n
+```
+
+## (b)
+
+The function graphically shows both the mean and standard deviation plotted with contour lines for the matrix zz. The ablines show the exact coordinate point where both mu and sigma are maximized, the function appears limited though. When attempting to using seq() to produce a random sample pool for mean and standard deviation, the zz matrix no longer functions. Using a range of discrete values produces a plot but as shown above, the ablines of muest and sigest doesn't appear since they produce an NA value in the returned list. By modifying the code and also returning the values designated as mlx and mly, corresponding to the theoretical maximized values used in producing the colored ablines, the theoretical max values are 7.4 for mu and 1.62 for the standard deviation. 
+
+## Newton Rhaphson
+
+```{r}
+mynewt=function(x0,delta=0.001,f,fdash, xlim = c(-x0,x0)){
+d <- 100
+i <- 0
+x <- c()
+y <- c()
+x[1] <- x0
+y[1] <- f(x[1])
+while(d > delta & i < 1000){
+i <- i+1
+x[i+1] <- x[i] - f(x[i])/fdash(x[i])
+y[i+1] <- f(x[i+1])
+d <- abs(y[i])
+}
+#windows()
+curve(f(x),
+      xlim = xlim,
+      xaxt = "n", 
+      main = "Newton-Raphson Algorithm")
+
+points(x,
+       y,
+       col = "Red",
+       pch = 19,
+       cex = 1.5)
+
+axis(1,x,round(x,2),las=2)
+abline(h = 0,col = "Red")
+
+segments(x[1:(i-1)],y[1:(i-1)],x[2:i],rep(0,i-1),col="Blue",lwd=2)
+segments(x[2:i],rep(0,i-1),x[2:i],y[2:i],lwd=0.5,col="Pink")
+
+list(x = x,y = y)
+}
+```
+
+```{r}
+mynewt(x0 = 10,
+       delta = 0.000001,
+       f = function(x) x^2-4,
+       fdash = function(x) 2*x )
+```
+
+# Task 6
+
+## (a)
+
+```{r}
+mynewt(x0 = 10,
+       delta = 0.000001,
+       f = function(x) x^2 - 5*x + 6 ,
+       fdash = function(x) 2*x - 5 )
+```
+
+## (b)
+
+```{r}
+mynewt2=function(x0,delta=0.001,f, xlim = c(-x0,x0)){
+
+fdash <- function(x) (f(x + delta/2) - f(x - delta/2))/delta
+d <- 100
+i <- 0
+x <- c()
+y <- c()
+x[1] <- x0
+y[1] <- f(x[1])
+while(d > delta & i < 1000){
+i <- i+1
+x[i+1] <- x[i] - f(x[i])/fdash(x[i])
+y[i+1] <- f(x[i+1])
+d <- abs(y[i])
+}
+#windows()
+curve(f(x),
+      xlim = xlim,
+      xaxt = "n", 
+      main = "Newton-Raphson Algorithm")
+
+points(x,
+       y,
+       col = "Red",
+       pch = 19,
+       cex = 1.5)
+
+axis(1,x,round(x,2),las=2)
+abline(h = 0,col = "Red")
+
+segments(x[1:(i-1)],y[1:(i-1)],x[2:i],rep(0,i-1),col="Blue",lwd=2)
+segments(x[2:i],rep(0,i-1),x[2:i],y[2:i],lwd=0.5,col="Pink")
+
+list(x = x,y = y)
+}
+```
+
+```{r}
+mynewt2(x0 = 10,
+       delta = 0.000001,
+       f = function(x) x^2 - 5*x + 6)
+```
+
+```{r}
+myNRML <- function(x0,delta = 0.001,llik,xrange,parameter = "param"){
+f <- function(x) (llik(x+delta)-llik(x))/delta
+fdash <- function(x) (f(x+delta)-f(x))/delta
+d=1000
+i=0
+x=c()
+y=c()
+x[1]=x0
+y[1]=f(x[1])
+while(d > delta & i<100){
+i=i+1
+x[i+1]=x[i]-f(x[i])/fdash(x[i])
+y[i+1]=f(x[i+1])
+d=abs(y[i+1])
+}
+layout(matrix(1:2,nr=1,nc=2,byrow=TRUE),width=c(1,2))
+curve(llik(x), xlim=xrange,xlab=parameter,ylab="log Lik",main="Log Lik")
+curve(f(x),xlim=xrange,xaxt="n", xlab=parameter,ylab="derivative",main=  "Newton-Raphson Algorithm \n on the derivative")
+points(x,y,col="Red",pch=19,cex=1.5)
+axis(1,x,round(x,2),las=2)
+abline(h=0,col="Red")
+
+segments(x[1:(i-1)],y[1:(i-1)],x[2:i],rep(0,i-1),col="Blue",lwd=2)
+segments(x[2:i],rep(0,i-1),x[2:i],y[2:i],lwd=0.5,col="Green")
+
+list(x=x,y=y)
+}
+```
+
+```{r}
+myNRML(x0=0.99,delta=0.000001,llik=function(x) log(dbinom(12,size=20,prob=x)*dbinom(10,size=25,prob=x)),xrange=c(0.01,0.99),parameter="p" )
+```
+
+```{r}
+myNRML(x0=0.99,delta=0.000001,llik=function(x) log(dpois(3,lambda = x)*dpois(4, lambda = x)),xrange=c(0,10),parameter = expression(lambda) )
+```
+
+# Task 7
+
+```{r}
+myboot <- function(iter = 10000,x,fun = "mean",alpha = 0.05,cx = 1.5,...){  #Notice where the ... is repeated in the code
+n <- length(x)   #sample size
+
+y <- sample(x, n * iter,replace = TRUE)
+rs.mat <- matrix(y,nr = n,nc = iter,byrow = TRUE)
+xstat <- apply(rs.mat,2,fun) # xstat is a vector and will have iter values in it 
+ci <- quantile(xstat,c(alpha/2,1-alpha/2))# Nice way to form a confidence interval
+# A histogram follows
+# The object para will contain the parameters used to make the histogram
+para <- hist(xstat,
+             freq = FALSE,
+             las = 1,
+             main = paste("Histogram of Bootstrap sample statistics",
+                          "\n","alpha=",alpha," iter=",iter,sep=""),
+             ...)
+
+#mat will be a matrix that contains the data, this is done so that I can use apply()
+mat <- matrix(x,nr=length(x),nc=1,byrow=TRUE)
+
+#pte is the point estimate
+#This uses whatever fun is
+pte <- apply(mat,2,fun)
+abline(v=pte,lwd=3,col="Black")# Vertical line
+segments(ci[1],0,ci[2],0,lwd=4)      #Make the segment for the ci
+text(ci[1],0,paste("(",round(ci[1],2),sep=""),col="Red",cex=cx)
+text(ci[2],0,paste(round(ci[2],2),")",sep=""),col="Red",cex=cx)
+
+# plot the point estimate 1/2 way up the density
+text(pte,max(para$density)/2,round(pte,2),cex=cx)
+
+invisible(list(ci = ci,fun = fun,x = x))# Some output to use if necessary
+}
+```
+
+```{r}
+set.seed(39); sam=rnorm(25,mean=25,sd=10)
+myboot(10000,x=sam,fun="mean",alpha=0.05,xlab="mean",col="Purple",cx=1.5) # mac quartz()
+```
+
+## (a)
+
+```{r}
+ddt <- read.csv("C:/Users/tcaal/Desktop/R/DDT.csv")
+
+bass <- ddt |>
+  filter(SPECIES == "LMBASS")
+
+myboot(10000,x=bass$WEIGHT,fun="mean",alpha=0.05,xlab="mean",col="Purple",cx=1.5)
+```
+
+## (b)
+
+```{r}
+t.test(bass$WEIGHT)
+```
+
+The interval estimate using the bootstrap simulation is fairly close to the t.test, the simulation has lower and upper values of (465.66, 820.84) while the t.test has an interval of (422.6596, 835.3404).
+

@@ -1,0 +1,127 @@
+---
+title: 'SLR: QUIZ REVIEW'
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(readxl)
+```
+
+
+# Plotting Models
+
+```{r}
+fire <- read.csv("C:/Users/tcaal/Desktop/R/4753/Final_Review/FIRE.csv")
+firelm <- lm(DAMAGE ~ DISTANCE, fire)
+coef(firelm)
+
+with(fire, plot(DAMAGE ~ DISTANCE, 
+                          xlim = c(0, max(DISTANCE)),
+                          ylim = c(0, max(DAMAGE)),
+                          main = "Fire Damage",
+                          pch = 21,
+                          bg = "blue"), )
+abline(firelm, lwd = 2, col = "green")
+```
+
+# Bootstrapping Beta_1 (Slope)
+
+```{r}
+firereg <- function(x){
+  df <- dplyr::slice_sample(x,n = dim(x)[1],replace = TRUE)
+  ylm <- lm(DAMAGE ~ DISTANCE, data = df)
+  coef(ylm)[2]
+
+} 
+
+firereg(fire)
+
+betah1 <- replicate(1000, firereg(fire))
+h <- hist(betah1, plot = FALSE)
+r <- h$density/max(h$density)
+hist(betah1, 
+                las = 1, 
+                col = rgb(r,r^2,0), 
+                freq = FALSE, 
+                main = "Distribution of the slope")
+quantile(betah1, c(0.05/2, 1-0.05/2))
+```
+
+# Boostrapping B_0 and B_1
+
+```{r}
+
+ firereg2 <- function(x){
+   df <- dplyr::slice_sample(x,n = dim(x)[1],replace = TRUE)
+   ylm <- lm(DAMAGE ~ DISTANCE, data = df)
+   betas <- coef(ylm)
+   c(bh1 = betas[1], bh2 = betas[2])} 
+ 
+ bs <- replicate(1000, 
+                 firereg2(fire), 
+                 simplify = "list")
+ 
+ plot(t(bs), 
+                xlab = "Estimate of beta0",
+               ylab = "Estimate of beta1",
+                main = "Slope Vs Intercept")
+ 
+ 
+
+dim(bs)
+cor(bs[1,],bs[2,])
+```
+
+# P-value from Data
+
+P value of int:
+
+```{r}
+2*pt(-6.842,12)
+#2 * probability of t where t is -6.842 and df is 12
+```
+
+# Expected Value confidence interval
+
+```{r}
+nitro <- read_xls("C:/Users/tcaal/Desktop/R/4753/Final_Review/NITRO.xls")
+```
+
+```{r}
+nitrolm <- lm(formula = NITRO ~ AMMON, data = nitro)
+#E(Y| x = 100)
+predict(nitrolm, newdata = data.frame(AMMON = 100), interval = "confidence", level = 0.90 )
+#Y| x = 100
+predict(nitrolm, newdata = data.frame(AMMON = 100), interval = "prediction", level = 0.90 )
+```
+
+# cook's data
+
+```{r}
+#largest cook's value removed
+
+nitrolm2 <- lm(NITRO ~ AMMON, nitro[-80,])
+summary(nitrolm2)
+```
+
+# Confidence interval for sigma^2
+
+```{r}
+ssq <- sum(residuals(nitrolm)^2)/(dim(nitro)[1] - 2)
+chiL <- qchisq(1-0.05/2, (dim(nitro)[1] - 2))
+L <- ssq*((dim(nitro)[1] - 2))/chiL
+L
+```
+

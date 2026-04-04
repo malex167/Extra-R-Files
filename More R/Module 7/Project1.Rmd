@@ -1,0 +1,235 @@
+---
+title: "Project 1"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Task 1:
+
+## Parameters of interest:
+
+*N is the number of seats on the flight in question (known)
+*n is the number of tickets sold (unknown)
+*p is the probability of a person with a ticket to show up for the flight (known)
+*$$\gamma$$ is the probability of a flight being overbooked (known)
+
+$$Y_i\sim Bern(p)$$
+Here, Y is independant and identically distributed.
+
+$$S=\sum_{i=1}^nY_i=Y_1+Y_2+...+Y_n$$
+$$S\sim Bin(n,p)$$
+$$P(S>N)=\gamma$$
+Therefore:
+$$P(S\le N)=1-\gamma$$
+
+# Task 2:
+
+Using R's function for a binomial:
+
+$$pbinom(N, n, p)=1-\gamma$$
+$$1-pbinom(N, n, p)-\gamma=0$$
+Where:
+$$1-pbinom(N, n, p)-\gamma=f(n)$$
+
+# Task 3:
+
+```{r}
+library(tidyverse)
+N <- 200
+p <- 0.95
+g <- 0.2
+npos <- 200:220
+
+fn <- function(N, n, gamma, p){
+  fun <- (1 - g - pbinom(N, n, p))
+  values <- data.frame(fun)
+  Obj <- data.frame(Objective = fun, n = n)
+  
+  final <- Obj |>
+    mutate(absn = abs(Objective))
+   
+  min <- which.min(final$absn)
+  
+  p <- final |>
+    ggplot(aes(x = n, y = Objective)) +
+    geom_point(aes(x = n, y = absn), 
+               fill = 'red', 
+               shape = 21, 
+               size = 3) +
+    geom_point((aes(x = n, y = Objective)), 
+               fill = 'blue', 
+               shape = 21, 
+               size = 3) +
+    geom_line() +
+    theme_classic() +
+    geom_hline(yintercept = 0, color = 'red') +
+    geom_vline(xintercept = n[min], color = 'red') +
+    ggtitle("Objective vs. n to find optimal tickets sold",
+             subtitle = paste("(", n[min], ")", "gamma = ", g, "N = ", N, "discrete"))
+  
+  p
+}
+
+fn(N, npos, g, p)
+```
+
+
+
+
+
+
+# Task 4:
+
+Since the pnorm function is being used, indicating a lower tail end probability of:
+
+$$P(N \le 200)$$
+A correction of 0.5 is added. 
+
+```{r}
+N <- 200
+npos <- runif(100, 200, 220)
+p <- 0.95
+mu <- npos*p
+sd <- sqrt(npos*p*(1-p))
+g <- 0.2
+
+Normal <- function(N, gamma, mu, sd) {
+  fn <- (1 - g - pnorm(N + 0.5, mu, sd))
+  data <- data.frame(Objective = fn, n = npos)
+  absn <- abs(fn)
+  min <- which.min(absn)
+
+  plt <- data |>
+    ggplot(aes(x = n, y = Objective)) +
+    geom_line() +
+    theme_classic() +
+    geom_hline(yintercept = 0, color = 'blue') +
+    geom_vline(xintercept = npos[min], color = 'blue') +
+    ggtitle("Objective vs. n to find optimal tickets sold",
+            subtitle = paste("(", npos[min], ")", "gamma = ", g, "N = ", N, "continuous"))
+  
+  plt
+}
+
+Normal(N, g, mu, sd)
+
+```
+
+# Task 5:
+
+```{r}
+N <- 200
+p <- 0.95
+g <- 0.2
+
+funcon <- function(n) {
+  1 - g - pnorm(N + 0.5, n*0.95, sqrt(n*p*(1-p)))
+}
+
+rootSolve::uniroot.all(funcon, c(200, 220))
+```
+
+Using uniroot on the continuous function appears to work fine but trying to run optimise on the discrete functions creates errors. It appears optimise works on a continuous scale and provides unreliable data for the pbinom distribution.
+
+```{r}
+N <- 200
+p <- 0.95
+g <- 0.2
+
+fundis <- function(n) {
+  abs(1 - g - pbinom(N, n, p))
+}
+
+optimise(fundis, c(200:220), maximum = FALSE)
+plot(fundis(200:220), type = 'l')
+```
+
+There is clearly a minimum in this range when using whole integers with pbinom but optimise can't seem to identify this value. From the output, regardless of having maximum set to False, optimise is defaulting to a maximum since pbinom is trying to compute with a non-integer value. 
+
+# Task 6
+
+```{r}
+N <- 200
+p <- 0.95
+g <- 0.2
+n <- 220
+library(patchwork)
+project1 <- function(N, n, gamma, p) {
+  nposd <- N:n
+  nposc <- runif(n/2, N, n)
+  mu <- nposc*p
+  sd <- sqrt(nposc*p*(1-p))
+  
+  fun1 <- (1 - g - pbinom(N, nposd, p))
+  Obj <- data.frame(Objective = fun1, n = nposd)
+  
+  final <- Obj |>
+    mutate(absn = abs(Objective))
+   
+  min1 <- which.min(final$absn)
+  
+  plt1 <- final |>
+    ggplot(aes(x = n, y = Objective)) +
+    geom_point((aes(x = n, y = Objective)), 
+               fill = 'blue', 
+               shape = 21, 
+               size = 3) +
+    geom_line() +
+    theme_classic() +
+    geom_hline(yintercept = 0, color = 'red') +
+    geom_vline(xintercept = nposd[min1], color = 'red') +
+    ggtitle("Objective vs. n to find optimal tickets sold",
+             subtitle = paste("(", nposd[min1], ")", "gamma = ", g, "N = ", N, "discrete"))
+  
+  fun2 <- (1 - g - pnorm(N + 0.5, mu, sd))
+  data <- data.frame(Objective = fun2, n = nposc)
+  absn <- abs(fun2)
+  min2 <- which.min(absn)
+
+  plt2 <- data |>
+    ggplot(aes(x = n, y = Objective)) +
+    geom_line() +
+    theme_classic() +
+    geom_hline(yintercept = 0, color = 'blue') +
+    geom_vline(xintercept = nposc[min2], color = 'blue') +
+    ggtitle("Objective vs. n to find optimal tickets sold",
+            subtitle = paste("(", nposc[min2], ")", "gamma = ", g, "N = ", N, "continuous"))
+  
+  funcon <- function(n) {
+  1 - g - pnorm(N + 0.5, n*p, sqrt(n*p*(1-p)))
+  }
+  
+  root <- rootSolve::uniroot.all(funcon, c(N, n))
+
+  l <- list(n_discrete = nposd[min1],
+            n_continuous = nposc[min2],
+            N = N,
+            probability = p,
+            gamma = g,
+            root = root)
+  
+  print(l)
+  plt1 / plt2
+
+}
+
+project1(N, n, g, p)
+```
+
+# Task 7:
+
+*Upper portion of the application*
+
+![](C:/Users/tcaal/Desktop/R/4753/Module 7/shinypic1.png)
+
+*Lower portion of the application*
+
+![](C:/Users/tcaal/Desktop/R/4753/Module 7/shinypic2.png)

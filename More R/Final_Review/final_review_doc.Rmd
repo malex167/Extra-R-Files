@@ -1,0 +1,236 @@
+---
+title: "Final Review Doc"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readxl)
+library(ggplot2)
+library(dplyr)
+library(tidyverse)
+```
+
+# Question 1: SLR Estimates
+
+## 4 assumptions of epsilon
+
+1: The mean of the probability distribution of e is 0. That is, the
+average of the errors over an infinitely long series of experiments is 0 for each setting
+of the independent variable x. This assumption implies that the mean value of
+y, E(y), for a given value of x is E(y) = beta_0 + beta_1 x.
+
+2: The variance of the probability distribution of e is constant for all
+settings of the independent variable x. For our straight-line model, this assumption
+means that the variance of e is equal to a constant, say, s2, for all values of x.
+
+3: The probability distribution of e is normal.
+
+4: The errors associated with any two different observations are
+independent. That is, the error associated with one value of y has no effect on the
+errors associated with other y values.
+
+## interpreting outputs/ summary of lm
+
+```{r}
+ddt <- read.csv("C:/Users/tcaal/Desktop/R/DDT.csv")
+```
+
+```{r}
+ylm <- lm(LENGTH ~ WEIGHT, ddt)
+summary(ylm)
+```
+Intercept estimate is beta_0 estimator, estimate/std. error = t value which is the Tcalc value. The estimate for sigma hat is the 5.221 which is the sqrt(RSS/df). Pr < alpha rejects null hypothesis (RAR) where:
+```{r}
+# 2 * the negative of Tcalc
+2 * pt(-23.41, 142)
+```
+## Diagnostic Plot
+
+```{r}
+plot(ylm, which = 1)
+```
+```{r}
+# Produces confidence interval for Beta_0 and Beta_1 (not the estimators but the actual values from the sample)
+confint(ylm)
+```
+
+# Quesiton #2: Quadratic
+
+```{r}
+spruce <- read.csv("C:/Users/tcaal/Desktop/R/4753/Module 13/SPRUCE.csv")
+```
+
+
+
+```{r}
+ylm2 <- lm(Height ~ BHDiameter, spruce)
+ylm3 <- lm(Height ~ BHDiameter + I(BHDiameter^2), spruce)
+summary(ylm2)
+summary(ylm3)
+```
+R^2 value for a quadratic fit better match compared to linear model, additionally the I function ("as is") works on the terms of the formulae to produce a model, when it is used with ^ the exponent isn't evaluated but rather viewed at as a component to the formulae. 
+
+R.sqr = MSS/TSS where:
+TSS = MSS + RSS
+
+# Questions 3 & 4: Wrangling Data (DPLYR) and Outliers
+
+Taken from Midterm:
+
+```{r}
+ddt <- read_xls("C:/Users/tcaal/Desktop/R/DDT.xls")
+head(ddt, 3)
+```
+
+## Z-score for possible outliers
+
+```{r}
+new <- ddt |>
+  mutate(z = (LENGTH - mean(LENGTH))/sd(LENGTH)) |>
+  filter(abs(z) > 2 & abs(z) < 3)
+new$LENGTH
+```
+
+## Boxplot for possible outliers
+
+```{r}
+b3 <- boxplot(ddt$LENGTH, range = 3)$out
+b15 <- boxplot(ddt$LENGTH, range = 1.5)$out
+setdiff(b15, b3)
+```
+
+## Basic Boxplot
+
+```{r}
+ddt |>
+  ggplot(aes(x = SPECIES, y = LENGTH, fill = RIVER)) +
+  geom_boxplot() +
+  ggtitle("Alex Force")
+```
+
+
+
+```{r}
+mo <- read_xls("C:/Users/tcaal/Desktop/R/4753/MOAGUN.xls")
+```
+
+## Random functions like relocate and apply
+
+```{r}
+n <- mo |>
+  relocate(HorizS1, .before = HorizS2)
+n
+```
+
+```{r}
+s <- apply(n, 2, sd)
+range <- apply(n, 2, IQR)
+range/s
+```
+
+## Chebyshev and Empirical, also determining probabilities
+
+Chebyshev states that at least 75% of the data will be within 2 standard deviations while empirical states that 95% will be. 
+
+```{r}
+m1 <- mean(n$HorizS1)
+m2 <- mean(n$HorizS2)
+m3 <- mean(n$HorizS4)
+
+pnorm(6, m1, 1) - pnorm(4, m1, 1)
+pnorm(6, m2, 2) - pnorm(4, m2, 2)
+pnorm(6, m3, 4) - pnorm(4, m3, 4)
+```
+
+## Pivot_longer and histograms
+
+```{r}
+p <- n |>
+  pivot_longer(col = starts_with("HorizS"),
+               names_to = "Horiz",
+               values_drop_na = TRUE)
+
+head(p, 6)
+```
+
+```{r}
+p |>
+  ggplot(aes(x = value, fill = Horiz)) +
+  geom_histogram(bins = 35) +
+  facet_wrap(~Horiz) +
+  ggtitle("Alex Force")
+```
+
+# Confidence intervals and T.tests
+
+```{r}
+#Bootstrapping data and then finding the confidence interval
+library(dplyr)
+df <- ddt %>% filter(SPECIES == "LMBASS") 
+df$LENGTH
+f <- function(x) {
+ ybar <- sample(x = x,size = length(x), replace = TRUE)
+ ybar
+}
+
+v <- replicate(10000, f(df$LENGTH))
+quantile(x = v, c(0.05/2, 1-0.05/2))
+t.test(df$LENGTH)
+```
+
+## Difference in population means
+
+```{r}
+# Check variance for 2 sample t.test
+df1 <- ddt |>
+  filter(SPECIES == "CCATFISH")
+
+df2 <- ddt |>
+  filter(SPECIES == "LMBASS")
+
+t.test(df1$LENGTH, df2$LENGTH, var.equal = TRUE)
+var.test(df1$LENGTH, df2$LENGTH)$conf.int
+```
+
+If it is a paired t.test then you can either make a column and find the difference or set paired = TRUE. 
+
+# Question #5: Basic Shiny
+
+Just have to know the basic workings of a shiny application
+
+# Question #6: Package Making
+
+Understand common issues and troubleshooting, also should be pretty easy.
+
+# Question #7-10: Estimation, Method of Moments, Difference in proportions, Confidence intervals, bootstrap, least squares
+
+# Objective Function: Project 1 and Midterm
+
+```{r}
+N <- 200
+p <- 0.95
+g <- 0.2
+f1 <- function(n) abs(1 - g - pnorm(N + 0.5, n*p, sqrt(n*p*(1-p))))
+f2 <- function(n) 1 - g - pnorm(N + 0.5, n*p, sqrt(n*p*(1-p)))
+```
+
+```{r}
+optimise(f1, c(200, 250))
+rootSolve::uniroot.all(f2, c(200, 250))
+```
+
+```{r}
+plot(f1(200:250), type = "l")
+```
+
+
+

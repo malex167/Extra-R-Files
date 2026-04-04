@@ -1,0 +1,110 @@
+---
+title: "Lab 9"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Task 1
+
+## (a)
+
+$$\int_{-5}^5\frac{c}{500}(25-y^2)dy=\int_{-5}^5 \frac{c}{20}dy-\int_{-5}^5\frac{cy^2}{500}dy$$
+$$\frac{cy}{20}-\frac{cy^3}{1500}\Bigg|_{-5}^5=[\frac{c}{4}-\frac{125c}{1500}]-[-\frac{c}{4}+\frac{125c}{1500}]$$
+$$\frac{c}{2}-\frac{c}{6}=\frac{c}{3}=1, c=3$$
+
+## (b)
+
+$$F(y)=\int_{-5}^y\frac{3}{20}-\frac{3y^2}{500}dy=\frac{3y}{20}-\frac{y^3}{500}\Bigg|_{-5}^y=[\frac{3y}{20}-\frac{y^3}{500}]-[-\frac{3}{4}+\frac{1}{4}]$$
+$$F(y)=\frac{75y-y^3}{500}+\frac{1}{2}$$
+
+## (c)
+
+$$P(\le 3)=F(3)=\frac{75*3-3^3}{500}+\frac{1}{2}=0.896$$
+
+```{r}
+ptrain <- function(y) {
+  (75*y-y^3)/(500) + 0.5
+}
+
+ptrain(0)
+```
+
+# Task 2 & Task 3
+
+```{r}
+mytrain <- function(a, b) {
+  
+dtrain <- function(x) {
+  ifelse(-5 < x & x < 5, (3/500)*(25 - x^2), 0)
+}
+
+xcurve <- seq(a, b, length = 500)
+ycurve <- dtrain(xcurve)
+
+prob <- ptrain(2) - ptrain(-3)
+dec <- round(prob, 4)
+
+curve(dtrain(x), 
+      xlim = c(a - 5, b + 5),
+      col = 'blue',
+      xlab = 'Y value',
+      ylab = 'Density',
+      main = "Time a train is late")
+axis(1, at = c(a))
+axis(1, at = c(b))
+polygon(x = c(a, xcurve, b), 
+        y = c(0, ycurve, 0), 
+        col = 'red')
+text(6, 0.10, paste0("Area = ", dec))
+
+}
+
+mytrain(-3, 2)
+```
+
+# Task 4 and Task 5
+
+![](C:/Users/tcaal/Desktop/R/4753/Module 9/shiny.png)
+
+# Task 6
+
+```{r}
+dtrain <- function(x) {
+  ifelse(-5 < x & x < 5, (3/500)*(25 - x^2), 0)
+}
+
+  qtrain <- function(w) {
+    f <- function(x) 1/500*(75*x - x^3 +250)-w
+    uniroot(f, interval = c(-5,5))$root
+  }
+
+rtrain <- function(n, w = 0.3){
+  
+  f <- function(x) 1/500*(75*x - x^3 +250)-w
+  curve(f, c(-5, 5), xlab = "Y", ylab = "Objective function f")
+  abline(h = 0, lwd = 2, col = "blue")
+
+  r <- replicate(n, qtrain(w = runif(1)))
+  h <- hist(r, plot = FALSE)
+  ratio <- (h$density)/(max(h$density))
+  hist(r,
+       freq = FALSE,
+       xlab = 'Y',
+       ylab = 'Density',
+       main = "Simulation of the time a train is late",
+       col = rgb(0, ratio, 0))
+  curve(dtrain(x), add = TRUE, col = 'red', lwd = 2)
+}
+
+v <- rtrain(n = 10000, w = 0.4)
+head(v, 10)
+```
+
