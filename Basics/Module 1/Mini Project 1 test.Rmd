@@ -1,0 +1,48 @@
+---
+title: "Mini Project 1"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+ddt <- read.csv("DDT.csv")
+
+myddt <- function(df, xsp, xri){
+  dfsp <- df[ddt$SPECIES == xsp, ]
+  dfri <- df[ddt$RIVER == xri, ]
+  dfspri <- df[ddt$SPECIES == xsp & ddt$RIVER == xri, ]
+  boxplot(dfsp$LENGTH, main = xsp, col = "Blue", bg = "Red", pch = 21)
+  write.csv(x = dfsp, 
+            file = "dfsp.csv",
+            row.names = FALSE)
+  write.csv(x = dfri, 
+            file = "dfri.csv",
+            row.names = FALSE)
+  write.csv(x = dfspri, 
+            file = "dfspri.csv",
+            row.names = FALSE)
+  list(dfsp = dfsp, dfri = dfri , dfspri = dfspri)
+}
+l <- myddt(df = ddt,xsp = "CCATFISH", xri = "TRM")
+```
+
+```{r}
+head(l$dfsp)
+```
+
+```{r}
+head(l$dfri)
+```
+
+```{r}
+head(l$dfspri)
+```
+
+```{r}
+dir(pattern = ".csv")
+```

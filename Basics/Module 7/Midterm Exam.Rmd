@@ -1,0 +1,70 @@
+---
+title: "Midterm Exam"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Question 1: Chebyshev Theorem
+
+![](cheb.jpg){}
+
+# Question 2: Bayes' Rule
+
+![](Bayes.jpg){}
+
+# Question 3: Fatal
+
+```{r}
+fatal <- readxl::read_excel("FATAL.XLS")
+
+box <- boxplot(fatal$Fatalities,
+               main = "Fatalities from Fatal Data", 
+               range = 3,
+               col = "Green",
+               bg = "Red", 
+               pch = 21)
+```
+
+```{r}
+ftl <- function(dt, variable){
+  ftvar <- dt[fatal$Fatalities == variable, ]
+  box <- boxplot(fatal$Fatalities,
+               main = variable, 
+               ylab = "Number of Fatalities",
+               range = 3,
+               col = "Green",
+               bg = "Red", 
+               pch = 21)
+  list(ftvar = ftvar)
+}
+r <- ftl(dt = fatal, variable = "Fatalities")
+```
+
+```{r}
+s <- scale(fatal$Fatalities,center = TRUE, scale = TRUE)[, 1]
+  z <- matrix(c(s, fatal$Fatalities), ncol = 2, byrow = FALSE)
+  p <- matrix(z[abs(s) >=2 & abs(s) <= 3 ], ncol = 2, byrow = FALSE)
+  H <- matrix(z[abs(s) > 3], ncol = 2, byrow = FALSE)
+  list(possible_outliers = p[,2])
+  list(likely_outliers = H[,2])
+```
+The deficiencies in using z to find outliers is that it doesn't include every outlier that can be observed from the box plot, from the box plot above there are multiple outliers just outside the whiskers along with the more extreme outliers of 1000 and 2500. The z score identifies the value of 1000 as only a possible outlier and the value of 2500 as a likely outlier. From the boxplot and whiskers though multiple outliers are observed that lie more than 3 times the IQR. 
+
+
+# Question 4: Y binomial
+
+![](Ybin.jpg){}
+
+# Question 5: Y Unif
+
+![](Unif1.jpg){}
+![](Unif2.jpg){}

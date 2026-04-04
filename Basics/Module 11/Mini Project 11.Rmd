@@ -1,0 +1,47 @@
+---
+title: "Mini Project 11"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Question 1: Plotting Function
+
+```{r}
+y<- c(10.03641, 10.06392, 10.20075, 10.17549, 10.04337, 10.03139, 10.19933, 10.11292, 10.21864, 10.01266)
+fy <- function(y,theta){
+  exp(-1*(y-theta))
+}
+
+plot(y, fy(y,theta=10))
+```
+
+# Question 2 and 3:
+
+![](Q2.jpg){}
+
+The derivative with respect to theta is equal to 1 which cannot be set equal to zero and solved.
+
+# Question 4:
+
+The estimator will be a min, although the second derivative is equal to zero which would either be inconclusive or indicate an inflection point, the limits and graph indicate that theta would be a minimum value for the function of y. 
+
+# Question 5:
+
+![](Q5.jpg){}
+
+$$F_{Ymax}(y)=n[1-e^{\theta-y}]^{n-1}*(e^{\theta-y})$$
+
+$$F_{Ymin}(y)=n[1-(1-(e^{\theta-y}))]^{n-1}*(e^{\theta-y})$$
+
+# Question 6:
+
+I made multiple attempts at figuring at what the value of theta was but it seems I keep making some mistake interpreting what the estimate is actually equal to. I initially assumed that, like p from the class session, theta was equal to the mean of the specific y values provided. This was not the case though, I tried interpreting the hints from missing the quiz question since it appeared that the most frequent occurrence of y is at the same value theta is equal to. This lead me to assume that the estimator is equal to the value of y, this also was incorrect. Can you leave feedback directing how I'm supposed to interpret this question?

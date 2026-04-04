@@ -1,0 +1,243 @@
+---
+title: "Homework 4"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+10/10 questions completed
+
+# Question 1:
+
+$$Z=\frac{Y}{X},Y=ZX$$
+$$f_y(y), -\infty < y < ZX$$
+$$f_x(x), -\infty < x < \infty$$
+
+Since x and y are independent random variables, the function of z is equal to the product of each individual function across the range for x and y. The linear function z, denoted as y/x, is altered with respect to Y and applied to the range covering the function of y as shown below:
+
+$$\int_{-\infty}^\infty \int_ {-\infty}^{ZX} f_x(x)f_y(y)dydx$$
+$$\int_{-\infty}^\infty |x|f_x(x)[f_y(ZX)-f_y(-\infty)]dx$$
+The function of x is a constant since the initial integration is for dy, when the product of f(x)f(y) is integrated though the absolute value of x is multiplied by the constant f_x(x). The limits are then evaluated from negative infinity to ZX as shown, for an exponential function the function f_y(y) evaluated at negative infinity goes to zero, so:
+
+$$\int_{-\infty}^\infty |x|f_x(x)f_y(ZX)dx$$
+
+# Question 2:
+
+$$f(x)=e^{-x}, x>0$$
+$$f(y)=e^{-y},y>0$$
+$$y=zx$$
+$$f_z(z)=\int_{0}^\infty \int_ {0}^{ZX} e^{-(x+y)}dydx$$
+$$=\int_{0}^\infty-e^{-(x+y)} \Bigg |_0^{XZ}dx$$
+$$=\int_{0}^\infty e^{-x}-e^{-x-xz}dx$$
+$$=\frac{-e^{-x-xz}}{-z-1} - e^{-x} \Bigg|_0^\infty$$
+$$=1-\frac{1}{z+1}=\frac{z}{z+1}$$
+
+# Question 3:
+
+## part a
+
+### Maximum Likelihood Estimator
+
+$$f(y)=\frac{ye^{-y/\beta}}{\beta^2},y>0$$
+$$L(\beta)=ln(\frac{\sum_{i=1}^n y_i e^{-\sum_{i=1}^n y_i/\beta}}{\beta^{2n}})$$
+$$\sum_{i=1}^nln(y_i)-\frac{1}{\beta}ln(\sum_{i=1}^n y_i)-2n*ln(\beta)$$
+$$\frac{d}{d\beta}L(\beta)=\frac{1}{\beta^2}\sum_{i=1}^ny_i-\frac{2n}{\beta}=0$$
+$$\hat{\beta}=\frac{\bar{y}}{2}$$
+
+### MoM Estimator
+
+$$m_1=E(Y)=\int_{0}^\infty\frac{y^2e^{-y/\beta}}{\beta^2}dy$$
+$$=\frac{1}{\beta}[-y^2e^{-y/\beta}\beta-\beta\int2ye^{-y/\beta}dy$$
+$$=\frac{-y^2e^{-y/\beta}+2y\beta e^{-y/\beta}+2\beta^2e^{-y/\beta}}{\beta}$$
+$$m_1=2\beta=\bar{Y}$$
+$$\hat{\beta}=\frac{\bar{y}}{2}$$
+
+
+## part b
+
+Both the MLE and MoM are identical so the expected value and variance are also identical.
+
+$$E(\hat{B})=E(\frac{\bar{y}}{2})=\frac{1}{2}E(\bar{y})=\frac{1}{2n}E(\sum_{i=1}^ny_i)=\frac{2\beta}{2n}=\beta$$
+$$V(\hat{\beta})=V(\frac{\bar{y}}{2})=\frac{1}{4n^2}V(\sum_{i=1}^ny_i)=\frac{2\beta^2}{4n^2}=\frac{\beta^2}{2n}$$
+
+# Question 4:
+
+$$f(y)=\frac{e^{-\lambda}\lambda^y}{y!}, y>\infty$$
+
+## part a
+
+$$E(\bar{y_1}-\bar{y_2})=E(\bar{y_1})-E(\bar{y_2})=\mu_1-\mu_2$$
+
+For a Poisson distribution:
+
+$$E(Y)=\lambda$$
+so:
+
+$$\mu_1=\lambda_1,\mu_2=\lambda_2$$
+and:
+$$E(\bar{y_1}-\bar{y_2})=\lambda_1-\lambda_2$$
+
+## part b
+
+$$\sigma^2=V(Y)=\lambda$$
+$$l=(\bar{y_1}-\bar{y_2})$$
+$$V(l)=\sigma^2_l=a^2V(\bar{y_1})+b^2V(\bar{y_2})+2abCov(\bar{y_1}-\bar{y_2})$$
+Since they're independent, Cov=0:
+
+$$V(\bar{y_1}-\bar{y_2})=\frac{\sigma^2_1}{n_1}+\frac{\sigma^2_2}{n_2}=\frac{\lambda^2_1}{n_1}+\frac{\lambda^2_2}{n_2}$$
+
+## part c
+
+For a large sample size:
+
+$$(\bar{y_1}-\bar{y_2})\pm z_{\alpha/2}\sqrt{\frac{\sigma^2_1}{n_1}\frac{\sigma^2_2}{n_2}}$$
+$$=(\lambda_1-\lambda_2)\pm z_{\alpha/2}\sqrt{\frac{\lambda^2_1}{n_1}+\frac{\lambda^2_2}{n_2}}$$
+
+# Question 5:
+
+## part a
+
+$$E(\bar{y})=\frac{1}{n}\sum_{i=1}^nE(y_i)$$
+$$E(y_i)=\int_\theta^{\theta+1}ydy$$
+$$=\frac{y^2}{2}\bigg|_{\theta}^{\theta+1}=\theta +1/2$$
+$$E(\bar{y})=\frac{1}{n}\sum_{i=1}^n(\theta+1/2)=\theta+\frac{1}{2n}$$
+Here, y bar doesn't equal theta indicating it is a biased estimator with the bias being the 1/2n. 
+
+## part b
+
+$$V(\bar{y})=\frac{1}{n^2}\sum_{i=1}^nV(y_i)$$
+$$V(y_i)=E(y^2)-E(y)^2$$
+$$E(y^2)=\int_\theta^{\theta+1}y^2dy=\frac{y^3}{3}\bigg|_\theta^{\theta+1}=\theta^2+\theta+\frac{1}{3}$$
+$$V(y_i)=\theta^2+\theta+\frac{1}{3}-(\theta+1/2)^2=\theta+\frac{1}{12}$$
+$$V(\bar{y})=\frac{1}{n^2}\sum_{i=1}^n\theta+\frac{1}{12}=\theta+\frac{1}{12n}$$
+
+## part c
+
+An unbiased estimate of theta would be:
+
+$$\hat{\theta}=\bar{y}-\frac{1}{2n}$$
+Proof:
+
+$$E(\hat{\theta})=E(\bar{y}-\frac{1}{2n})=E(\bar{y})-E(\frac{1}{2n})=\theta+\frac{1}{2n}-\frac{1}{2n}=\theta$$
+
+# Question 6:
+
+## part a
+
+$$z=\frac{y}{\sigma}\sim N(0,1)$$
+
+From Theorem 6.11:
+
+$$z^2=\frac{y^2}{\sigma^2}\sim \chi^2=\frac{(n-1)S^2}{\sigma^2}$$
+$$g(z)=G'(z)=\frac{d}{dz}[P(\frac{y^2}{\sigma^2}\le z)]=\frac{d}{dz}[P(-\sigma\sqrt{z} < y<\sigma\sqrt{z})]$$
+Since it is normally distributed:
+
+$$=\frac{d}{dz}[F_Y(\sigma\sqrt{z})-(1-F_Y(\sigma\sqrt{z})]=\frac{d}{dz}[2F_Y(\sigma\sqrt{z}-1)]$$
+$$=2f_y(\sigma\sqrt{z})(\frac{\sigma}{2\sqrt{z}})=\frac{2\sigma}{\sqrt{z}}[\frac{e^{-\sigma^2z/2\sigma^2}}{2\sigma\sqrt{2\pi}}]$$
+$$=\boldsymbol{\frac{e^\frac{-z}{2}}{\sqrt{2\pi}\sqrt{z}}}$$
+
+## Part b
+
+For a 95% confidence interval where alpha is equal to 0.05:
+
+$$ P(\chi_{\alpha/2}<\frac{y^2}{\sigma^2}<\chi_{1-\alpha/2})=0.95$$
+$$P(\frac{y^2}{\chi_{(\alpha/2},1)}<\sigma^2<\frac{y^2}{\chi_{(1-\alpha/2},1)})=0.95$$
+Therefore, the confidence interval is:
+
+$$(\frac{y^2}{\chi_{(0.025,1)}},\frac{y^2}{\chi_{0.975,1)}})$$
+
+# Question 7:
+
+## part a
+
+$$f(y)=\frac{y^{\alpha-1}e^{-y/\beta}}{\beta^\alpha\Gamma(\alpha)}, y>0$$
+$$\frac{d}{dy}[\frac{2y}{\beta}]=\frac{2}{\beta}$$
+$$f_x=f_{\frac{2y}{\beta(y)}}=(\frac{(\frac{2y}{\beta})^{\alpha-1}e^{-\frac{\beta y}{2}/\beta}}{\beta^\alpha\Gamma(\alpha)})\frac{\beta}{2}$$
+$$=\frac{y^{\alpha-1}e^{-y/2}}{\beta^\alpha\Gamma(\alpha)}$$
+**This is a gamma distribution with an alpha value of 1 and a beta value of 2.**
+
+## part b
+
+$$M_Y(t)=(1-t\beta)^{-\alpha}$$
+This is the MGF of a gamma distribution, since we found that alpha is 1 and beta is 2:
+
+$$=(1-2t)^{-1}$$
+$$M_{2Y/\beta}(t)=e^{bt}M_Y(at)=(1-\frac{4t}{\beta})^{-1}=(1-2t)^{-1}$$
+This is the MGF of a Chi square distribution where:
+
+$$-1=-v/2$$
+$$v=2$$
+Where v is the degrees of freedom.
+
+## part c
+
+$$\frac{2Y}{\beta}\sim \chi^2(v=2)$$
+$$P(\chi_{0.025,1}^2\le\frac{2Y}{\beta} \le\chi_{0.975,1}^2)=0.95$$
+$$P(\frac{2Y}{\chi_{0.025,1}^2}<\beta<\frac{2Y}{\chi_{0.975,1}^2})=0.95$$
+So the control limits are:
+
+$$(\frac{2Y}{\chi_{0.025,1}^2},\frac{2Y}{\chi_{0.975,1}^2})$$
+
+# Question 8:
+
+## part a
+
+$$\bar{y}-t_{\alpha/2}(\frac{s}{\sqrt{n}})\le\mu\le\bar{y}+t_{\alpha/2}(\frac{s}{\sqrt{n}})$$
+Since the data is normally distributed and symmetrical, the midpoint of the interval is equal to y bar, so:
+
+$$E(\bar{y})=\mu$$
+Here, the expected value of y bar is equal to mu which is unbiased indicating that the midpoint is also an unbiased estimator.
+
+## part b
+
+$$\frac{(n-1)s^2}{\chi_{\alpha/2}^2}\le \sigma^2 \le \frac{(n-1)s^2}{\chi_{1-\alpha/2}^2}$$
+
+Unlike the distribution in part a, part b has a distribution that isn't symmetrical. In part a, mu is the center with tails going off to both sides in equal magnitude but opposite direction. In part b though the "1-alpha/2" component of the chi-squared value leaves it asymmetric indicating the the expected value of sigma squared would not be unbiased. 
+
+![](Q8.jpg){}
+
+# Question 9:
+
+## part a
+```{r}
+library(readxl)
+data <- read_excel("Q9.xlsx")
+data
+difference <- matrix(data$Night-data$Day)
+difference
+t.test(difference, mu=0, conf.level=0.90)$conf.int
+```
+
+**Instead of doing day minus night, night minus day was used to get a positive value demonstrating the increase of diazinon residue when going from day to night.**
+
+## part b
+
+A student T test was used which relies on the assumption that the population of the paired differences is normally distributed. Additionally, mu was set to 0 to indicate the null hypothesis where the true value of the mean is 0.
+
+## part c
+
+From the interval in part a, it was shown that with a 90% confidence the mean diazinon residue levels at night are between 18.91901 and 58.89917 greater than the day time. 
+
+# Question 10:
+
+```{r}
+Q10 <- read_excel("IODINE.xlsx")
+Q10
+t.test(Q10$Concentration, mu=0, conf.level=0.95)
+summary(Q10$Concentration)
+```
+
+From the t test conducted, an interval of (5.496373,5.510427) was determined indicating that the precision of the measurements corresponding to a 95% confidence in the data will fall within this range. From further statistical analysis the mean and median are virtually identical at 5.503 and 5.502 respectively indicating little deviation and skewedness.  
+
+
+
+
+
+

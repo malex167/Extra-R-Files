@@ -1,0 +1,16 @@
+b <- 2.5
+n=10
+Q1 <- b^2/n
+Q1
+
+Q2 <- CRAMER RAO IS ALWAYS LESS THAN OR EQUAL TO VARIANCE USING ESTIMATOR
+Q3 <- YES
+Q4 <- YES
+
+Q5 <- 10/11
+Q5
+Q6 <- YES
+Q7 <- unbiased
+Q8 <- B2
+Q9 <- YES
+Q10 <- T

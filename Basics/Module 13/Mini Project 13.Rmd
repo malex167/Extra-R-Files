@@ -1,0 +1,68 @@
+---
+title: "Mini Project 13"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Confidence Interval:
+
+![](Q1.jpg){}
+
+$$(\bar{y_1}-\bar{y_2})\pm t_{\alpha/2}\sqrt{s_p^2(\frac{1}{n_1}+\frac{1}{n_2})}$$
+
+
+# Boxplots and t.test:
+
+```{r}
+library(readxl)
+data <- read_excel("PATENT.xls")
+TW <- var.test(data$Text,data$Witness)$conf.int
+TI <- var.test(data$Text,data$Intersection)$conf.int
+IW <- var.test(data$Intersection,data$Witness)$conf.int
+TW
+TI
+IW
+myf <- function(x){
+  ttw <- t.test(data$Text,data$Witness,mu=0, var.equal = TRUE)
+  tti <- t.test(data$Text,data$Intersection,mu=0,var.equal = TRUE)
+  tiw <- t.test(data$Intersection,data$Witness,mu=0,var.equal = TRUE)
+  print(ttw)
+  print(tti)
+  print(tiw)
+  boxplot(data,
+          main="Zinc Measurements for 3 Locations",
+          xlab = "Notebook Locations",
+          ylab = "Zinc Level",
+          col = c("Red","Green","Blue"))
+}
+
+myf(data)
+```
+
+# Equal Population Variances:
+
+From the var.test, all combinations corresponded to an interval containing the value 1 which indicates that equal variances is plausible. This was included when conducting the t.test where var.equal was set to "TRUE". Additionally, it is also important to note that each interval produced from the two sample t.tests contains the value 0 which is indicates the plausibility of the difference of means equaling 0. 
+
+# Welch Intervals:
+
+```{r}
+welch <- function(x){
+  wttw <- t.test(data$Text,data$Witness,mu=0, var.equal = FALSE)
+  wtti <- t.test(data$Text,data$Intersection,mu=0,var.equal = FALSE)
+  wtiw <- t.test(data$Intersection,data$Witness,mu=0,var.equal = FALSE)
+  print(wttw)
+  print(wtti)
+  print(wtiw)
+}
+welch(data)
+```
+
+The Welch intervals produced are similar to the prior intervals generated under the assumption of equal variances. In all instances the value of 0 is plausible indicating that the difference in means could potentially be 0 for all intervals analyzed. 

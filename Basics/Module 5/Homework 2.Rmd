@@ -1,0 +1,205 @@
+---
+title: "Homework 2"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+10/10 Questions were completed in this assignment.
+
+
+# Question 1: MS 3.50
+
+[H: Detects Hit]
+
+[D: Defect exists]
+
+[N: No defect exists]
+
+$$P(H\mid D)=0.97$$
+
+$$P(H\mid N)=0.005$$
+
+$$P(D)=0.01$$
+
+$$P(D\mid H)=\frac{P(H\cap D)}{P(D)}=\frac{P(D)*P(H\mid D)}{P(D)*P(H\mid D) + P(N)*P(H\mid N)}$$
+
+
+
+```{r}
+pd <- 0.01
+pn <- 0.99
+phd <- 0.97
+phn <- 0.005
+defect <- (pd * phd)/((pd*phd)+(pn*phn))
+defect
+```
+# Question 2: MS 3.52
+
+## Part A
+
+[1,000 Athletes total]
+
+[100 use Testosterone]
+
+Of the users, 50 will test positive, so:
+
+$$P(positive \mid T)= \frac{50}{100}=0.5$$
+*Here, "T" denotes a testosterone user and "NT" will be an individual who isn't abusing testosterone. 
+
+## Part B:
+
+[900 users who don't abuse testosterone]
+
+9 will have a false positive, so:
+
+$$P(postive \mid NT)= \frac{9}{900}= 0.01$$
+
+## part C:
+
+The probability of not using is also required here where P(NT)=0.9 since 900 out of 1,000 athletes don't abuse testosterone. 
+
+$$P(T \mid postive)= \frac{P(T)*P(positive \mid T)}{P(T)*P(postive \mid T) + P(NT)*P(positive \mid NT)}$$
+```{r}
+T <- 0.1
+NT <- 0.9
+PT <- 0.5
+PN <- 0.01
+user <- (T*PT)/((T*PT)+(NT*PN))
+user
+```
+
+# Question 3:
+
+![](Q3.jpg){width=50%}
+
+
+# Question 4:
+
+![](Q4-1.jpg){width=50%}
+![](Q4-2.jpg){width=50%}
+
+# Question 5: MS 3.62
+
+This relies on the partition counting rule found in section 3.8 of the reading; the order isn't relevant to this specific problem because each particle isn't individually labeled but is rather a part of the collective total of 7 particles. We have an "N" value of particles and "r" energy levels to group them into, there are 3 different triplet options available with 3 groups of 7 particles consisting of {5,1,1}, {4,2,1}, and {3,3,1}, so:
+
+```{r}
+p1 <- factorial(7)/(factorial(5))
+p2 <- factorial(7)/(factorial(4)*factorial(2))
+p3 <- factorial(7)/factorial(3)^2
+partition <- sum(c(p1,p2,p3))
+partition
+```
+
+# Question 6:
+
+![](Q6.jpg){width=50%}
+
+# Question 7: MS 4.64
+
+In the case of this problem, it specifically states that we use a hypergeometric probability distribution although this is abnormal since our n/N value isn't greater than 0.05.
+ 
+## Part A
+
+```{r}
+dhyper(0, 20, 80,3)
+```
+
+## Part B
+
+```{r}
+dhyper(1, 20, 80,3)
+```
+
+## Part C
+
+```{r}
+dhyper(2, 20, 80,3)
+```
+
+## Part D
+
+```{r}
+dhyper(3, 20, 80,3)
+```
+
+## Part E
+
+pbinom was utilized since we are interested in all instances below 3; this required an x value of 2 which would be equivalent to all instances of 2 or less. 100 is the total size and the probability of 0.2 was determined based on 20 out of 100 mail rooms being contaminated. Lower tail is explicitly shown to be true to demonstrate which end of the tail is being analyzed. 
+
+```{r}
+pbinom(2, 100, 0.2, lower.tail = TRUE)
+```
+
+# Question 8: MS 4.94
+
+A binomial distribution is required; the experiment is divided into multiple Bernoulli experiments categorized as either achieving a full life expectancy or not (success or failure).
+
+## Part A
+
+```{r}
+dbinom(18, 20, 0.95, log = FALSE)
+```
+
+## Part B
+
+This requires pbinom because of the statement "at most" indicating we are looking at a collection of multiple events at one specific tail end. 
+
+```{r}
+pbinom(10, 20, 0.95)
+```
+
+## Part C
+
+If only 10 out of the 20 panels have a useful life of at least 5 years, this would be indicative of a probability value equivalent to 0.5 rather than the stated 0.95. 
+
+# Question 9: MS 4.100
+
+Within the problem itself it states to use a negative binomial, so:
+
+## Part A
+
+```{r}
+dnbinom(3, 1, 0.554)
+```
+## Part B
+
+
+Similar to prior questions, to find the sum of individual events at one end of the tail a pstem is required and since we are using a negative binomial distribution:
+
+
+```{r}
+pnbinom(2,1,0.554)
+```
+## Part C
+
+The probability of all events over 2 instances is equal to 1 minus the probability of 2 or less which was found in part B.
+
+```{r}
+1-pnbinom(2,1,0.554)
+```
+
+# Question 10: MS 4.104
+
+Categorized as a binomial distribution where the success or failure of each individual Bernoulli experiment is whether or not a vehicle used less than 1/3 of the acceleration lane before merging or not. 
+
+## Part A
+
+```{r}
+dbinom(0, 5, (1/6))
+```
+
+## Part B
+
+```{r}
+dbinom(2, 5, (1/6))
+```
+

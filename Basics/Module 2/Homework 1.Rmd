@@ -1,0 +1,255 @@
+---
+title: "Homework 1"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+All Questions and all parts to each been completed 5/5
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+Question #1: MS 2.72 - Voltage Data File
+```{r}
+#Part a
+v <- readxl::read_excel("VOLTAGE.XLS")
+V_old <- v[v$VOLTAGE & v$LOCATION == "OLD",]
+freq_hist <- hist(V_old$VOLTAGE)
+```
+```{r}
+#Part b
+stem_leaf <- stem(V_old$VOLTAGE)
+```
+The histogram is more informative towards where most of the voltage lies, the histogram in part a visually represents the frequency better.
+
+```{r}
+#Part c
+v <- readxl::read_excel("VOLTAGE.XLS")
+V_new <- v[v$VOLTAGE & v$LOCATION == "NEW",]
+freq_hist <- hist(V_new$VOLTAGE)
+```
+
+Part d: The histogram shown in part c for the new method doesn't to localize the voltage as efficiently as the old method. Instead of being localized to a specific region, the new method has the voltage distributed more.
+```{r}
+#part e
+Mode <- function(x) {
+  mode_x <- unique(x)
+  mode_x[which.max(tabulate(match(x, mode_x)))]
+}
+summary(V_old$VOLTAGE)
+print("Mode Old")
+Mode(V_old$VOLTAGE)
+summary(V_new$VOLTAGE)
+print("Mode New")
+Mode(V_new$VOLTAGE)
+```
+
+The old process has an IQR of 0.25 while the new process has an IQR of 0.586 indicating a larger distribution between Q1 and Q3 for the new process. The mode of the new method (8.82) differs considerably from the mean and median which are located around 9.4. Meanwhile, the old method has a mode of 9.98 which is considerably closer to it's median and mean of 9.975 and 9.804. This indicates that the data isn't as centralized for the new method and has a tail trailing to the left. The old process on the other hand appears to be overall more centralized when compared to the new method. 
+```{r}
+#part f
+z <- (10.5 - mean(V_old$VOLTAGE))/sd(V_old$VOLTAGE)
+print("Z-score at 10.50 for old procedure:")
+z
+```
+```{r}
+#part g
+z <- (10.5 - mean(V_new$VOLTAGE))/sd(V_new$VOLTAGE)
+print("Z-score at 10.50 for new procedure:")
+z
+```
+part h: The z-score for the new procedure is higher than the z-score for the old procedure indicating that the new procedure differs greater statistically from the mean of the data set. This would also indicate that, because of the lower z-score, the old procedure would be more likely to occur where a value of 10.5 is just over 1 standard deviation away from the mean compared to the new method being over 2 standard deviations putting it in the possible outlier group. 
+```{r}
+#part i
+box_new <-boxplot(V_old$VOLTAGE, range = 2)
+```
+Based on the boxplot, the voltage data for the old procedure does contain some outliers that are below Q1.
+```{r}
+#part j:
+  scal <- scale(V_old$VOLTAGE ,center = TRUE, scale = TRUE)[, 1]
+  z <- matrix(c(scal, V_old$VOLTAGE), ncol = 2, byrow = FALSE)
+  colnames(z) <- c("z-score", "voltage")
+  possible <- matrix(z[abs(scal) >=2 & abs(scal) <= 3 ], ncol = 2, byrow = FALSE)
+  Highly <- matrix(z[abs(scal) > 3], ncol = 2, byrow = FALSE)
+  list(possible_outliers = possible[,2])
+  list(likely_outliers = Highly[,2])
+```
+```{r}
+#part k
+box_new <-boxplot(V_new$VOLTAGE, range = 2)
+```
+
+```{r}
+#part l
+  scal <- scale(V_new$VOLTAGE ,center = TRUE, scale = TRUE)[, 1]
+  z <- matrix(c(scal, V_new$VOLTAGE), ncol = 2, byrow = FALSE)
+  colnames(z) <- c("z-score", "voltage")
+  possible <- matrix(z[abs(scal) >=2 & abs(scal) <= 3 ], ncol = 2, byrow = FALSE)
+  Highly <- matrix(z[abs(scal) > 3], ncol = 2, byrow = FALSE)
+  list(possible_outliers = possible[,2])
+  list(likely_outliers = Highly[,2])
+```
+```{r}
+#part m
+layout_m <- matrix(c(1,2), ncol = 2)
+layout(layout_m)
+box_new <-boxplot(V_new$VOLTAGE, range = 2)
+box_old <-boxplot(V_old$VOLTAGE, range = 2)
+```
+As shown on the boxplots above for both the new procedure, on the left, and the old procedure, on the right, the old procedure has outliers present while the new method doesn't. Since the old method is more centralized, specific points become outliers. Meanwhile, the new method isn't centralized and has a large deviation which reduces z-scores and results in no outliers being present. 
+
+Question 2: MS 2.79 - LUMPYORE Data File
+
+```{r}
+ore <- readxl::read_excel("LUMPYORE.XLS")
+```
+part a: The samples were taken from an overall population consisting of a 35,325-long-ton ore. 66 samples were randomly taken from this larger specimen; this is an example of random sampling. 
+
+part b: This sampling procedure could've potentially been conducted in this manner to insure that the composition of the overall sample was consistent at any given point/ on any given section. This tests to determine if the iron percentage on any given sample of the overall population is the same. 
+
+```{r}
+#part c
+freq_hist <- hist(ore$PCTIRON)
+```
+```{r}
+#part d
+ore_mean <- mean(ore$PCTIRON)
+ore_sd <- sd(ore$PCTIRON)
+t <- table(ore_mean = ore_mean, ore_sd = ore_sd)
+t
+```
+```{r}
+#part e
+PCT <- ore$PCTIRON
+intv <- ore_mean +c(-2, 2)*ore_sd
+inside <- PCT[PCT  > intv[1] & PCT < intv[2]]
+print("Percentage that falls within 2 standard deviations (expressed as a decimal):")
+length(inside) / length(PCT)
+```
+This indicates that 96.9697% of the data falls within 2 standard deviations of the mean, the empirical rule states that 95% of the data will fall within 2 standard deviations indicating this isn't following the empricial rule. 
+
+```{r}
+#part f
+summary(PCT)
+```
+```{r}
+#part f
+percentile <- quantile(PCT, c(0.25, 0.50, 0.75, 0.90) )
+percentile
+```
+The 25th, 50th, and 75th percentiles are corresponding to the 1st, 2nd(median), and 3rd quartile where it was determined prior that 96.9697% of the data points fell within this interval. This indicates that only a small percentage falls above Q3 and below Q1 which correlates to the values 63.3425 and 62.6075 respectively. The median and mean are both close to each other at 63.01 and 62.96 indicating the data is centralized which is supported by the large percentage of data falling between Q1 and Q3. The 90th percentile is associated with the value 63.675 which is approximately halfway betwen Q3 and the max value of 64.34. 
+
+Question 3: MS 2.8 - GOBIANTS Data File
+```{r}
+#part a
+ant <- readxl::read_excel("GOBIANTS.XLS")
+antS <- ant$AntSpecies
+summary(antS)
+Mode <- function(x) {
+  mode_x <- unique(x)
+  mode_x[which.max(tabulate(match(x, mode_x)))]
+}
+
+print("MODE:")
+Mode(antS)
+```
+The median and mean differ drastically from one and other indicating the data isn't centralized and has a large outlier (likely the max value of 52 is bringing the mean value considerably higher than the Median). This is supported by the mode matching the median indicating there is likely a good portion of data points associated with lower values and then a few outliers trailing to higher values. 
+
+Part b: The median is a better representation for the central tendency of this data, this is supported by a number of factors including the mode matching the mean and the IQR all falling around the median. Here, Q3 is 6 and Q1 is 4 indicating the majority of the data is localized around 5. 
+
+```{r}
+#part c
+drystep <- ant[ant$Region == "Dry Steppe", ]
+plant <- drystep$PlantCov
+summary(plant)
+Mode(plant)
+```
+```{r}
+#part d
+Gobi <- ant[ant$Region == "Gobi Desert", ]
+plant2 <- Gobi$PlantCov
+summary(plant2)
+Mode(plant2)
+```
+Part e: In the Dry Steppe region, the mode and the median are identical while the mean is only slightly higher at 40.4. The Gobi Desert has a median of 26 and mean of 28 but the mode is 30 indicating that the data is less centralized with the distribution trailing at higher values. This indicates that the Dry Steppe is more symmetrical and centralized while the Gobi Desert is skewed and less centralized. 
+
+Question 4: MS 2.83 - EVOS Data File
+
+Part a:
+
+Quantitative: Seabirds, Length, and Transect
+Qualitative: Oil
+
+Part b:
+
+The experimental unit is the seabird population 
+```{r}
+#part c
+ev <- readxl::read_excel("EVOS.XLS")
+oil <- ev[ev$Oil == "no", ]
+noil <- ev[ev$Oil == "yes", ]
+total <- c(length(oil$Oil), length(noil$Oil))
+label <- c("oil", "no oil")
+chart <- pie(total, label)
+```
+```{r}
+#part d
+hist(ev$Seabirds, nclass = 15)
+hist(ev$Length, nclass = 15)
+```
+Frequency of seabirds is primarily localized to a value of 0 with various data points trailing to the right of the histogram. The length is fairly centralized and has a semi symmetrical distribution indicating the length could potentially have central tendencies that aren't influential or dependent on seabird frequency. 
+
+
+Part e: The transect regions containing oil had an overall higher mean and lower median compared to transects with no oil indicating the data is more centralized for regions with oil. Additionally, the region with oil has a lower standard deviation but a higher Q3. This indicates that the seabird density distribution differs from oiled and unoiled regions. 
+
+
+```{r}
+#part f and g
+unoiled <- 3.27 + c(-2,2)*6.7
+print("Interval containing at least 75% for unoiled transects")
+unoiled
+oiled <- 3.495 +c(-2,2)*5.968
+print("Interval containing at least 75% for oiled transects")
+oiled
+```
+Part h: The unoiled transects are more likely to have a seabird density of 16. The regions shown above in questions f and g demonstrate that for unoiled transects, 75% of data will be an interval of -10.13 to 16.67 (although a negative density isn't possible so the lower limit would actually be 0) while oiled transects are within an interval of -8.441 (actually 0) and 15.431. A value of 16 would deviate from the majority of the population in oiled transects but would fall within the majority of the data for unoiled transects indicating you would have a greater chance of locating said seabird density. 
+```{r}
+mydescr <- function(x,k){
+  i <- if (length(x) < 25){n <- 5
+  } else if (length(x) < 50){n <- 10
+  } else {n <- 15
+  }
+  i
+  scal <- scale(x ,center = TRUE, scale = TRUE)[, 1]
+  z <- matrix(c(scal, x), ncol = 2, byrow = FALSE)
+  colnames(z) <- c("z-score", "Data")
+  possible <- matrix(z[abs(scal) >=2 & abs(scal) <= 3 ], ncol = 2, byrow = FALSE)
+  Highly <- matrix(z[abs(scal) > 3], ncol = 2, byrow = FALSE)
+  pk <- mean(x) + c(-k, k)*sd(x)
+  whisker <- 1.5*IQR(x)
+  int <- x[x  > pk[1] & x < pk[2]]
+  layout_m <- matrix(c(1,2), ncol = 2)
+  layout(layout_m)
+  hst <- hist(x,
+              col = "Blue",
+              nclass = i)
+  box <- boxplot(x,
+               notch = TRUE,
+               range = whisker,
+               col = "Blue",
+               bg = "Red",
+               pch = 21)
+  l <- list(Interquartile_range = IQR(x),
+            Mean = mean(x),
+            Standard_Deviation = sd(x),
+            possible_outliers = possible[,2],
+            likely_outliers = Highly[,2],
+            proportion_pk = length(int)/length(x))
+  l
+}
+fatal <- readxl::read_excel("FATAL.xls")
+mydescr(x = fatal$Fatalities, k = 2)
+```

@@ -1,0 +1,46 @@
+---
+title: "Mini Project 8"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Part A:
+
+The X component, specified as the number of these 2 conditions in which steel is used, corresponds to experiments 3-8 which specifically contained steel. Accordingly, the X component can be categorized as follows: neither of the 2 conditions has steel (0), 1 of the conditions has steel (1) or both conditions have steel(2).
+
+For the Y component, specified as the number of these 2 conditions in which a 0.25-inch drill is used, events 1-5 all relied on the 0.25-inch size. Similar to X, the Y component can be categorized as follows: neither of the 2 conditions used the 0.25-inch size (0), 1 of the conditions uses the 0.25-inch size (1) or both conditions use it (2).
+
+# Part B:
+
+The marginal probability distribution with respect to the y component is a summation over all x values:
+
+$$p_2(y)=\sum_x p(x,y)$$
+
+$$p_2(0)=p(0,0)+p(1,0)+p(2,0)=0+0+3/28=3/28$$
+
+$$p_2(1)=p(0,1)+p(1,1)+p(2,1)=0+6/28+9/28=15/28$$
+
+$$p_2(2)=p(0,2)+p(1,2)+p(2,2)=1/28+6/28+3/28=10/28$$
+
+# Part C:
+
+The conditional probability distribution:
+
+$$p_1(x|y)=\frac{p(x,y)}{p_2(y)}$$
+
+This can be broken up for each value of x where:
+
+$$p_1(0|1)=\frac{p(0,1)}{p_2(1)}=\frac{0}{15/28}=0$$
+
+$$p_1(1|1)=\frac{p(1,1)}{p_2(1)}=\frac{6/28}{15/28}=2/5$$
+
+$$p_1(2|1)=\frac{p(2,1)}{p_2(1)}=\frac{9/28}{15/28}=3/5$$

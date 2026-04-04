@@ -1,0 +1,96 @@
+---
+title: "Mini Project 12"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+$$\hat{B}_1=Y_1$$
+$$\hat{B}_2=\frac{Y_1+Y_2}{2}$$
+$$\hat{B}_3=\bar{Y}$$
+
+## Question 1 - Expected Value:
+
+$$E(Y_1)=\int_0^\infty \frac{ye^{-y/\beta}}{\beta}dy$$
+$$=\frac{1}{\beta}[-\beta ye^{-y/\beta}-\beta\int e^{-y/\beta}dy]$$
+$$=-ye^{-y/\beta}-\beta e^{-y/\beta}\bigg |_0^\infty$$
+$$\boldsymbol{E(Y_1)=\beta}$$
+$$E(\frac{Y_1+Y_2}{2})=E(\frac{Y_1}{2})+E(\frac{Y_2}{2})$$
+$$=\int_0^\infty \frac{ye^{-y/\beta}}{2 \beta}dy+\int_0^\infty \frac{ye^{-y/\beta}}{2 \beta}dy$$
+$$\boldsymbol{E(\frac{Y_1+Y_2}{2})=\frac{\beta}{2}+\frac{\beta}{2}=\beta}$$
+$$E(\bar{Y})=\mu=\alpha \beta$$
+
+The expected value for Y bar is equal to the mean which, for a exponential distribution, is equal to alpha times beta. This is shown as:
+
+$$E(\bar{Y})=\int_0^\infty \frac{ye^{-y/\beta}}{ \beta}dy$$
+$$\boldsymbol{E(\bar{Y})=\beta}$$
+
+Here, the value of alpha is 1 and so the mean is equal to beta.
+
+## Question 2 - Variance:
+
+$$V(\hat{B})=E(\hat{B^2})-E(\hat{B})^2$$
+$$V(Y_1)=E(Y_1^2)-E(Y_1)^2$$
+$$E(Y_1^2)=\int_0^\infty \frac{y^2e^{-y/\beta}}{\beta}dy$$
+$$=\frac{1}{\beta}[-\beta y^2e^{-y/\beta}-\beta\int 2ye^{-y/\beta}dy]$$
+$$=\frac{1}{\beta}[-\beta y^2e^{-y/\beta}-[-2y\beta^2e^{-y/\beta}-\beta^2\int 2ye^{-y/\beta}dy]]$$
+$$=-y^2e^{-y/\beta}+2y\beta e^{-y/\beta}+2\beta^2 e^{-y/\beta}$$
+$$=e^{-y/\beta}(-y^2+2y\beta + 2\beta^2)\big |_0^\infty$$
+$$E(Y_1^2)=2\beta^2$$
+$$\boldsymbol{V(Y_1)=E(Y_1^2)-E(Y_1)^2=2\beta^2-(\beta)^2=\beta^2}$$
+$$V(\frac{Y_1+Y_2}{2})=V(\frac{Y_1}{2})+V(\frac{Y_2}{2})+\frac{2Cov(y_1,y_2)}{2}$$
+
+Since Y1 and Y2 are independent and identically distributed (iid):
+
+$$V(\frac{Y_1+Y_2}{2})=V(\frac{Y_1}{2})+V(\frac{Y_2}{2})$$
+$$V(\frac{Y_1}{2})=E(\frac{Y_1^2}{4})-E(\frac{Y_1}{2})^2$$
+$$E(\frac{Y_1^2}{4})=\int_0^\infty \frac{y^2e^{-y/\beta}}{4\beta}dy$$
+$$=\frac{\beta ^2}{2}$$
+$$E(\frac{Y_1}{2})=\int_0^\infty \frac{ye^{-y/\beta}}{2\beta}dy$$
+$$=\frac{\beta}{2}$$
+$$V(\frac{Y_1}{2})=E(\frac{Y_1^2}{4})-E(\frac{Y_1}{2})^2=\frac{\beta ^2}{2}-(\frac{\beta}{2})^2=\frac{\beta^2}{4}$$
+
+The variance for Y2 will be identical to Y1 so the final result will be twice the variance shown above:
+
+$$\boldsymbol{V(\frac{Y_1+Y_2}{2})=V(\frac{Y_1}{2})+V(\frac{Y_2}{2})=\frac{\beta^2}{4}+\frac{\beta^2}{4}=\frac{\beta^2}{2}}$$
+
+**A lot of these were similar to the ones done in question 1 with the exception of a few additional constants. From this I  used the results from question 1 and accommodated for the constants instead of explicitly showing each individual integral over again.**
+
+$$\boldsymbol{V(\bar{Y})=\frac{\alpha \beta^2}{n}=\frac{\beta^2}{n}}$$
+
+## Question 3 - Cramer Rao:
+
+![](cramer.jpg){}
+
+## Question 4 - Ranking Estimators:
+
+The most efficient is $$\hat{B}_3$$ since the variance is equal to the Cramer Rao lower bound, the second most efficient is $$\hat{B}_2$$ since it is equal to beta squared divided by 2. Finally, the least efficient is $$\hat{B}_1$$ since its variance is just beta squared. 
+
+## Question 5 - Sufficient:
+
+The only sufficient estimator is the third one since it is the only probability not dependent on the variable y indicating it incorporates all the information needed.
+
+![](sufficient.jpg){}
+
+## Question 6 - Consistency:
+
+The only consistent estimator is also the third one since it is the only estimator with the probability of the estimator being less than epsilon equal to 1 when calculated using Chebyshev's inequality.
+
+![](consistent.jpg){}
+
+## Quiz Question:
+
+![](fL.jpg){}
+```{r}
+alpha = 2
+beta = 5/2
+pgamma(3,shape=alpha,scale=beta, lower.tail=TRUE)
+```
+

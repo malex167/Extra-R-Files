@@ -1,0 +1,39 @@
+---
+title: "Mini Project 6"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Question 1:
+
+$$M_Y(t)=E(e^{ty})$$
+$$ = \int_{-\infty}^0e^{ty}e^ydy$$
+$$ = \int_{-\infty}^0e^{ty+y}dy$$
+$$ = \int_{-\infty}^0 e^{y(t+1)}dy$$
+
+Utilizing u/du substituion:
+
+$$ u = y(t+1)$$
+$$ du = (t+1)dy$$
+$$ = \frac{1}{t+1} \int_{-\infty}^0 e^u du$$
+$$ = \frac{e^{y(t+1)}}{t+1}\Bigg]_{-\infty}^0$$
+
+$$ = \frac{1}{t+1}$$
+
+# Question 2:
+
+![](mean.jpg){}
+
+# Question 3:
+
+![](mean&variance.jpg){}
+

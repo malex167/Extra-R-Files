@@ -1,0 +1,79 @@
+---
+title: "Midterm Mock Exam"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Question 1:
+## Chebyshev's Theorem
+
+Chebyshev's theorem states that any data set will have 3/4 of the measurements fall within 2 standard deviations of the mean and at least 8/9 of the measurements will fall within 3 standard deviations of the mean. For any given k standard deviation greater than 1 from the mean, at least 1-(1/k^2) of measurements will fall within that specific k standard deviation. However, it is possible that very few measurements fall within 1 standard deviation. 
+
+# Question 2:
+## Bayes' Rule
+
+# Question 3:
+## Part A
+
+```{r}
+ddt <- read.csv("DDT.csv")
+
+box <- boxplot(ddt$DDT,
+               main = "ddt data", 
+               notch = TRUE,
+               ylab = "DDT Values",
+               range = 3,
+               col = "Blue",
+               bg = "Red", 
+               pch = 21)
+```
+
+## Part B:
+
+```{r}
+myddt <- function(df, var){
+  dfvar <- df[ddt$DDT == var, ]
+  box <- boxplot(ddt$DDT,
+               main = var, 
+               ylab = "DDT Values",
+               range = 3,
+               col = "Blue",
+               bg = "Red", 
+               pch = 21)
+  list(dfvar = dfvar)
+}
+myddt(df = ddt, var = "DDT")
+```
+
+```{r}
+scal <- scale(ddt$DDT,center = TRUE, scale = TRUE)[, 1]
+  z <- matrix(c(scal, ddt$DDT), ncol = 2, byrow = FALSE)
+  possible <- matrix(z[abs(scal) >=2 & abs(scal) <= 3 ], ncol = 2, byrow = FALSE)
+  Highly <- matrix(z[abs(scal) > 3], ncol = 2, byrow = FALSE)
+  list(possible_outliers = possible[,2])
+  list(likely_outliers = Highly[,2])
+```
+
+## Part C
+
+## Part D
+
+```{r}
+s <- scale(fatal$Fatalities,center = TRUE, scale = TRUE)[, 1]
+  z <- matrix(c(s, fatal$Fatalities), ncol = 2, byrow = FALSE)
+  p <- matrix(z[abs(s) >=2 & abs(s) <= 3 ], ncol = 2, byrow = FALSE)
+  H <- matrix(z[abs(s) > 3], ncol = 2, byrow = FALSE)
+  list(possible_outliers = p[,2])
+  list(likely_outliers = H[,2])
+```
+
+

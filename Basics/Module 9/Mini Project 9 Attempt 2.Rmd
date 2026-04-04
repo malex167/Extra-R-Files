@@ -1,0 +1,22 @@
+---
+title: "Mini Project 9 Second Attempt"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+I realized while comparing the provided example to my own work that I had accidentally included an extra beta after the first integral regarding x, this resulted in a beta getting cancelled later on while integrating over y. In turn, f(z) came out incorrect as well. Below is my reworked attempt at the problem.
+
+
+![](P9.1.jpg){}
+
+![](P9.2.jpg){}

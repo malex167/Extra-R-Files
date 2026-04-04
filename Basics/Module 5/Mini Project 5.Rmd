@@ -1,0 +1,24 @@
+---
+title: "Mini Project 5"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Question 1: Expected Value
+
+![](MP1.jpg){width=90%}
+
+# Question 2: MGF & Expected Value from MGF
+
+![](MP2.jpg){width=90%}
+
+![](MP3.jpg){width=90%}

@@ -1,0 +1,66 @@
+---
+title: "Mini Project 7"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+**3 out of 3 Questions have been completed**
+
+# Question 1:
+
+$$f(y)=\frac{e^{-y/\beta}}{\beta}$$
+
+$$M_Y(t)=E(e^{ty})$$
+$$=\int_{0}^\infty e^{ty}\frac{e^{-y/\beta}}{\beta} dy$$
+
+$$= \frac{1}{\beta} \int_{0}^\infty e^{y(t-1/\beta)} dy$$
+
+$$= \frac{1}{\beta(t-1 /\beta)}*\Bigg(e^{y(t-1/\beta)}\Bigg]_0^\infty\Bigg)$$
+
+When t is greater than or equal to the value of 1 over Beta the integral will diverge but for any value in which t is less than 1 over beta the integral converges, so:
+
+$$= \frac{1}{\beta(t-1 /\beta)}*[0-1]$$
+
+$$= \frac{1}{\beta t-\beta /\beta}*(-1)$$
+
+$$M_Y(t)=\frac{1}{1-\beta t}$$
+
+# Question 2:
+
+$$M_L(t)=E(e^{Lt})$$
+
+Since L is equal to 2Y:
+
+$$M_L(t)=E(e^{2Yt})$$
+$$=\int_{0}^\infty e^{2ty}\frac{e^{-y/\beta}}{\beta} dy$$
+$$= \frac{1}{\beta} \int_{0}^\infty e^{y(2t-1/\beta)} dy$$
+$$= \frac{1}{\beta(2t-1 / \beta)}*\Bigg(e^{y(t-1/\beta)}\Bigg]_0^\infty\Bigg)$$
+$$= \frac{1}{\beta(2t-1 /\beta)}*[0-1]$$
+$$M_L(t)=\frac{1}{1-2 \beta t}$$
+
+# Question 3:
+
+$$\sigma^2_Y=\beta^2$$
+$$\sigma_L^2=E(L^2)-[E(L)]^2$$
+$$=M''_L(t=0)-M'_L(t=0)$$
+$$E(L)= \frac {d (M_L(t))}{dt}$$
+$$=\frac{2 \beta}{(2 \beta t -1)^2}$$
+$$E(L^2)= \frac {d^2 (M_L(t))}{dt^2}$$
+$$ = \frac {d (M'_L(t))}{dt}$$
+$$ = \frac {d [\frac{2 \beta}{(2 \beta t -1)^2}]}{dt}$$
+$$ = \frac{-8 \beta^2}{(2 \beta t -1)^3}$$
+$$\sigma_L^2=E(L^2)-[E(L)]^2$$
+$$\sigma_L^2= (\frac{-8 \beta^2}{(2 \beta t -1)^3} - (\frac{2 \beta}{(2 \beta t -1)^2})^2) \Bigg ]_{t=0}$$
+$$= 8 \beta^2- 4 \beta^2$$
+$$= 4 \beta^2$$
+
+$$\frac {\sigma_Y^2}{\sigma_L^2} = \frac {\beta^2}{4 \beta^2}=1/4$$

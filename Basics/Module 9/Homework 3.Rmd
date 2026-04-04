@@ -1,0 +1,108 @@
+---
+title: "Homework 3"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+10/10 Questions Completed
+
+# Question 1:
+
+![](HW3.1.jpg){}
+
+![](HW3.2.jpg){}
+
+![](HW3.3.jpg){}
+
+# Question 2:
+
+![](HW3.4.jpg){}
+
+# Question 3:
+
+![](HW3.5.jpg){}
+
+
+# Question 4:
+
+![](HW3.6.jpg){}
+
+# Question 5:
+
+![](HW3.7.jpg){}
+
+![](HW3.8.jpg){}
+
+# Question 6:
+
+![](HW3.9.jpg){}
+
+# Question 7:
+
+![](HW3.10.jpg){}
+
+![](HW3.11.jpg){}
+
+
+# Question 8:
+
+```{r}
+set.seed(32)
+
+my_list <- list()
+myexp <- function(n, ...){
+  y=rexp(n)
+  m <- mean(y)
+  return(m)
+}
+
+for (i in (1:1000)){
+  myexp(100)
+  my_list[i] <- myexp(100)
+}
+data <- as.numeric(unlist(my_list))
+
+hist(data,main="Relative Frequency Histogram for the Mean of Y",
+     col="Purple")
+```
+
+The data from the histogram shows conformance to the central limit theory where 1,000 samples of size 100 converge to form a normal distribution. The bell curve like shape is symmetrical and appears centralized around the value of 1.
+
+# Question 9:
+
+## Solving for Y:
+
+![](HW3.12.jpg){}
+
+```{r}
+myexp <- function(n, ...){
+  set.seed(32)
+  w=runif(n,0,1)
+  y=sqrt(-1*log(w))
+  hist(y,freq=FALSE,
+  main="Simulation of Theorem 6.7 where n = 5",
+  col = "Blue",
+  ...)
+  
+}
+myexp(5)
+```
+
+Setting the sample size to 5 didn't appear to provide that great of a representation of the data so here's a larger sample size.
+
+```{r}
+myexp(1000, nclass=40)
+```
+
+# Question 10:
+
+![](HW3.13.jpg){}

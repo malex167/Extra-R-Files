@@ -1,0 +1,74 @@
+---
+title: "Mini Project 10"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+![](MP10.jpg){}
+
+# Question 1:
+
+$$ F_{Ymax}(y) = n*[F_y(y)]^{n-1}*f_y(y)=10*[\frac{y}{200}]^9*\frac{1}{200}$$
+
+# Question 2:
+
+$$ F_{Ymin}(y) = n*[1-F_y(y)]^{n-1}*f_y(y)=10*[1-\frac{y}{200}]^9*\frac{1}{200}$$
+
+# Question 3: All 6 Plots
+
+```{r}
+ymax <- function(n,iter, mi,M,name){
+  y <- runif(n = iter*n, 
+             min = mi,
+             max = M)
+  data <- matrix(data = y,
+                 nrow = n, 
+                 ncol = iter)
+  MM <- apply(X = data,
+              MARGIN = 2, 
+              FUN = max)
+ hist(x = MM, 
+       xlab = "Simulated maximum value of the sample", 
+       main = name,
+       freq=FALSE)
+  lines(density(MM))
+  invisible(list(maxun = MM))
+
+}
+
+ymin <- function(n,iter, mi,M,name){
+  y <- runif(n = iter*n, 
+             min = mi,
+             max = M)
+  data <- matrix(data = y,
+                 nrow = n, 
+                 ncol = iter)
+  MM <- apply(X = data, 
+              MARGIN = 2, 
+              FUN = min)
+  
+  hist(x = MM, 
+       xlab = "Simulated minimum value of the sample", 
+       main = name,
+       freq=FALSE)
+  lines(density(MM))
+  invisible(list(minun = MM))
+  
+}
+l <- ymax(n = 10, iter = 1000, mi = 0,M = 200, name = "Ymax Simulation of 1000 iterations")
+l <- ymax(n = 10, iter = 10000, mi = 0,M = 200, name = "Ymax Simulation of 10000 iterations")
+l <- ymax(n = 10, iter = 100000, mi = 0,M = 200, name = "Ymax Simulation of 100000 iterations")
+l <- ymin(n=10, iter = 1000, mi = 0, M = 200, name = "Ymin Simulation of 1000 iterations")
+l <- ymin(n=10, iter = 10000, mi = 0, M = 200, name = "Ymin Simulation of 10000 iterations")
+l <- ymin(n=10, iter = 100000, mi = 0, M = 200, name = "Ymin Simulation of 100000 iterations")
+```
+

@@ -1,0 +1,27 @@
+---
+title: "Mini Project 3"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+    number_sections: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+![](BirthdayParadox.jpg){width=50%}
+```{r}
+ptormore <- function(k){
+  if (k > 2){
+    probB <- (factorial(k)*choose(365, k))/365^k
+    probA <- 1 - probB
+    probA
+  }
+}
+
+ptormore(k=30)
+```

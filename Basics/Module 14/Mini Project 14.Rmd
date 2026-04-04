@@ -1,0 +1,68 @@
+---
+title: "Mini Project 14"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Question 1:
+
+```{r}
+library(readxl)
+data <- read_excel("VOLTAGE.xls")
+old <- data[data$VOLTAGE & data$LOCATION=="OLD",]
+new <- data[data$VOLTAGE & data$LOCATION=="NEW",]
+total <- data.frame(old$VOLTAGE, new$VOLTAGE)
+boxplot(total, 
+        col = c("Green","Red"),
+        xlab = "Location",
+        ylab = "Voltage",
+        main = "Voltage to Location",
+        range=1.5,
+        bg = "Blue",
+        pch = 21)
+```
+
+# Question 2:
+
+```{r}
+var.test(old$VOLTAGE,new$VOLTAGE,conf.level=0.95)
+```
+
+# Question 3:
+
+The 95% confidence interval found from the ratio of variances in voltages from the old and new locations is (0.6072786,2.6806391), within this interval is the value of 1 indicating that it is plausible for the variances to be equal.
+
+# Question 4:
+
+```{r}
+t.test(new$VOLTAGE,old$VOLTAGE,conf.level=0.95)
+```
+
+# Question 5:
+
+```{r}
+myboot <- function(x,y, iter = 1000, alpha = 0.05,beta=0.5){ 
+  nx <- length(x)
+  ny <- length(y)
+  
+  samx <- sample(x=x, size = iter*nx,replace = TRUE )
+  samy <- sample(x=y, size = iter*ny,replace = TRUE )
+  
+  dataMat <- matrix(samx-samy, nrow = nx,ncol = iter)
+  
+  varr <- apply(dataMat, 2, var)
+  
+  quantile(varr,c(alpha/2,beta))
+}
+
+myboot(x = old$VOLTAGE, y = new$VOLTAGE, iter = 100000, alpha = 0.05, beta = 0.5)
+```
+
