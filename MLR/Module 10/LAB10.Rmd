@@ -1,0 +1,265 @@
+---
+title: "Lab 10"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(MYREAD)
+library(readxl)
+library(dplyr)
+```
+
+
+# Task 1: Proof
+
+For n1:
+
+$$x_1 = 0$$
+
+For n2:
+
+$$x_2 = 0$$
+
+$$X = \begin{bmatrix}
+    n_1 & 0\\
+    n_2 & n_2\\
+\end{bmatrix}$$
+
+$$X' = \begin{bmatrix}
+    n_1 & n_2\\
+    0 & n_2\\
+\end{bmatrix}$$
+
+$$X'X = \begin{bmatrix}
+    n_1n_1 + n_2n_2 & n_1(0) + n_2n_2\\
+    0(n_1) + n_2n_2 & (0)(0) + n_2n_2\\
+\end{bmatrix} = \begin{bmatrix}
+    n & n_2\\
+    n_2 & n_2\\
+\end{bmatrix}$$
+
+$$(X'X)^{-1}=\frac{1}{ad-bc}\begin{bmatrix}
+    d & -b\\
+    -c & a\\
+\end{bmatrix}=\frac{1}{n_2n-n_2n_2}\begin{bmatrix}
+    n_2 & -n_2\\
+    -n_2 & n\\
+\end{bmatrix}=\frac{1}{n_1}\begin{bmatrix}
+    1 & -1\\
+    -1 & n/n_2\\
+\end{bmatrix}$$
+
+$$Y = \begin{bmatrix}
+    \bar{Y_1}\\
+    \bar{Y_2}\\
+\end{bmatrix}$$
+
+$$X'Y = \begin{bmatrix}
+    n_1 & n_2\\
+    0 & n_2\\
+\end{bmatrix}\begin{bmatrix}
+    \bar{Y_1}\\
+    \bar{Y_2}\\
+\end{bmatrix}=\begin{bmatrix}
+    n_1\bar{Y_1} + n_2\bar{Y_2}\\
+    n_2\bar{Y_2}\\
+\end{bmatrix}$$
+
+$$\hat{\beta}=(X'X)^{-1}X'Y=\frac{1}{n_1}\begin{bmatrix}
+    1 & -1\\
+    -1 & n/n_2\\
+\end{bmatrix}\begin{bmatrix}
+    n_1\bar{Y_1} + n_2\bar{Y_2}\\
+    n_2\bar{Y_2}\\
+\end{bmatrix}=\begin{bmatrix}
+    \bar{Y_1}\\
+    \bar{Y_2} - \bar{Y_1}\\
+\end{bmatrix}$$
+
+$$P =X(X'X)^{-1}X'$$
+
+```{r}
+n1 <- 4
+n2 <- 6
+n <- n1 + n2
+x <- matrix(c(n1, 0, n2, n2), ncol = 2, byrow = TRUE)
+xint <- 1/n1 * matrix(c(1, -1, -1, n/n2), ncol = 2, byrow = TRUE)
+x %*% xint %*% t(x)
+# From the 2x2 matrices used in the equations previously shown only a 2x2 is achieved by using the formula for the projection also shown above. I'm unsure if the following approach was correct, it appears that if the matrix is expanded to a 10x10 (n1+n2 dimensions) and n1 is divided by n1^2, the matching projection matrix is achieved.
+rbind(matrix(c(rep(n1/n1^2, n1), rep(0, n2)), ncol = n, nrow = n1, byrow = TRUE), matrix(c(rep(0, n1), rep(n2/n2^2, n2)), ncol = n, nrow = n2, byrow = TRUE))
+```
+
+For a given ith value:
+
+$$T_i=n_i\bar{Y_i}, \bar{Y_i}=\frac{T_i}{n_i}(eq.1)$$
+
+$$SS(Total)=\sum (y_i - \bar{y_i})^2=\sum y_i^2-\frac{(\sum y_i)^2}{n}$$
+
+$$\frac{(\sum y_i)^2}{n}=\sum y_i^2-\sum (y_i - \bar{y_i})^2=\sum y_i^2 - \sum y_i^2 - 2\bar{y}\sum y_i + n\bar{y}^2\\
+= n\bar{y}^2-2\bar{y} \sum y_i(eq.2)$$
+
+$$SST = \sum (\hat{y_i} - \bar{y_i})^2\\
+= \sum(\hat{y_i}^2 - 2\bar{y_i} + \bar{y_i}^2)\\
+= \sum\hat{y_i}^2 - 2n\bar{y}^2+\sum \frac{T_i^2}{n_i}(eq.1)\\
+= \sum \hat{y_i}^2 - 2n\bar{y}^2 + [T_1^2/n_1 + .... + T_p/n_p](eq.2)\\
+= [T_1^2/n_1 + .... + T_p/n_p] - \frac{(\sum y_i)^2}{n}$$
+
+# Task 2: MS 14.2 CEMENTED SOILS
+
+```{r}
+# From my interpretation of the problem, it wanted each specimen to have all 3 methods but in a randomly selected order which was similar to a blocking example that was shown in the book. Accordingly, that's how I approached the problem. 
+library(tidyr)
+methods <- matrix(sample(x = rep(c("rotary core", "metal tube", "plastic tube"),
+                         each = 1),
+                         replace = FALSE),
+                  nrow = 10,
+                  ncol = 3,
+                  byrow = FALSE)
+specimens <- seq(1:10)
+
+df <- data.frame(methods = methods,
+                 specimens = specimens) 
+df
+```
+
+```{r}
+#Alternatively, if the problem is wanting the methods completely random and is allowing repeat methods (although I highly doubt this) for specimen then this could be an approach. 
+
+methods <- sample(x = rep(c("rotary core", "metal tube", "plastic tube"),
+                         each = 10),
+                         replace = FALSE)
+specimens <- seq(1:10)
+
+df <- data.frame(methods = methods,
+                 specimens = specimens) 
+df
+```
+
+
+# Task 2: MS 14.8 GASTURBINE
+
+```{r}
+gas <- myread("GASTURBINE.xls")
+head(gas)
+```
+
+## (a)
+
+The null hypothesis states that the engines don't differ, the alternative hypothesis would then be that the heat rates differ for each of the engines.
+
+## (b)
+
+```{r}
+ylm <- lm(HEATRATE ~ ENGINE, gas)
+summary(ylm)
+anova(ylm)
+```
+
+The F value is 15.742 and the p value is 2.755e-06.
+
+## (c)
+
+There is sufficient evidence to support that the mean heat rates for the engines differ. Here, the observed p value of 2.755e-06 is less than the alpha value of 0.01 where the null hypothesis is rejected.
+
+# Task 4: MS 14.12 TILLRATIO
+
+```{r}
+scour <- myread("SCOURING.xls")
+scour <- scour[1:5, -c(4, 5)]
+
+df <- scour |>
+  pivot_longer(cols = c("NS", "SS", "DS"),
+               names_to = "SCOURING",
+               values_to = "MOMENT")
+ylm <- lm(MOMENT ~ SCOURING, df)
+summary(ylm)
+anova(ylm)
+```
+
+At an alpha value of 0.05, there is sufficient evidence to support the impact of soil scouring on the mean maximum resistive bending moment for the tree trunks where 0.02122 < 0.05 (rejecting null hypothesis).
+
+# Task 5: MS 14.18 SOLARPANEL
+
+```{r}
+solar <- myread("SOLARPANEL.xls")
+head(solar)
+
+```
+
+## (a)
+
+The dependent variable is the energy levels while the blocks are associated with the condition (single layer, double layer 1 meter, double layer 2 meters, or double layer 3 meters apart). The treatments would then be the month in relation to each of the 4 blocks (January is T1, February is T2, ect although the table above numbers the months and the textbook has them associated with the names).
+
+## (b)
+
+
+$$ENERGY = \beta_0 + \beta_1(41306) + \beta_2(41334) + \beta_3(41365) + \beta_4(41395) + \beta_5(41426) + \beta_6(41456) + \beta_7(41487) + \beta_8(41518) + \beta_9(41548) + \beta_10(41579) + \beta_11(41609) + \beta_12(D1) + \beta_13(D2) + \beta_14(D3)$$
+
+## (c)
+
+The null hypothesis is tested for the condition variable where the null hypothesis would indicate no difference between panel conditions.
+
+## (d)
+
+```{r}
+solar$Month <- as.factor(solar$Month)
+solar$Condition <- factor(solar$Condition, 
+                          levels = c("S", "D1", "D2","D3"))
+ylm <- lm(Energy ~ Condition + Month, solar)
+summary(ylm)
+anova(ylm)
+```
+
+F value and p value for condition: 115.537 and < 2.2e-16, respectively.
+F value and p value for month: 57.417 and < 2.2e-16, respectively.
+
+## (e)
+
+The F values align with the textbook but the p values specify less than 2.2e-16 while the textbook simply says 0.
+
+## (f)
+
+There is sufficient evidence to support that the conditions differ in terms of energy contribution where the null hypothesis is rejected (2.2e-16 < 0.05). There is also sufficient evidence to support that the months would differ too with the same p value and rejection of the null hypothesis.
+
+# Task 6: MS 14.22 COWSTRESS
+
+```{r}
+cow <- myread("COWSTRESS.xls")
+head(cow)
+```
+
+## (a)
+
+The blocks are the 4 phases while the treatments are the 8 different cows.
+
+## (b)
+
+```{r}
+cow <- cow[, -c(5:7)]
+cow <- cow |>
+    pivot_longer(cols = starts_with("p"),
+               names_to = "PHASE",
+               values_to = "HEART_RATE")
+
+ylm <- lm(HEART_RATE ~ PHASE, cow)
+summary(ylm)
+anova(ylm)
+```
+
+## (c)
+
+At an alpha value of 0.05, the anova test concludes that the null hypothesis is accepted and that there is no difference in the 4 phases as concluded from the p value of 0.1979 being greater than 0.05. 
+
+## (d)
+
+The summary output of the linear model above demonstrated that phase 1 and phase 2 had p values less than that of the alpha value (at <2e-16 and 0.0402, respectively) indicating sufficient evidence to reject the null hypothesis concluding that these 2 phases do contribute to the model. Phase 3 and 4 have p values greater than the alpha value indicating an acceptance of the null hypothesis where there is no useful linear relationship. Accordingly, the ranking of phases means (where phase 1 is the base) from least negative to most negative is: phase 2, phase 3, phase 4.
+

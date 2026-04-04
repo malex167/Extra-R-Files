@@ -1,0 +1,256 @@
+---
+title: "Lab 8"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(dplyr)
+library(readxl)
+library(tidyr)
+library(ggplot2)
+library(MYREAD)
+```
+
+# Task 1
+
+```{r}
+epoxy <- myread("EPOXY.xls")
+head(epoxy)
+epoxy
+```
+
+```{r}
+epoxy <- epoxy |>
+  mutate(`EXP-TIME` = as.factor(`EXP-TIME`), 
+         SYSTEM = as.factor(SYSTEM))
+head(epoxy)
+```
+
+# Task 2:
+
+The blocks in this experiment would be EXP-TIME (which is split into either 1 day, 60 days, or 120 days). This is because in the case of the experiment, multiple systems (treatment methods) are going to be compared to each level of EXP-TIME so each EXP-TIME is a block and (as shown in task 3) the combination of systems define the treatment.  
+
+# Task 3:
+
+The treatments are a combination of the factor levels, in this case exposure time is broken into 1, 60, and 120 days, while System is broken into 1, 2, 3, and 4. Therefore, the treatments would be (1 day, system 1), (1 day, system 2), (1 day, system 3), (1 day, system 4), (60 days, system 1), (60 days, system 2), (60 days, system 3), (60 days, system 4), (120 days, system 1), (120 days, system 2), (120 days, system 3), (120 days, system 4).
+
+# Task 4:
+
+```{r}
+epoxy1 <- epoxy |>
+  pivot_wider(names_from = SYSTEM, values_from = CORRATE)
+head(epoxy1)
+```
+
+# Task 5:
+
+The purpose of the experiment shown above was for researchers to examine the anticorrosive behavior of various epoxy coatings to determine which coating had the greatest corrosive inhibiting abilities. 
+
+# Task 6:
+
+Since it was assumed that exposure time had an influence of corrosion, the researchers sought to reduce any additional variation in experiment design and so they assigned fixed intervals of exposure time for each coating system. 
+
+# Task 7:
+
+```{r}
+ylm <- lm(CORRATE ~ SYSTEM + `EXP-TIME`, epoxy)
+summary(ylm)
+```
+
+Using the "lm" function (as shown above) produces a model where x1 is associated with system 2, x2 is system 3, x3 is system 4, x4 is 60 days, and x5 is 120 days. This differs from the SAS printout on page 737 where the "lm" function does x1-x3 as system 2 - system 4 rather than system 1 - system 3 and x4-x5 as 60 and 120 days rather than 1 day and 60 days. This is because R is creating dummy variables since each column is a factor, since there are 2 overall variables (EXP-TIME and SYSTEM), system 1 and exp-time 1 day is each used for the base. 
+
+# Task 8:
+
+```{r}
+# I manually redid the levels here but you'll see later in the function that I found relevel was simpler and worked better.
+epoxy$`EXP-TIME` <- factor(epoxy$`EXP-TIME`, levels = c(120, 1, 60))
+epoxy$SYSTEM <- factor(epoxy$SYSTEM, levels = c(4, 1, 2, 3))
+
+ylm <- lm(CORRATE ~ SYSTEM + `EXP-TIME`, epoxy)
+summary(ylm)
+```
+
+# Task 9:
+
+```{r}
+x <- model.matrix(ylm)
+x
+```
+
+There are only 3 system levels shown but there are a total of 4 possibilities where it can be: system 1, system 2, system 3, or none of them (just the intercept) indicating there are 4 treatments in each block. 
+
+# Task 10:
+
+```{r}
+myrebase <- function(df = epoxy,SYSTEM_base, EXP_base){
+  df$`EXP-TIME` = relevel(df$`EXP-TIME`, as.character(EXP_base))
+  df$SYSTEM = relevel(df$SYSTEM, as.character(SYSTEM_base))
+  df
+}
+```
+
+```{r}
+df <- myrebase(df = epoxy, SYSTEM_base = 2, EXP_base = 60)
+ylm <- lm(CORRATE ~ SYSTEM + `EXP-TIME`, df)
+summary(ylm)
+```
+
+# Task 11:
+
+```{r}
+gginterval <- function(df, alpha){
+  plt <- df |>
+         ggplot(aes(x = `EXP-TIME`, y = CORRATE, fill = `EXP-TIME`)) +
+         geom_boxplot() + geom_point()
+  
+  ylm <- lm(CORRATE ~ SYSTEM + `EXP-TIME`, data = df)
+  sm <- summary(ylm)
+  pm <- c(-1, 1)
+  talpha2 <- qt(1 - alpha/2, ylm$df.residual)
+  betahat <- sm$coefficients[,1]
+  stderr <- sm$coefficients[,4]
+  ci <- matrix(ncol = 2, nrow = length(betahat))
+  betas <- matrix(ncol = 1, nrow = length(betahat))
+  for (i in 1:length(betahat)){
+      ci[i,] <- betahat[i] + pm * talpha2 * stderr[i]
+  }
+  
+  for (i in 1:length(betahat)){
+    betas[i] <- paste0("beta", i - 1)
+  }
+  
+  ci <- data.frame( beta = betas, ci)
+  colnames(ci) <- c("Beta", "Lower", "Upper")
+  
+  print(plt)
+  list(beta_values = betahat,
+       confidence_intervals = ci[-1, ])
+}
+```
+
+```{r}
+df <- myrebase(df = epoxy, SYSTEM_base = 2, EXP_base = 60)
+gginterval(df, 0.05)
+```
+
+
+# Task 12:
+
+```{r, eval=FALSE}
+library(shiny)
+library(dplyr)
+library(ggplot2)
+
+myrebase <- function(df = epoxy,SYSTEM_base, EXP_base){
+  df$`EXP-TIME` = relevel(df$`EXP-TIME`, as.character(EXP_base))
+  df$SYSTEM = relevel(df$SYSTEM, as.character(SYSTEM_base))
+  df
+}
+
+gginterval <- function(df, alpha){
+  plt <- df |>
+    ggplot(aes(x = `EXP-TIME`, y = CORRATE, fill = `EXP-TIME`)) +
+    geom_boxplot() + geom_point()
+  
+  ylm <- lm(CORRATE ~ SYSTEM + `EXP-TIME`, data = df)
+  sm <- summary(ylm)
+  pm <- c(-1, 1)
+  talpha2 <- qt(1 - alpha/2, ylm$df.residual)
+  betahat <- sm$coefficients[,1]
+  stderr <- sm$coefficients[,4]
+  ci <- matrix(ncol = 2, nrow = length(betahat))
+  betas <- matrix(ncol = 1, nrow = length(betahat))
+  for (i in 1:length(betahat)){
+    ci[i,] <- betahat[i] + pm * talpha2 * stderr[i]
+  }
+  
+  for (i in 1:length(betahat)){
+    betas[i] <- paste0("beta", i - 1)
+  }
+  
+  ci <- data.frame( beta = betas, ci)
+  colnames(ci) <- c("Beta", "Lower", "Upper")
+  
+  list(beta_values = betahat,
+       confidence_intervals = ci[-1, ],
+       plt = plt)
+}
+
+ui <- fluidPage(
+  
+  titlePanel("Re-based Data Selection: Epoxy DataFrame"),
+  
+  sidebarLayout(
+    sidebarPanel(
+      sliderInput("alpha", 
+                  "Alpha value:",
+                  min = 0,
+                  max = 1,
+                  value = 0.05, 
+                  step = 0.01),
+    
+    selectInput("EXPTIME",
+                "EXP-TIME Re-Base:",
+                c("1 Day" = "1",
+                  "60 Days" = "60",
+                  "120 Days" = "120")),
+    
+    selectInput("SYSTEM",
+                "SYSTEM Re-Base:",
+                c("SYSTEM 1" = "1",
+                  "SYSTEM 2" = "2",
+                  "SYSTEM 3" = "3",
+                  "SYSTEM 4" = "4"))
+    ),
+    
+    mainPanel(
+      plotOutput("plt"),
+      tableOutput("conf")
+    )
+  )
+)
+
+server <- function(input, output) {
+  
+  alpha <- reactive(input$alpha)
+  exp <- reactive(input$EXPTIME)
+  system <- reactive(input$SYSTEM)
+  
+  df <- reactive({
+    myrebase(df = epoxy, 
+             SYSTEM_base = system(), 
+             EXP_base = exp())
+  })
+  
+  data <- reactive({
+    gginterval(df(), alpha())
+  })
+  
+  
+  output$plt <- renderPlot({
+    
+    data()$plt
+    
+  })
+  
+  output$conf <- renderTable({
+    data()$confidence_intervals
+  })
+  
+}
+
+shinyApp(ui = ui, server = server)
+
+
+```
+
+![](C:/Users\tcaal\Desktop\R\MLR\Module 8\shiny.png){width=150%}

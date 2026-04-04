@@ -1,0 +1,161 @@
+---
+title: "MIDTERM EXAM"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readxl)
+library(MYREAD)
+library(ggplot2)
+library(tidyverse)
+library(s20x)
+```
+
+# Question 1:
+
+```{r}
+mtbe <- myread("MTBE.xls")
+head(mtbe)
+```
+
+## (a)
+
+```{r}
+tab <- table(mtbe$WellClass, mtbe$`MTBE-Detect`)
+addmargins(tab)
+```
+
+## (b)
+
+```{r}
+chisq.test(tab, correct = FALSE)
+```
+
+At an alpha value of 0.02, the chi-squared test produced a p value of 0.002786 which is below the alpha value indicating the null hypothesis is rejected indicating MTBE depends on well class.
+
+## (c)
+
+```{r}
+tab <- table(mtbe$Aquifier, mtbe$`MTBE-Detect`)
+addmargins(tab)
+```
+
+## (d)
+
+```{r}
+tab2 <- table(mtbe$Aquifier, mtbe$`MTBE-Detect`)
+rowdistr(tab2,comp = "between",conf.level = 0.95)
+```
+
+## (e)
+
+With 95% confidence, the difference between the observed and tested hypothesis for below limit is (-0.2,0.21) while the difference for detect is (-0.21,0.2). Both confidence intervals contain 0 so it is plausible that there is no difference between the observed probability and the hypothetical probabilities tested above. 
+
+## (f)
+
+![](C:/Users\tcaal\Desktop\R\20241005_092949.jpg){width=150%}
+
+
+# Question 2:
+
+```{r}
+ware <- myread("WAREHOUSE.xls")
+head(ware)
+```
+
+## (a)
+
+```{r}
+ylm <- lm(Vehicles ~ Time, ware)
+x <- model.matrix(ylm)
+y <- model.frame(ylm)[,1]
+x
+y
+```
+
+## (b)
+
+$$\hat{\beta}=(X'X)^{-1}X'Y$$
+
+## (c)
+
+```{r}
+xx <- t(x) %*% x
+beta <- solve(xx) %*% t(x) %*% y
+beta
+```
+
+## (d)
+
+```{r}
+summary(ylm)
+```
+
+The calculated beta values and the beta values from summary are equal.
+
+## (e)
+
+```{r}
+RSS <- t(y) %*% y - t(beta) %*% t(x) %*% y
+s2 <- RSS / (length(y) - length(beta))
+s2
+sqrt(s2)
+```
+
+## (f)
+
+$$\frac{MSS/k}{RSS/[n - (k + 1)]}$$
+
+## (g)
+
+```{r}
+n <- length(ware$Vehicles)
+MSS <- (ware$Vehicles - mean(ware$Vehicles))^2
+FCALC <- sum((MSS)/(RSS / (13))) #missing something somewhere since this isn't equaling the summary value
+FCALC
+```
+
+
+# Question 3:
+
+```{r}
+prod <- myread("PRODQUAL.xls")
+head(prod)
+```
+
+## (a)
+
+```{r}
+ylm <- lm(QUALITY ~ TEMP + PRESSURE + TEMP:PRESSURE + I(TEMP^2) + I(PRESSURE^2), prod)
+summary(ylm)
+```
+
+## (b)
+
+$$\hat{y} = \beta_0 + \beta_1x_1 + \beta_2x_2 + \beta_3x_1x_2 + \beta_4x_1^2 + \beta_5x_2^2\\
+QUALITY = -0.005128 + 31.11(TEMP) + 139.7(PRESSURE) -0.1455(TEMP)(PRESSURE) - 0.1334(TEMP)^2 - 1.144(PRESSURE)^2$$
+
+## (c)
+
+```{r}
+myfun <- function(temp, pressure){
+  -0.005128 + 31.11*temp + 139.7*pressure -0.1455*temp*pressure - 0.1334 * temp^2 - 1.144 * pressure^2
+}
+
+QUALITY <- myfun(prod$TEMP, prod$PRESSURE)
+scatterplot3d::scatterplot3d(x = prod$TEMP,
+                             y = prod$PRESSURE,
+                             z = QUALITY)
+```
+
+
+

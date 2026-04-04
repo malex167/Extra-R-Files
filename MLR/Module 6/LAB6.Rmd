@@ -1,0 +1,321 @@
+---
+title: 'LAB 6: Model Building, Part 2'
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(MYREAD)
+library(readxl)
+library(tidyr)
+```
+
+# Task 1: Question 12.30 TIRES
+
+```{r}
+tires <- myread("TIRES.xls")
+head(tires)
+```
+
+## (a)
+
+```{r}
+mean(tires$PRESS_X)
+sd(tires$PRESS_X)
+```
+
+$$u = \frac{x- \bar{x}}{sd(x)}=\frac {x-33}{2.075498}$$
+
+## (b)
+
+```{r}
+u <- (tires$PRESS_X - mean(tires$PRESS_X))/sd(tires$PRESS_X)
+test <- scale(tires$PRESS_X)
+u
+test
+# Both methods appear correct in determing the new "u" value.
+```
+
+## (c)
+
+```{r}
+x <- tires$PRESS_X
+cor(x, x^2)
+```
+
+## (d)
+
+```{r}
+u <- (tires$PRESS_X - mean(tires$PRESS_X))/sd(tires$PRESS_X)
+cor(u, u^2)
+```
+
+In part c, the correlation between x and x-squared for tire pressure was 0.9996558 indicating they were highly correlated. When the new u value was calculated, the new correlation between u and u-squared is 0 indicating they are no longer correlated.
+
+## (e)
+
+```{r}
+df <- tires |>
+  mutate(u = scale(PRESS_X),
+         usqr = u^2)
+
+ylm <- lm(MILEAGE_Y ~ u + usqr, df)
+summary(ylm)
+
+ plt <- df |>
+    ggplot(aes(x = u, y = MILEAGE_Y)) +
+    geom_point() +
+    geom_smooth(method = "lm", formula = y ~ x + I(x^2)) +
+   ggtitle("E(y) ~ u") +
+   labs(x = "u", y = "E(y)")
+ plt
+```
+
+# Task 2: Question 12.40 REPELLANT
+
+```{r}
+rep <- myread("REPELLANT.xls")
+head(rep)
+```
+
+## (a)
+
+Since there are 2 qualitative variables, either Lotion/Cream or Aerosol/Spray, there will be 1 dummy variable set to Aerosol and the base will be Lotion/Cream. 
+
+$$x_1 = 
+      \begin{cases}
+      1 \; Aerosol\\
+      0 \; if \; not\\
+    \end{cases}$$
+
+## (b)
+
+```{r}
+ylm <- lm(Cost ~ Type, rep)
+summary(ylm)
+mat <- model.matrix(ylm)
+mat
+```
+
+## (c & d)
+
+```{r}
+qf(0.9, 1, 12)
+```
+
+
+To assess whether repellent type is a useful predictor for cost, overall model adequacy and p-value can be used to make this determination. Here, a null hypothesis in relation to the F-statistic would state that all of the beta values (apart from beta0) are equal to 0 and the model isn't contributing/ is not adequate. This can also be analyzed in relation to the F-statistic's p value at an alpha=0.1 level to assess acceptance or rejection. From the summary shown above, an F-statistic of 0.0577 is less than the cut off region of 3.176549 indicating poor model adequacy, this is supported in the analysis of the p-value, shown as 0.8142, being greater than the alpha value of 0.1 where the null hypothesis is accepted and the data is not contributing to the model. Additionally, the p - value for beta1, shown as 0.8142, is greater than the alpha value indicating this null hypothesis is also accepted. While not specifically asked for, the R-squared value is another indicator that this model is a poor fit for the data and shows virtually no relation. 
+
+## (e)
+
+The same dummy variable can be used except the new dependent variable would be maximum hours of protection, accordingly:
+
+```{r}
+ylm <- lm(Hours ~ Type, rep)
+summary(ylm)
+mat <- model.matrix(ylm)
+mat
+```
+
+Similar to the previous model, using repellent type as a predictor for maximum hours of protection is not adequate where the F-statistic is below the cut off region, the p value for the F-statistic is greater than the alpha indicating acceptance of the null hypothesis, the p-value for beta 1 is also greater than alpha indicating an acceptance of the null hypothesis, and a low R-squared value indicating poor fit. 
+
+# Task 3: Question 12.42 SLUDGE
+
+```{r}
+sludge <- myread("SLUDGE.xls")
+head(sludge)
+```
+
+```{r}
+ylm <- lm(CH4 ~ `VHA-Added`, sludge)
+summary(ylm)
+qf(0.95, 1, 25)
+```
+
+$$ \beta_0 = \mu_A \\
+\beta_1 = \mu_B-\mu_A$$
+
+Where:
+
+$$\mu_B = \beta_0 + \beta_1$$
+
+$$\mu_A=99.23\\
+\mu_B=99.23 + 79.20 = 178.43\\
+\beta_0 = 99.23\\
+\beta_1 = 178.43 - 99.23 = 79.2$$
+
+$$H_0: \mu_0 = \mu_1 = 0\\
+H_0: \beta_1=0$$
+
+By examining the F-statistic from the summary above, the F-statistic of 5.028 exceeds the cut off of 4.241699 indicating the null hypothesis is rejected, at least one of the beta values (in this case there is only beta 1) is not equal to 0. The p value is below the alpha value of 0.05 indicating the null hypothesis is also rejected too. This also indicates that the mean value of methane between the two variations of sludge, either nutrients were added or not, does statistically differ. 
+
+```{r}
+confint(ylm)
+```
+
+Accordingly, we are 95% confident that the mean difference for beta 1 (mu_B - mu_A) falls within the interval (6.454471, 151.9411) which correlates to the mean methane values for the sludge with added nutrients being anywhere between 6.454471 and 151.9411 milligrams per liter higher than sludge without nutrients. 
+
+# Task 4: From Example 12.7 CASTINGS
+
+```{r}
+cast <- myread("CASTINGS.xls")
+head(cast)
+```
+
+## (a)
+
+```{r}
+ylm <- lm(CASTINGS ~ INCENTIVE + PLANT + INCENTIVE:PLANT, cast)
+summary(ylm)
+```
+
+
+```{r}
+
+myfun <- function(x1, x2){
+  1413.61111 + 6.25000 * x1 - 47.77778 * x2 - 0.03333 * x1 * x2
+}
+
+union <- myfun(x1 = cast$INCENTIVE, x2 = 1)
+non <- myfun(x1 = cast$INCENTIVE, x2 = 0)
+
+plot(x = cast$INCENTIVE,
+     y = union,
+     xlab = "Incentive",
+     ylab = "Castings",
+     main = "Castings ~ Incentive",
+     type = "l",
+     ylim = c(min(union), max(non)))
+legend(35, 1550, 
+       c("Union", "NonUnion"),
+       lty=1:2, 
+       cex=0.8)
+points(x = cast$INCENTIVE,
+       y = non)
+```
+
+## (b)
+
+To assess whether the rate of increase of worker productivity with incentives for union or non union workers, the interactive term (beta 3) is tested with the following null hypothesis:
+
+$$H_0: \beta_3 = 0$$
+
+If the null hypothesis is accepted, then no interaction is occurring. From the summary of the linear model above, a p value of 0.98892 was observed. At an alpha value of 0.1, the p value is greater indicating that the null hypothesis is accepted where there is insufficient evidence from the given data to support a difference between union and nonunion slopes. This then concludes that the new model can be written as:
+
+$$E(y)=\beta_0 + \beta_1x_1 \beta_2x_2\\
+CASTINGS=1413.61111 + 6.25000(INCENTIVE) - 47.77778(PLANTunion)$$
+
+# Task 5: Question 12.48 WHEATRNA
+
+```{r}
+wheat <- myread("WHEATRNA.xls")
+head(wheat)
+```
+
+## (a)
+
+$$E(y) = \beta_0 + \beta_1x_1 + \beta_2x_2 + \beta_3x_1x_2\\
+COPIES = \beta_0 + \beta_1(RNA) + \beta_2(GENES) + \beta_3(RNA)(GENES)$$
+
+## (b)
+
+```{r}
+wheat <- wheat |>
+  pivot_longer(cols = c(MNSOD, PLD))
+
+wheat$GENES <- ifelse(wheat$name == "MNSOD", 1, 0)
+
+ylm <- lm(value ~ RNA + GENES + RNA:GENES, wheat)
+summary(ylm)
+```
+
+$$COPIES = 86.03 + 114.49(RNA) + 266.39(GENES) + 806.66(RNA)(GENES)$$
+
+## (c)
+
+To assess whether or not the RNA data is interacting with the gene type, the interaction portion of the expression (specifically the beta 3 value) is analyzed in regard to the following null hypothesis:
+
+$$H_0: \beta_3 = 0$$
+
+The p value corresponding to the beta 3 value is 6.14e-16 which is below the alpha value of 0.01 indicating that the null hypothesis is rejected which then indicates sufficient evidence towards the interaction between gene type and RNA. 
+
+## (d & e)
+
+For MNSOD where x2 = 1:
+
+$$COPIES = 86.03 + 114.49(RNA) + 266.39(1) + 806.66(RNA)(1)\\
+=352.42 + 921.15(RNA)$$
+
+Here, the rate of increase for the number of copies increases by 921.15 per 1 unit of RNA with respect to the MNSOD gene specifically.
+
+For PLD where x2 = 0:
+
+$$COPIES = 86.03 + 114.49(RNA) + 266.39(0) + 806.66(RNA)(0)\\
+=86.03 + 114.49(RNA)$$
+
+Here, the rate of increase for the number of copies increases by 114.49 per 1 unit of RNA with respect to the PLD gene specifically.
+
+# Task 6: Question 12.50 BROWSER
+
+```{r}
+browser <- myread("BROWSER.xls")
+head(browser)
+```
+
+## (a)
+
+Quantitative Variable:
+
+$$x_1 = NUMBER$$
+
+Qualitative Variables (Chrome is Base):
+
+$$x_2 = 
+      \begin{cases}
+      1 \; Firefox\\
+      0 \; if \; not\\
+    \end{cases}$$
+
+$$x_3 = 
+      \begin{cases}
+      1 \; Opera\\
+      0 \; if \; not\\
+    \end{cases}$$
+
+$$x_4 = 
+      \begin{cases}
+      1 \; Safari\\
+      0 \; if \; not\\
+    \end{cases}$$
+
+$$E(y) = \beta_0 + \beta_1x_1 + \beta_2x_2 + \beta_3x_3 + \beta_4x_4 + \beta_5x_1x_2 + \beta_6x_1x_3 + \beta_7x_1x_4\\
+TIME = \beta_0 + \beta_1(NUMBER) + \beta_2(Firefox) + \beta_3(Opera) + \beta_4(Safari) + \beta_5(NUMBER)(Firefox) + \beta_6(NUMBER)(Opera) + \beta_7(NUMBER)(Safari)$$
+
+## (b)
+
+```{r}
+ylm <- lm(TIME ~ NUMBER + BROWSER + NUMBER:BROWSER, browser)
+summary(ylm)
+qf(0.95, 7, 8)
+```
+
+With an alpha value of 0.05, the F-statistic cut off region is at 3.500464, the observed value from the summary above is 80.19 which lies above the region indicating the null hypothesis (theorized as all beta values from beta1 - beta 7 = 0) is rejected concluding that the model is adequate. This conclusion is supported in the assessment of the p-value (8.893e-07) being considerably less than the alpha value of 0.05 concluding that the null hypothesis is not accepted. 
+
+## (c)
+
+Since we are examining the Chrome browser specifically, x2=x3=x4=0 so the function is now:
+
+$$E(y) = \beta_0 + \beta_1x_1\\
+TIME = 1.774266 + 0.014131(NUMBER)$$
+
+The completion time for the Chrome browser increases by 0.014131 hundredths of a second per 1 object increasing while holding the other browsers fixed. 

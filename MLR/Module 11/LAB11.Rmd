@@ -1,0 +1,278 @@
+---
+title: "Lab 11"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+library(MYREAD)
+library(readxl)
+library(ggplot2)
+library(dplyr)
+library(s20x)
+```
+
+
+# Task 1: MS 14.31
+
+```{r}
+cut <- myread("CUTTING.xls")
+head(cut)
+```
+
+## (a)
+
+The experiment is a factor design comprised of the 2 factors cutting materials and speeds. The cutting material has 5 levels ((1)
+uncoated CBN-High, (2) CBN-High coated with TiN alloy, (3) CBN-Low coated with TiN alloy, (4) CBN-Low coated with TiAIN alloy, and (5) mixed ceramic) while the speed has 3 levels (100, 140, and 200 meters per minute). The treatments are the cutting materials, the response variable is the cutting speed force (measured in Newtons) while the experimental units are the tool samples that the speeds and materials are being tested on. 
+
+## (b)
+
+$$Force = \beta_0 + \beta_1(T2) \beta_2(T3) + \beta_3(T4) + \beta_4(T5) + \beta_5(140) + \beta_6(200) + \beta_7(T2)(140) + \beta_8(T2)(200) + \beta_9(T3)(140) + \beta_{10}(T3)(200) + \beta_{11}(T4)(140) + \beta_{12}(T4)(200) + \beta_{13}(T5)(140) + \beta_{14}(T5)(200)$$
+
+## (c)
+
+This question is specifically pertaining to the betas related to testing speed and since it's not asking for both material and speed only the speed betas are examined, accordingly:
+
+$$H_0: \beta_5=\beta_6=0$$
+
+## (d)
+
+```{r}
+cut <- within(cut, {
+  SPEED <- factor(SPEED)
+  TOOL <- factor(TOOL)
+})
+
+ylm <- lm(FORCE ~ TOOL + SPEED + TOOL:SPEED, cut)
+summary(ylm)
+anova(ylm)
+```
+
+Speed has a p-value of 0.0001193 which is less than the alpha value of 0.05 where the null hypothesis specified above is rejected concluding that there is a difference in cutting speed force between the different speeds.
+
+## (e)
+
+The printout shown in the book on pg. 787 rounds the p - values to 0 but since the degrees of freedom, sum sq, mean sq, and F values are the same it is safe to assume that the p - values are also correct.
+
+## (f)
+
+The p - value for the interaction term is less than the alpha value indicating that interaction is occurring, this then indicates that testing for main effects is not needed since the difference in means for a single factor (either tool or speed) could potentially not be the same as the mean difference for the interaction between tool and speed. 
+
+# Task 2: MS 14.35
+
+```{r}
+mow <- myread("MOW.xls")
+head(mow)
+```
+
+```{r}
+mow <- within(mow, {
+  MowHT <- factor(MowHT)
+  MowFreq <- factor(MowFreq)
+})
+
+ylm <- lm(VegHT ~ MowHT + MowFreq + MowHT:MowFreq, mow)
+summary(ylm)
+anova(ylm)
+```
+
+The anova conducted above demonstrates that the p-values associated with the mowing height, mowing frequency, and the interaction between these variables all are below the alpha value of 0.05 indicating differences within the factors and statistical contributions from the interaction terms. From the summary of the linear model, MowHT10, MowHT20, MowFreq3, and MowHT10:MowFreq2 all have p-values greater than the alpha value indicating a rejection of the null hypothesis at each beta value (non contributing information). Of the interaction terms, MowHT20:MowFreq3 possesses the lowest p-value of 1.72e-06. 
+
+# Task 3: MS 14.37
+
+```{r}
+water <- myread("WATERVAPOR.xls")
+head(water)
+```
+
+## (a)
+
+While the experiment is broken into factors, both variables are quantitative which isn't applicable to traditional anova test.
+
+## (b)
+
+```{r}
+plt1 <- water |>
+  ggplot(aes(x = TEMP, 
+             y = OXYDIFF)) +
+  geom_point(col = 'blue')
+
+plt2 <- water |>
+  ggplot(aes(x = MOLE, 
+             y = OXYDIFF)) +
+  geom_point(col = 'red')
+
+plt1
+plt2
+interactionPlots(OXYDIFF ~ TEMP + MOLE + TEMP:MOLE, water)
+```
+
+A 1st order model is most appropriate which is best visualized in OXYDIFF ~ TEMP, OXYDIFF ~ MOLE doesn't possess any relation which in turn effects the linear model in later answers.
+
+## (c)
+
+$$OXYDIFF = \beta_0 + \beta_1(TEMP) + \beta_2(MOLE) + \beta_3(TEMP)(MOLE)$$
+
+```{r}
+ylm <- lm(OXYDIFF ~ TEMP + MOLE + TEMP:MOLE, water)
+summary(ylm)
+```
+
+## (d)
+
+Under the proposed assumption that temperature and mole fraction do not interact, E(y) can be modeled independently for x1 and x2.
+
+## (e)
+
+The provided minitab printout, along with the summary of the linear model above, indicate that temperature and mole ratio do not interact where an p-value of 0.591 is greater than the alpha value of 0.05. 
+
+## (f)
+
+$$E(y) = -2.095 + 0.003684(TEMP) - 0.2378(MOLE) + 0.0007326(TEMP)(MOLE)$$
+
+## (g)
+
+```{r}
+oxydiff <- function(temp, mole){
+  -2.095 + 0.003684 * temp - 0.2378 * mole + 0.0007326 * temp * mole
+}
+
+oxydiff(temp = 1300,
+        mole = 0.017)
+```
+
+## (h)
+
+```{r}
+predict(ylm, newdata = data.frame(TEMP = 1300,
+                                  MOLE = 0.017), interval = "confidence", level = 0.95)
+```
+
+The confidence interval using the predict function is equal to that of the textbook's confidence interval. Here, with 95% confidence, the next data point will fall within (2.677448, 2.734958) when the temperature is 1300 K and the mole ratio is 0.017. The result of 2.706348 from g aligns with this statement. 
+
+# Task 4: MS 14.74
+
+```{r}
+sor <- myread("SORPRATE.xls")
+head(sor)
+```
+
+## (a)
+
+```{r}
+ylm <- lm(RATE ~ SOLVENT, sor)
+summary(ylm)
+anova(ylm)
+```
+
+## (b)
+
+At an alpha value of 0.1, the anova indicates that there is evidence towards the difference of means of sorption rates between the 3 solvents where a p-value of 1.302e-05 rejects the null hypothesis. 
+
+# Task 5: MS 14.76
+
+```{r}
+staad <- myread("STAAD.xls")
+head(staad)
+```
+
+## (a)
+
+The treatments are the building levels (1, 5, 10, 15, 21).
+
+## (b)
+
+Since greater lateral displacement will be observed at higher floors, a random block experiment will reduce level to level variation since each treatment will be analyzed by each STAAD. In turn there would be 21 treatments for the 21 levels and blocks associated with each run of STAAD-III.
+
+## (c)
+
+```{r}
+staad <- within(staad, {
+  PROGRAM <- factor(PROGRAM)
+  LEVEL <- factor(LEVEL)
+})
+ylm <- lm(DRIFT ~ PROGRAM + LEVEL, staad)
+summary(ylm)
+anova(ylm)
+```
+
+At an alpha value of 0.05, the anova indicates that there is a difference between the programs along with the levels of the building. From the textbook, it would follow intuitively that the higher floors would possess greater drift while the lowest floors also had the lowest drift. 
+
+# Task 6: MS 14.80
+
+```{r}
+steam <- myread("STEAM.xls")
+head(steam)
+```
+
+## (a)
+
+This is a 3X5 factor design experiment.
+
+## (b)
+
+Similar to one of the previous questions, these are 2 quantitative variables that wouldn't typically be analyzed by a traditional anova. 
+
+## (c)
+
+$$E(y) = \beta_0 + \beta_1(TEMP) + \beta_2(TIME) + \beta_3(TEMP)(TIME) + \beta_4(TEMP)^2 + \beta_5(TIME)^2$$
+
+A complete second order model was provided for the question, alternatively the non complete second order model could be written as:
+
+$$E(y) = \beta_0 + \beta_1(TEMP) + \beta_2(TIME) + \beta_3(TEMP)(TIME)$$
+
+In both instances the assumption of interaction was incorporated since the next question is going to discuss interaction.
+
+## (d)
+
+To assess interaction, the p-value of beta 3 would be analyzed and if it was below our alpha value of 0.05 then there would be strong evidence supporting interaction. 
+
+## (e)
+
+```{r}
+ylm <- lm(PERCENT ~ TEMP + TIME + TEMP:TIME, steam)
+summary(ylm)
+ylm2 <- lm(PERCENT ~ TEMP + TIME + TEMP:TIME + I(TEMP^2) + I(TIME^2), steam)
+summary(ylm2)
+```
+
+In both instances of the second order models, the interaction term has a p-value greater than the alpha value of 0.05 indicating interaction does not occur. 
+
+# Task 7: MS 14.90
+
+```{r}
+sin <- myread("SINTIME.xls")
+head(sin)
+```
+
+## (a)
+
+```{r}
+sin <- within(sin, {
+  METAL <- factor(METAL)
+  TIME <- factor(TIME)
+})
+
+ylm <- lm(STRENGTH ~ METAL + TIME + METAL:TIME, sin)
+summary(ylm)
+anova(ylm)
+```
+
+The anova test conducted above concludes that, at an alpha value of 0.05, there is a statistical difference in levels for both metal and time (p-values of 8.553e-06 and 7.569e-07 respectively).
+
+## (b)
+
+The practical applications of the test indicate that the compressive strength (in thousands of pounds per square inch) is dependent on both the metal type being analyzed and the length of time that the metal was sintered for. In terms of the interaction between metal and time, the practical implications, assuming there was statistical evidence to support this interaction, would then conclude that compressive strength would be correlated to the time a metal is being sintered together. 
+
+## (c)
+
+The interaction term between metal and time has a p-value greater than alpha (0.1598) indicating no interaction occurring. 

@@ -1,0 +1,398 @@
+---
+title: "MIDTERM REVIEW"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readxl)
+library(ggplot2)
+library(MYREAD)
+library(dplyr)
+library(s20x)
+```
+
+# Type I and Type II Errors
+
+Type I error occurs when you REJECT NULL HYPOTHESIS when in fact the NULL HYPOTHESIS IS TRUE (probability = alpha). A Type II error occurs when you ACCEPT NULL HYPOTHESIS when the NULL HYPOTHESIS IS FALSE (probability = 1 - beta). Accepting null hypothesis when it's true has probability of 1 - alpha and rejecting null when it's false has probability of 1 - beta.
+
+# Linear Model Relationships
+
+```{r}
+smelt <- myread("SMELTPOT.xls")
+head(smelt)
+
+ylm <- lm(POROSITY ~ DIAMETER, data = smelt) #OBJECT
+pm <- c(-1, 1)
+talpha2 <- qt(1- 0.1/2, ylm$df.residual)
+X <- model.matrix(ylm) #INDEPENDENT VARAIBLE FOR X
+Y <- model.frame(ylm)[,1] #DEPENDENT VARIABLE
+xx <- t(X) %*% X #MULTIPLYING MATRICES
+xy <- t(X) %*% Y
+i <- solve(xx)
+i
+beta <- solve(xx) %*% t(X) %*% Y #INVERSE MATRIX WITH SOLVE AND FINDING BETA VALUES
+RSS <- t(Y) %*% Y - t(beta) %*% t(X) %*% Y #RESIDUAL SUM OF SQUARES
+s2 <- RSS / (length(Y) - length(beta)) #SIGMA SQUARED ESTIMATOR
+sum <- summary(ylm)
+(sum$sigma)^2 #IDENTICAL TO SQUARING SIGMA ESTIMATOR
+stderr <- c(sqrt(s2)) * sqrt(diag(solve(t(X) %*% X))) #ALL STANDARD ERROR
+
+ci <- matrix(ncol = 2, nrow = length(beta)) #ALL BETA CI
+  
+for (i in 1:length(beta)){
+    ci[i,] <- beta[i,1] + pm * talpha2 * stderr[i]
+}
+  
+ci <- data.frame(ci)
+  
+for (i in 1:length(beta)){
+  colnames(ci)[i] <- paste("beta", i)
+}
+ci
+st_b1 <- sqrt(s2 * solve(xx)[2,2]) #HAND CALCULATING STANDARD ERROR
+sum$coefficients[4] #STANDARD ERROR FROM TABLE
+ci_calc <- beta[2] + pm * talpha2 * c(st_b1)
+cib1 <- sum$coefficients[2] + pm * talpha2 * sum$coefficients[4] #2 METHODS FOR FINDING CONFIDENCE INTERVALS OF BETA
+
+```
+
+# Prediction and Estimate
+
+```{r}
+predict(ylm, newdata = data.frame(DIAMETER = 10), interval = "prediction", level = 0.90) #PREDICT NEXT Y VALUE
+predict(ylm, newdata = data.frame(DIAMETER = 10), interval = "confidence", level = 0.90) #EXPECTED VALUE
+```
+
+# F-Statistic
+
+Global F-statistic:
+
+$$H_0: \beta_1 + \beta_2 + ... + \beta_k = 0$$
+
+```{r}
+bubble <- myread("BUBBLE2.xls")
+ylm <- lm(Diameter ~ MassFlux + HeatFlux, data = bubble)
+qf(0.95, 2, 15) #F STAT CUT OFF BASED ON DF
+```
+
+# Proof of T having student T distribution with [n - (k + 1)] df
+
+$$P(-t_{\alpha/2} \le T \le t_{\alpha/2})=1-\alpha\\
+P(-t_{\alpha/2} \le \frac{\hat{y} - y}{s \sqrt{1+a'(X'X)^{-1}a}} \le t_{\alpha/2})=1-\alpha\\
+P(-t_{\alpha/2} s \sqrt{1+a'(X'X)^{-1}a}\le \hat{y} - y \le t_{\alpha/2}s \sqrt{1+a'(X'X)^{-1}a})=1-\alpha\\
+P(y-t_{\alpha/2} s \sqrt{1+a'(X'X)^{-1}a}\le \hat{y} \le y + t_{\alpha/2}s \sqrt{1+a'(X'X)^{-1}a})=1-\alpha$$
+
+Confidence Interval:
+
+$$\hat{y} \pm t_{\alpha/2}s \sqrt{1+a'(X'X)^{-1}a}$$
+
+# Scatterplot3D
+
+```{r}
+fire <- read.csv("C:/Users/tcaal/Desktop/R/MLR/Module 2/fire.csv")
+ylm <- lm(DAMAGE ~ DISTANCE, fire)
+myrss <- function(x, list = TRUE){
+  beta_0 <- x[1]
+  beta_1 <- x[2]
+  r <- fire$DAMAGE -(beta_0 + beta_1*fire$DISTANCE) 
+  r <- as.matrix(r)
+  ifelse(list == TRUE, l <-  list(r = r, RSS = t(r) %*% r), l <- t(r) %*% r)
+  l
+}
+grd <- expand.grid(beta_0 = seq(8,12,length = 100), beta_1 = seq(4,6, length = 100))
+zz <- apply(grd,1,myrss, list = FALSE)
+grd2 <- within(grd, z <- zz)
+scatterplot3d::scatterplot3d(grd2, 
+                             xlab  = expression(hat(beta)[0]),
+                             ylab = expression(hat(beta)[1]),
+                             zlab = expression(SSE),
+                             main = "Loss function for FIREDAM",
+                             highlight.3d = TRUE,
+)
+
+myrss(coef(ylm),list = TRUE) #RSS
+grd2[which.min(zz),] #BETA VALUES
+
+```
+
+# Expected value of Slope when variables are constant within interaction terms
+
+```{r}
+drill <- myread("DRILLMETAL.xls")
+ylm <- lm(FORCE ~ (RATE + PCTWT + SPEED)^2, data = drill)
+
+```
+
+$$\hat{y}=\beta_0 + \beta_1x_1 + \beta_2x_2 + \beta_3x_3 + \beta_4x_1x_2 + \beta_5 x_1x_3 + \beta_6x_2x_3\\
+FORCE = \beta_0 + \beta_1(RATE) + \beta_2(PCTWT) + \beta_3(SPEED)+ \beta_4(RATE)(PCTWT) + \beta_5 (RATE)(SPEED) + \beta_6(PCTWT)(SPEED)$$
+
+When RATE is fixed at 50 mm/minute and SPEED is fixed at 1000 rpm:
+
+$$Estimated\; x_2\; Slope\; (PCTWT)=\beta_2 + \beta_4x_1 + \beta_6x_3\\
+=\beta_2 + \beta_4(RATE) + \beta_6(SPEED)\\
+=\beta_2 + \beta_4(50) + \beta_6(1000)$$
+
+When RATE is fixed at 150 mm/minute and SPEED is fixed at 1000 rpm:
+
+$$Estimated\; x_2\; Slope\; (PCTWT)=\beta_2 + \beta_4x_1 + \beta_6x_3\\
+=\beta_2 + \beta_4(RATE) + \beta_6(SPEED)\\
+=\beta_2 + \beta_4(150) + \beta_6(1000)$$
+
+$$Estimated\; x_2\; Slope\; (PCTWT)=\beta_2 + \beta_4(RATE) + \beta_6(SPEED)\\
+=9.375 + 0.01250(50) -0.0003750(1000)$$
+
+$$Estimated\; x_2\; Slope\; (PCTWT)=\beta_2 + \beta_4(RATE) + \beta_6(SPEED)\\
+=9.375 + 0.01250(150) -0.0003750(1000)$$
+
+# Deleted Residual Function
+
+```{r}
+mydelres <- function(ylm){
+  sum <- summary(ylm)
+  res <- ylm$residuals
+  fit <- ylm$fitted.values
+  pm <- c(-1, 1)
+  plot(fit, res, col = ifelse(res > abs(pm * 3 * sum$sigma), 'red', 
+                              ifelse(res < abs(pm * 2 * sum$sigma), 'green', 'blue')),
+       pch = 19,
+       xlab = "Fitted Value",
+       ylab = "Residuals",
+       main = "Residuals ~ Fitted Values",
+       ylim = range(ylm$residuals) * 1.25)
+  legend("bottomright", legend = paste(c("Outlier", "Possible Outlier", "Mainline")), 
+         col = c('red', 'blue', 'green'), 
+         pch = 19)
+  abline(h = pm * 2 * sum$sigma, lwd = 2)
+  abline(h = pm * 3 * sum$sigma, lwd =2)
+  d <- matrix()
+  mat <- model.frame(ylm)
+  #The function looks at each row and saves the x values for the ith row, then it removes the row and forms a new data frame that is then modeled using lm. The coefficients from the new model are multiplied to the x values (where the intercept is initially removed so that the length is equal and the added later). The observed y value for that specific row has the yhat estimate subtracted (using the new linear model's fit to determine what the yhat value should be) and the difference is saved in the deleted values. 
+  for (i in 1:length(mat[,1])){
+    x <- mat[i, -c(1)]
+    df <- mat[-c(i),]
+    ylm_new <- lm(df)
+    yhat <- sum(data.frame(ylm_new$coefficients)[-c(1),] * x) + data.frame(ylm_new$coefficients)[1,]
+    y <- mat[i,]
+    d[i] <- y[1] - yhat
+  }
+  
+  influence <- influence.measures(ylm)
+  list(residuals = ylm$residuals,
+       deleted_residuals = d,
+       influence = influence)
+}
+```
+
+```{r}
+clerical <- myread("CLERICAL.xls")
+ylm <- lm(`Y-Hours` ~ `X1-Mail` + `X2-Gifts` + `X3-Charge` + `X4-Returns` + `X5-Checks` + `X6-Misc` + `X7-Tickets`, clerical)
+mydelres(ylm)
+```
+
+# Trendlines while holding variables constant
+
+```{r}
+myfun <- function(obj){
+  x1 <- obj[1]
+  x2 <- obj[2]
+  4 - x1 + 2 * x2
+}
+
+grd <- expand.grid(x1 = c(2, 3, 4), 
+                   x2 = seq(0,5, length = 100))
+
+z <- apply(grd, 1, myfun)
+
+plot(grd$x2, 
+     z,
+     xlab = "x2 between 0 and 5",
+     ylab = "E(y)")
+
+grd2 <- expand.grid(x1 = seq(0,5, length = 100), 
+                   x2 = c(2, 3, 4))
+
+z2 <- apply(grd2, 1, myfun)
+
+plot(grd2$x1,
+     z2,
+     xlab = "x1 between 0 and 5",
+     ylab = "E(y)")
+```
+
+
+# Model Building and Scaling
+
+```{r}
+tires <- myread("TIRES.xls")
+u <- (tires$PRESS_X - mean(tires$PRESS_X))/sd(tires$PRESS_X)
+test <- scale(tires$PRESS_X) #Z transformation on data
+x <- tires$PRESS_X
+cor(x, x^2)
+u <- (tires$PRESS_X - mean(tires$PRESS_X))/sd(tires$PRESS_X)
+cor(u, u^2)
+df <- tires |>
+  mutate(u = scale(PRESS_X),
+         usqr = u^2)
+
+ylm <- lm(MILEAGE_Y ~ u + usqr, df)
+ plt <- df |>
+    ggplot(aes(x = u, y = MILEAGE_Y)) +
+    geom_point() +
+    geom_smooth(method = "lm", formula = y ~ x + I(x^2)) +
+   ggtitle("E(y) ~ u") +
+   labs(x = "u", y = "E(y)")
+ plt
+ 
+```
+
+# Mean values and confint for dummy variables
+
+```{r}
+sludge <- myread("SLUDGE.xls")
+ylm <- lm(CH4 ~ `VHA-Added`, sludge)
+confint(ylm)
+```
+
+$$\mu_A=99.23\\
+\mu_B=99.23 + 79.20 = 178.43\\
+\beta_0 = 99.23\\
+\beta_1 = 178.43 - 99.23 = 79.2$$
+
+$$H_0: \mu_0 = \mu_1 = 0\\
+H_0: \beta_1=0$$
+
+# One way and Two way tables
+
+```{r}
+#This example is in relation to a binomial distribution
+
+scan <- read_xls("C:/Users/tcaal/Desktop/R/MLR/Module 1/SCAN.XLS")
+n <- sum(scan$NUMBER)
+expval <- n * 0.25 #Here the expected value is np
+((scan$NUMBER - n * 0.25)^2)/(n * 0.25)
+chisqr <- sum(((scan$NUMBER - n * 0.25)^2)/(n * 0.25)) #manually calculating chisqr
+chisq.test(scan$NUMBER) #Chi squared function
+```
+
+Determining CI for binomial manually
+
+```{r}
+irr <- read_xls("C:/Users/tcaal/Desktop/R/MLR/Module 1/IRRIGATE.XLS")
+mp <- c(-1, 1)
+n <- sum(irr$FREQ)
+z <- qnorm(1 - 0.1/2)
+p_i <- irr$FREQ/n
+ci_cell <- matrix(nrow = length(irr$FREQ), ncol = 2)
+colnames(ci_cell) <- c("Lower", "Upper")
+
+for (i in 1:length(irr$FREQ)){
+  ci_cell[i,] <- p_i[i] +  mp * z * sqrt((p_i[i] * (1 - p_i[i]))/n)
+}
+ci_cell
+```
+
+# Bonferonni
+
+```{r}
+alpha <- 0.1
+bonz <- qnorm(1 - (alpha/length(irr$FREQ))/2) #Bonferonni correction to determine Z
+ci_bon <- matrix(nrow = length(irr$FREQ), ncol = 2)
+colnames(ci_bon) <- c("Lower", "Upper")
+for (i in 1:length(p_i)){
+    ci_bon[i,] <- p_i[i] +  mp * bonz * sqrt(p_i[i] * (1 - p_i[i])/n)
+}
+
+z <- qnorm(1 - 0.1/2) #Regular z value (normal distribution based on quantile)
+bonz <- qnorm(1 - (alpha/length(irr$FREQ))/2)
+
+ci_bon
+```
+
+# s20x
+
+```{r}
+tab <- xtabs(FREQ ~ STRATEGY, data = irr)
+freq1way(tab, hypothprob = c(0.2, 0.2, 0.2, 0.2, 0.2)) #Table used and then hypothetical probability
+f <- freq1way(tab, hypothprob = c(0.2, 0.2, 0.2, 0.2, 0.2))
+f$CIs
+
+n <- sum(irr$FREQ)
+expval <- n * 0.2 #Manual determination
+chisqr <- sum(((irr$FREQ - n * 0.2)^2)/(n * 0.2))
+chisqr
+chisq.test(irr$FREQ)
+```
+
+Cook's test
+
+```{r}
+prod <- myread("PRODQUAL.xls")
+mc <- lm(QUALITY ~ TEMP + PRESSURE + TEMP:PRESSURE + I(TEMP^2) + I(PRESSURE^2), data = prod)
+cooks20x(mc)
+```
+
+
+# Binomial probability for one way table
+
+```{r}
+harmful <- myread("HARMFUL.xls")
+n <- sum(harmful$Number)
+p_i <- harmful$Number[1]/n
+alpha <- 0.05
+z <- qnorm(1 - alpha/2)
+mp <- c(-1, 1)
+
+ci <- p_i + mp * z * sqrt((p_i * (1 - p_i))/n)
+n <- sum(harmful$Number)
+p_i <- harmful$Number[4]/n
+p_j <- harmful$Number[2]/n
+alpha <- 0.2
+z <- qnorm(1 - alpha/2)
+mp <- c(-1, 1)
+
+ci <- (p_i - p_j) + mp * z * sqrt((p_i*(1 - p_i) + p_j * (1 - p_j) + 2 * p_i * p_j)/n)
+
+#Function to do it all
+
+mypij <- function(pihat,pjhat,alpha,n){
+  mp <- c(-1, 1)
+  z <- qnorm(1 - alpha/2)
+  ci <- (pihat - pjhat) + mp * z * sqrt((pihat*(1 - pihat) + pjhat * (1 - pjhat) + 2 * pihat * pjhat)/n)
+  ci
+}
+n <- sum(harmful$Number)
+pihat <- harmful$Number[4]/n
+pjhat <- harmful$Number[2]/n
+
+mypij(pihat = pihat, pjhat = pjhat, alpha = 0.2, n = n)
+```
+
+# Anova & Nested Models
+
+```{r}
+water <- myread("WATEROIL.xls")
+cm <- lm(Voltage ~ Volume + Salinity + Surfactant + Volume:Salinity + Volume:Surfactant, data = water)
+sm <- lm(Voltage ~ Volume + Salinity + Surfactant, data = water)
+anova(sm, cm)
+```
+
+# AIC
+
+```{r}
+water <- myread("WATEROIL.xls")
+cm <- lm(Voltage ~ Volume + Salinity + Surfactant + Volume:Salinity + Volume:Surfactant, water[, -1])
+rm <- lm(Voltage ~ 1, water[, -1])
+step(object = cm, scope = formula(rm), direction = "backward")
+
+step(rm, scope = formula(cm), direction = "forward")
+```
+

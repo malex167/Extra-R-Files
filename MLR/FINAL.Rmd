@@ -1,0 +1,321 @@
+---
+title: "FINAL EXAM"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(MYREAD)
+library(s20x)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(qcc)
+library(readxl)
+```
+
+# Q1
+
+```{r}
+a <- 0.85
+b <- 0.75
+c <- 0.75
+d <- 0.9
+e <- 0.9
+ab <- 1 - (1 - a) * (1 - b)
+de <- 1 - (1 - d) * (1 - e)
+cde <- 1 - (1 - c) * (1 - de)
+ab * cde
+```
+
+
+# Q2
+
+```{r}
+shafts <- myread("SHAFTS.xls")
+head(shafts)
+```
+
+## (a & b)
+
+```{r}
+shaft <- with(shafts, qcc.groups(DIAMETER, SAMPLE))
+qcc(shaft, type = "xbar")
+```
+
+The process is in control where there is random variation back and forth across the center line along with no violations to the runs along with no values beyond the LCL and UCL.
+
+## (c)
+
+```{r}
+shaft <- with(shafts, qcc.groups(DIAMETER, SAMPLE))
+qcc(shaft, type = "xbar", nsigma = 1.5)
+```
+
+When the LCL and UCL are set for 1.5 standard deviations, there is a value beyond the limits in relation to group 12 being below the LCL.
+* The new limits are: 1.507655 for UCL and 1.493195 for LCL.
+
+# Q3
+
+```{r}
+eggs <- myread("EGGS.xls")
+head(eggs)
+```
+
+## (a & b)
+
+```{r}
+bartlett.test(STRENGTH ~ HOUSING, eggs)
+```
+
+The Bartlett test produced a p value greater than the alpha value of 0.0857 indicating that the variances are equal.
+
+## (c)
+
+```{r}
+eggs |>
+  ggplot(aes(x = HOUSING, y = STRENGTH, fill = HOUSING)) +
+  geom_boxplot() +
+  ggtitle("Alex Force's Boxplot of EGGS")
+```
+
+## (d)
+
+```{r}
+kruskal.test(STRENGTH ~ HOUSING, eggs)
+```
+
+The Kruskal-Wallis test is a nonparametric test used to determine whether or not there is a statistically significant difference between the factors (housing in this case). At a p value of 0.1716 being greater than the alpha value of 0.05, the null hypothesis is ACCEPTED indicating that there is not a statistical difference between the houses. The alternative hypothesis would've been that there was is statistical difference.
+
+## (e)
+
+```{r}
+ylm <- lm(STRENGTH ~ HOUSING, eggs)
+anova(ylm)
+```
+
+The anova test supports the kruskall test where, at a p value of 0.1927, the null hypothesis is accepted and there is not a statistical difference between the houses. 
+
+# Q4
+
+```{r}
+paint <- myread("PAINTWEAR.xls")
+head(paint)
+```
+
+## (a)
+
+```{r}
+df <- paint |>
+  pivot_longer(cols = c("PAINT1", "PAINT2", "PAINT3"),
+               names_to = "PAINT",
+               values_to = "HOURS")
+head(df)
+```
+
+## (b)
+
+```{r}
+df |>
+  ggplot(aes(x = PAINT, y = HOURS, fill = PAINT)) +
+  geom_boxplot() +
+  ggtitle("Alex Force's Boxplot for PAINT")
+```
+
+## (c)
+
+This is a factor design comprised of 3 treatments (PAINT1, PAINT2, PAINT3).
+
+## (d)
+
+```{r}
+df$PAINT <- as.factor(df$PAINT)
+df$PAINT <- relevel(df$PAINT, "PAINT3")
+ylm <- lm(HOURS ~ PAINT, df)
+summary(ylm)
+anova(ylm)
+```
+
+## (e)
+
+$$HOURS = 427.80 - 198.20(PAINT1) - 117.90(PAINT2)$$
+
+# Q5
+
+![](C:/Users/tcaal/Downloads/20241122_123133.jpg){width=150%}
+
+# Q6
+
+## (a)
+
+The first column filled with 1s is related to beta0 where the x component is always 1.
+
+![](C:/Users/tcaal/Downloads/20241122_113239.jpg){width=150%}
+![](C:/Users/tcaal/Downloads/20241122_113246.jpg){width=150%}
+
+# Q7
+
+```{r}
+civil <- myread("CIVILENG.xls")
+head(civil)
+```
+
+```{r}
+cm <- lm(LNSalary ~ ., civil[,-1]) # complete model
+rm <- lm(LNSalary ~ 1, civil[,-1]) # reduced model
+```
+
+## (a)
+
+```{r}
+step(rm, scope = formula(cm), direction = "forward")
+```
+
+## (b)
+
+```{r}
+step(object = cm, scope = formula(rm), direction = "backward")
+```
+
+## (c)
+
+The AIC quantity evaluates each parameter using steps to determine what is contributing the most to the model overall. It takes into account however many parameters in in the model and also the likelihood to create a value that assesses how much each parameter is contributing. After each step is assesses which parameter to include in the model associating that with the most contributing parameter, and then it does it over again until it reaches the final formula specified. 
+
+# Q8
+
+```{r}
+ms <- myread("MSFAIL.xls")
+head(ms)
+```
+
+## (a, b & c)
+
+```{r}
+tab <- xtabs(INCIDENTS ~ CAUSE, ms)
+tab
+f <- freq1way(tab, hypothprob = c(0.25, 0.25, 0.25, 0.25))
+f$CIs
+```
+
+The observed p value is 0.04527 which is less than the alpha value of 0.05 indicating that there is a statistically significant difference between the 4 causes. The confidence intervals for everything except TRAIN&COMM contain the value of 0.25 which would indicate equal probabilities to be plausible except TRAIN&COMM does not contain 0.25 so it is not plausible to say that they have equal probabilities. 
+
+# Q9
+
+```{r}
+cow <- myread("COWSTRESS.xls")
+head(cow)
+```
+
+```{r}
+cow2 <- within(cow, {
+  COW <- factor(COW)
+  PHASE <- factor(PHASE)
+})
+tail(cow2)
+```
+
+## (a)
+
+The treatments are the 8 cows used while the blocks are the 4 phases that they go through. 
+
+## (b)
+
+```{r}
+cows <- cow2[, -c(5:7)]
+cows <- cows |>
+    pivot_longer(cols = starts_with("p"),
+               names_to = "PHASE",
+               values_to = "HEART_RATE")
+head(cows)
+```
+
+```{r}
+cows$PHASE <- as.factor(cows$PHASE)
+ylm <- lm(HEART_RATE ~ PHASE, cows)
+summary(ylm)
+anova(ylm)
+```
+
+From the anova test, the observed p value was 0.1979 indicating that there is no statistically significant difference between the 4 phases. 
+
+## (c)
+
+Yes, from the summary of the linear model, the intercept and Phase2 have p values less than the alpha value of 0.05 rejecting the null hypothesis indicating that these are significant values.
+
+## (d)
+
+```{r}
+# This didn't work out for me, couldn't figure out why
+#summary2way(ylm, page = "nointeraction")
+```
+
+# Q10
+
+```{r}
+mow <- myread("MOW.xls")
+head(mow)
+mow2 <- within(mow, {
+  MowHT <- factor(MowHT)
+  MowFreq <- factor(MowFreq)
+})
+```
+
+## (a)
+
+This is a complete randomized design with factor levels being 5, 10, and 20 for MOWHT and 3 levels for frequency (1, 2, and 3). 
+
+## (b)
+
+$$3*3 = 9$$
+
+## (c)
+
+```{r}
+ylm <- lm(VegHT ~ MowHT + MowFreq, mow2)
+summary(ylm)
+anova(ylm)
+```
+
+The anova indicates that there is a statistical difference between both MowHT and MowFreq.
+
+## (d)
+
+```{r}
+interactionPlots(VegHT ~ MowHT + MowFreq, mow2)
+```
+
+Is does appear that interaction is occurring where the MowFreq has an effect on VegHT depending on MowHT.
+
+## (e)
+
+```{r}
+rm <- lm(VegHT ~ MowHT + MowFreq, mow2)
+cm <- lm(VegHT ~ MowHT + MowFreq + MowHT:MowFreq, mow2)
+anova(rm, cm)
+```
+
+The partial F-statistic from the 2 way anova indicates that the interaction term is contributing significantly to the model.
+
+## (f)
+
+```{r}
+summary2way(cm, page = "interaction")
+```
+
+The desired confidence interval: (20:3-5:3)   diff = 8.025,  lwr = 4.4829559 upr = 11.567044 p adj = 0.0000011
+
+```{r}
+library(ggplot2)
+g <- ggplot(mow2, aes(x= MowHT, y = VegHT, fill = MowFreq)) +
+  geom_boxplot()
+g
+```
+

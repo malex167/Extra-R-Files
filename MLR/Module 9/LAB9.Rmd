@@ -1,0 +1,133 @@
+---
+title: "Lab 9"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Task 1: MS 13.10 - Baker’s versus brewer’s yeast
+
+## (a)
+
+There are 2 factors consisting of yeast extract and temperature, yeast extract has 2 factor levels (either Baker's or Brewer's) while temperature has 4 factor levels: 45, 48, 51, and 54°C.
+
+## (b)
+
+Autolysis yield, measured as a percentage, is the response variable. 
+
+## (c)
+
+$$2(Yeast-Extract)*4(Temperature-Levels)=8$$
+
+8 treatments
+
+## (d)
+
+Selecting all possible treatments (complete factorial experiment) is the experimental design.
+
+# Task 2: MS 13.11 - Removing bacteria from water
+
+## (a)
+
+complete factorial design
+
+## (b)
+
+The factors are comprised of coagulant and acidity (measured as pH), coagulant had 6 factors levels (5, 10, 20, 50, 100, and 200 milligrams per liter) while acidity had 6 factor levels (4.0, 5.0, 6.0, 7.0, 8.0, and 9.0). This yields a total of 36 treatments, the response was measured as coagulation efficiency. 
+
+
+# Task 3: MS 13.12 - Back/knee strength, gender, and lifting strategy
+
+
+## (a)
+
+Experimental unit: Individuals (equal numbers of men and women) who will be lifting the plates. 
+
+## (b)
+
+Response variable: postural index (a quantitative measure of posture while lifting the plates).
+
+## (c)
+
+Factors: Gender and strength knowledge (whether or not they were provided their strength test results).
+
+## (d)
+
+Factor levels: 2 groups (provided or not provided) and then 2 genders (male or female). 
+
+## (e)
+
+Treatments: 4 treatments (male and provided, female and provided, male not provided, and female not provided)
+
+## (f)
+
+Here, the first dummy variable is gender and male was used as the base. The second dummy variable is provided or not provided and not provided is the base. 
+
+$$(Postural-Index)=\beta_0 + \beta_1(Female) + \beta_2(Provided) + \beta_3(Female)(Provided)$$
+
+# Task 4: MS 13.14 - Factorial models
+
+## (a)
+
+A 2 X 3 factorial model with both variables being qualitative would have 3 dummy variables, the first of which (x1) would be associated with the factor containing 2 levels but only 1 dummy variable is needed because of the base. The second and third dummy variables were pertain to the second factor with 3 levels where the 3rd level is the base.
+
+$$y = \beta_0 + \beta_1x_1 + \beta_2x_2 + \beta_3x_3 + \beta_4x_1x_2 + \beta_5x_1x_3$$
+
+There are 2 interaction terms where the first factor's dummy variable (x1) either interacts with the first or second dummy variable of the second factor.
+
+## (b)
+
+The factor with 2 levels will have a single dummy variable while the 2 qualitative factors will each have 2 dummy variables (the 2nd level for the quantitative factor and the 3rd level for the qualitative factors correspond to the base). 
+
+$$y = \beta_0 + \beta_1x_1 + \beta_2x_2 + \beta_3x_3 + \beta_4x_4 + \beta_5x_5 + \beta_6x_1x_2 + \beta_7x_1x_3 + \beta_8x_1x_4 + \beta_9x_1x_5 + \beta_{10}x_2x_4 + \beta_{11}x_2x_5 + \beta_{12}x_3x_4 + \beta_{13}x_3x_5 + \beta_{14}x_1x_2x_4 + \beta_{15}x_1x_2x_5 + \beta_{16}x_1x_3x_4 + \beta_{17}x_1x_3x_5$$
+
+# Task 5: MS 13.16 - Factorial design issues
+
+## (a)
+
+Using a factorial design experiment, rather than the one at a time approach, provides all possible results opposed to the one at a time design missing out on specific combinations. This is because the one at a time design varies only 1 factor at a time while holding the remaining factors constant and so specific treatments are not accounted for. This concept is supported in figures 13.5 and 13.6 on page 729 where the one at a time approach measures the difference of means and so changing multiple levels at once goes undetected when interaction occurs. 
+
+## (b)
+ 
+ Briefly mentioned in the previous question, the blocking approach uses the one at a time design experiment which measures the response and the change in the mean while holding one factor constant and going through the possible levels for the other factor (figure 13.5). This approach provides more data points collected due to repeat results but fails to cover responses when interactions occur.
+ 
+# Task 6: MS 13.17 - Replication
+ 
+ Replication is associated with the estimated standard deviation along with the confidence interval of a specific beta parameter, the expected value of the response, and for the prediction interval for the response itself. This is because the estimated standard deviation is equal to the variance of the difference of means for a specific beta parameter. Each of these means then has a specific sample size, denoted as "r" for replicates, which in turn is associated with the confidence interval and the factorial design equation on page 735. Accordingly, the specific number of replications can be determined based on the estimated standard deviation(based on the variance for the specific beta parameter) along with the t alpha/2 value required for a the confidence interval all to determine the interaction within "B" units of said confidence interval.
+ 
+# Task 7: MS 13.18 - Determining the number of replicates
+ 
+```{r}
+rfactorial <- function(t, s, B){
+  (4 * t^2 * s^2)/B^2
+}
+#From the quiz and from the textbook it specifies that a t value for an alpha = 0.05 is approximately equal to 2. 
+rfactorial(t = 2,
+           s = 3, 
+           B = 2)
+```
+ 
+ 36 replicates are required to be within 2 units of a 95% confidence interval when the standard deviation of the response is equal to 3. 
+ 
+# Task 8 MS 13.19 - Determining the number of blocks
+ 
+ The formula provided is identical to the one utilized for determining replicates for a completely randomized design except instead of relicates being determined it's blocks, accordingly:
+ 
+```{r}
+rcompr <- function(t, s, B){
+  (2 * t^2 * s^2)/B^2
+}
+
+rcompr(t = 2,
+       s = 15, 
+       B = 10)
+```
+ 
+ 18 blocks are required.

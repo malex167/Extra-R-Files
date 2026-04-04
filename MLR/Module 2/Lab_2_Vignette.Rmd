@@ -1,0 +1,284 @@
+---
+title: "Lab_2"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lab_2}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(MATH5773Lab2AlexForce)
+```
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(scatterplot3d)
+
+fire <- read.csv("C:/Users/tcaal/Desktop/R/MLR/Module 2/fire.csv")
+spruce <- read.csv("C:/Users/tcaal/Desktop/R/MLR/Module 2/SPRUCE.csv")
+```
+
+# Task 1:
+
+## (1)
+
+$$y = \beta_0 + \beta_1x + \epsilon$$
+$$E(y) =  \beta_0 + \beta_1x,\; \; \mu = \beta_0 + \beta_1x$$
+Since the expected value of epsilon is 0 with a variance of sigma squared, and since the variance for a given x value simplifies to 0:
+$$V(y) = \beta_1^2V(x) + \sigma^2= \sigma^2$$
+So:
+
+$$y_i \overset{iid}\sim N(\beta_0 + \beta_1x_i, \sigma^2)$$
+
+## (2)
+
+$$y_i = \beta_0 + \beta_1x_i + \epsilon$$
+
+## (3)
+
+$$X = \begin{bmatrix}
+    1 & x_{12}  & \dots  & x_{1k} \\
+    1 & x_{22}  & \dots  & x_{2k} \\
+    \vdots & \vdots & \ddots & \vdots \\
+    1 & x_{n2}  & \dots  & x_{nk}
+\end{bmatrix}$$
+
+$$Y = \begin{bmatrix}
+    y_1\\
+    \vdots\\
+    y_n
+\end{bmatrix}$$
+
+$$\beta = \begin{bmatrix}
+    \beta_1\\
+    \vdots\\
+    \beta_n
+\end{bmatrix}$$
+
+$$\epsilon = \begin{bmatrix}
+    \epsilon_1\\
+    \vdots\\
+    \epsilon_n
+\end{bmatrix}$$
+
+## (4)
+
+```{r}
+mylm <- function(x, y){
+  df <- data.frame(x, y)
+  X <- model.matrix(y ~ x)
+  Y <- matrix(y, ncol = 1)
+  betahat <- solve(t(X) %*% X) %*% t(X) %*% Y
+  RSS <- t(Y) %*% Y - t(betahat) %*% t(X) %*% Y
+  S2 <- RSS/(length(y) - length(betahat))
+  stderr <- c(sqrt(S2)) * sqrt(diag(solve(t(X) %*% X)))
+  pm <- c(-1, 1)
+  talpha2 <- qt(1 - 0.05/2, length(y) - 2)
+  ci <- matrix(ncol = 2, nrow = length(betahat))
+  
+  for (i in 1:length(betahat)){
+      ci[i,] <- betahat[i,1] + pm * talpha2 * stderr[i]
+  }
+  
+  ci <- data.frame(ci)
+  
+  for (i in 1:length(betahat)){
+    colnames(ci)[i] <- paste("beta", i)
+  }
+  
+  plot <- df |>
+    ggplot(aes(x = x, y = y)) +
+    geom_point(col = 'green', size = 2) +
+    geom_smooth(method='lm', formula= y~x) +
+    ggtitle("Regression fit of y ~ x")
+  
+  print(plot)
+
+  invisible(list(X = X,
+       Y = Y,
+       betahat = betahat,
+       ssq = S2,
+       standard_error = stderr,
+       confidence_intervals = ci))
+}
+```
+
+```{r, fig.height=5, fig.width=7}
+test <- mylm(spruce$BHDiameter, spruce$Height)
+```
+```{r}
+test
+```
+```{r}
+ylm <- lm(Height ~ BHDiameter, spruce)
+s <- summary(ylm)
+pm <- c(-1, 1)
+talpha2 <- qt(1-0.05/2, ylm$df.residual)
+cib0 <- ylm$coefficients[1] + pm * talpha2 * s$coefficients[3]
+cib1 <- ylm$coefficients[2] + pm * talpha2 * s$coefficients[4]
+cib <- rbind(cib0, cib1)
+cib
+s
+```
+
+From the lm function, the estimates for the betas, confidence intervals, and standard errors match that of the mylm function.
+
+# Task 2:
+
+![](C:/Users/tcaal/Desktop/R/MLR/Module 2/Q2.jpg){width=100%}
+
+# Task 3:
+
+## (1)
+
+```{r, fig.height=5, fig.width=7}
+ylm <- lm(DAMAGE ~ DISTANCE, fire)
+myrss <- function(x, list = TRUE){
+  beta_0 <- x[1]
+  beta_1 <- x[2]
+  r <- fire$DAMAGE -(beta_0 + beta_1*fire$DISTANCE) 
+  r <- as.matrix(r)
+  ifelse(list == TRUE, l <-  list(r = r, RSS = t(r) %*% r), l <- t(r) %*% r)
+  l
+}
+grd <- expand.grid(beta_0 = seq(8,12,length = 100), beta_1 = seq(4,6, length = 100))
+zz <- apply(grd,1,myrss, list = FALSE)
+grd2 <- within(grd, z <- zz)
+scatterplot3d(grd2, 
+              xlab  = expression(hat(beta)[0]),
+              ylab = expression(hat(beta)[1]),
+              zlab = expression(SSE),
+              main = "Loss function for FIREDAM",
+              highlight.3d = TRUE,
+)
+myrss(coef(ylm),list = TRUE)
+```
+
+## (2)
+
+```{r}
+grd2[which.min(zz),]
+```
+
+## (3)
+
+```{r}
+summary(ylm)
+```
+
+The grid approximation resulted in beta_0 and beta_1 values of 10.30303	and 4.909091 respectively while the linear model function produced beta_0 and beta_1 values of 10.2779 and 4.9193 respectively which are close to the simulation. In this instance the simulated value for beta_0 is only 0.2445% greater and the beta_1 value is 0.2075% less.
+
+## (4)
+
+$$
+PY = X \hat{\beta}\\
+Y=\frac{X \hat{\beta}}{P} \; (Equation \; 1)\\
+\hat{\beta}=(X'X)^{-1}X'Y \; (Equation \; 2)\\
+\hat{\beta}=(X'X)^{-1}X'\frac{X \hat{\beta}}{P}\\
+P=(X'X)^{-1}X'(X)
+$$
+
+## (5)
+
+$$SSE=(Y-X \hat{\beta})'(Y-X \hat{\beta})\\
+\frac{\partial SSE}{\partial \hat{\beta}}=Y'Y-Y'X \hat{\beta}-YX'\hat{\beta}+X'X\hat{\beta}^2\\
+(-Y'X \hat{\beta} = (Y'X \hat{\beta})'=YX' \hat{\beta})\\
+\nabla_{\hat{\beta}}=-YX' -YX'+2X'X \hat{\beta}\\
+=2(-YX' +X'X\hat{\beta})$$
+
+To minimize:
+
+$$2(-YX' +X'X\hat{\beta}) = 0\\
+2X'X \hat{\beta} = 2YX'\\
+\hat{\beta} = \frac{X'Y}{X'X}$$
+
+## (6)
+
+```{r}
+graddesc <- function(binit, s = 0.00001, iter = 500,ylm = ylmf, X, Y){
+  
+  beta <- matrix(NA, nrow = 2, ncol = iter + 1 )
+  beta[,1] <- binit
+  sslope <- vector(mode = "numeric", length = iter + 1)
+  for(i in 1:iter){
+    
+    slope = -2*t(X) %*% (Y - X %*% beta[,i])
+    sslope[i] <- sqrt(t(slope) %*% slope)
+    beta[,i + 1] <- beta[,i] - s * slope 
+  }
+  
+  par(mfrow = c(1, 3))
+  plot(x = 1:length(sslope), 
+       y = sslope,
+       type = "l",
+       ylab = "Gradient of Slope", 
+       xlab = "Index") 
+    plot(x = 1:length(beta[1,]),
+       y = beta[1,],
+       ylab = "Intercept",
+       xlab = "Index")
+    abline(h = ylm$coefficients[1], lwd = 2, col = 'blue')
+    plot(x = 1:length(beta[2,]),
+         y = beta[2,],
+         ylab = "Slope",
+         xlab = "Index")
+    abline(h = ylm$coefficients[2], lwd = 2, col = 'blue')
+    
+    list(Intercept = tail(beta[1,]), Slope = tail(beta[2,]), Gradient_of_SSE = tail(sslope))
+}
+```
+
+```{r, fig.height=5, fig.width=10}
+XX <- model.matrix(fire$DAMAGE ~ fire$DISTANCE)
+YY <- matrix(fire$DAMAGE, nrow = length(fire$DAMAGE))
+ylmf <- lm(DAMAGE ~ DISTANCE, fire)
+g <- graddesc(binit = c(10,4), s  = 0.001, iter = 500,ylm = ylmf,  X = XX, Y = YY)
+g
+```
+
+# Task 4:
+
+```{r}
+lmblast <- function(obj, alpha){
+  summ <- summary(obj)
+  X <- model.matrix(obj)
+  Y <- as.matrix(obj$model[1])
+  t <- qt(1 - alpha/2, obj$df.residual)
+  pm <- c(-1, 1)
+  ci <- matrix(ncol = 2, nrow = length(ylm$coefficients))
+  
+  for (i in 1:length(ylm$coefficients)){
+    ci[i,] <- ylm$coefficients[i] + pm * t * summ$coefficients[i,2]
+  }
+  
+  colnames(ci) <- c("Lower", "Upper")
+  
+  list(R_Squared = summ$r.squared,
+       Residuals = summ$residuals,
+       X_Design_Matrix = X,
+       Y_Matrix = Y,
+       AIC = AIC(obj),
+       standard_error = summ$coefficients[,2],
+       Confidence_Interval = ci)
+}
+
+ylm <- lm(DAMAGE ~ DISTANCE, fire)
+lmblast(ylm, alpha = 0.90)
+```
+
+# Task 5:
+
+![](C:/Users/tcaal/Desktop/R/MLR/Module 2/Q5.jpg){width=100%}
+
+$$\beta_0 = 0.3\\
+\beta_1 = 0.5\\
+y = \beta_0 + \beta_1x = 0.3 + 0.5x$$

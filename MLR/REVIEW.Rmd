@@ -1,0 +1,265 @@
+---
+title: "FINAL REVIEW"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(tidyr)
+library(MYREAD)
+library(s20x)
+library(readxl)
+library(ggplot2)
+library(dplyr)
+library(qcc)
+library(tidyverse)
+library(stats)
+library(nortest)
+library(car)
+```
+
+# QCC
+
+```{r}
+# xbar one
+uri <- myread("URI.xls")
+head(uri)
+URI <- uri$DAYS
+qcc(URI, type = "xbar.one")
+# xbar
+chunky <- myread("CHUNKY.xls")
+head(chunky)
+df <- chunky |>
+  pivot_longer(cols = c("X1", "X2", "X3"),
+               names_to = "Quality",
+               values_to = "Values")
+chunk <- with(df, qcc.groups(Values, Sample))
+qcc(chunk, type = "xbar")
+# R 
+qcc(chunk, type = "R")
+# P
+tires <- myread("DEFTIRES.xls")
+head(tires)
+tires <- tires |>
+  mutate(Size = 120)
+head(tires)
+with(tires, qcc(Defects, sizes = Size, type = "p"))
+# C
+air <- myread("AIRALIGN.xls")
+head(air)
+with(air, qcc(AlignErrors, type = "c"))
+```
+
+
+# Normality and Variance for ANOVA assumptions
+
+```{r}
+gas <- myread("GASTURBINE.xls")
+head(gas)
+gas <- within(gas, {
+  ENGINE <- factor(ENGINE)
+})
+
+# Constructs plot for normality
+
+qqnorm(gas$HEATRATE,
+       main = "HEATRATE for ENGINE Data")
+qqline(gas$HEATRATE)
+
+# Normality
+shapiro.test(gas$HEATRATE)
+ad.test(gas$HEATRATE)
+
+# Variance
+
+gas |>
+  ggplot(aes(x = ENGINE, y = HEATRATE, fill = ENGINE)) +
+  geom_boxplot(outlier.colour = 'purple',
+               outlier.size = 3) +
+  ggtitle("BOXPLOT for HEATRATE per ENGINE")
+bartlett.test(HEATRATE ~ ENGINE, gas)
+leveneTest(HEATRATE ~ ENGINE, gas)
+kruskal.test(HEATRATE ~ ENGINE, gas)
+```
+
+# One-Way/Two-Way Tables & s20x
+
+```{r}
+mtbe <- myread("MTBE.xls")
+head(mtbe)
+# Making Tables
+tab <- table(mtbe$WellClass, mtbe$`MTBE-Detect`)
+# Sum for margin
+addmargins(tab)
+# Chi squared
+chisq.test(tab, correct = FALSE)
+tab <- table(mtbe$Aquifier, mtbe$`MTBE-Detect`)
+addmargins(tab)
+
+irr <- myread("IRRIGATE.xls")
+mp <- c(-1, 1)
+n <- sum(irr$FREQ)
+z <- qnorm(1 - 0.1/2)
+p_i <- irr$FREQ/n
+ci_cell <- matrix(nrow = length(irr$FREQ), ncol = 2)
+colnames(ci_cell) <- c("Lower", "Upper")
+
+for (i in 1:length(irr$FREQ)){
+  ci_cell[i,] <- p_i[i] +  mp * z * sqrt((p_i[i] * (1 - p_i[i]))/n)
+}
+ci_cell
+```
+
+# s20x
+
+```{r}
+tab2 <- table(mtbe$Aquifier, mtbe$`MTBE-Detect`)
+rowdistr(tab2,comp = "between",conf.level = 0.95)
+tab <- xtabs(FREQ ~ STRATEGY, data = irr)
+freq1way(tab, hypothprob = c(0.2, 0.2, 0.2, 0.2, 0.2)) #Table used and then hypothetical probability
+f <- freq1way(tab, hypothprob = c(0.2, 0.2, 0.2, 0.2, 0.2))
+f$CIs
+n <- sum(irr$FREQ)
+expval <- n * 0.2 #Manual determination
+chisqr <- sum(((irr$FREQ - n * 0.2)^2)/(n * 0.2))
+chisqr
+chisq.test(irr$FREQ)
+# Cook's test
+prod <- myread("PRODQUAL.xls")
+mc <- lm(QUALITY ~ TEMP + PRESSURE + TEMP:PRESSURE + I(TEMP^2) + I(PRESSURE^2), data = prod)
+cooks20x(mc)
+# Interaction plots
+water <- myread("WATERVAPOR.xls")
+head(water)
+interactionPlots(OXYDIFF ~ TEMP + MOLE + TEMP:MOLE, water)
+
+raw <- myread("RAWMATERIAL.xls")
+head(raw)
+
+raw2 <- within(raw, {
+  RATIO <- factor(RATIO)
+  SUPPLY <- factor(SUPPLY)
+})
+
+ylmc <- lm(PROFIT ~ SUPPLY * RATIO, data = raw2 )
+ylmcbetter <- lm(PROFIT ~ SUPPLY + RATIO + SUPPLY:RATIO, data = raw2 )
+
+summary(ylmc)
+summary(ylmcbetter)
+
+ylmr <- lm(PROFIT ~ SUPPLY + RATIO, data = raw2 )
+#two way anova
+anova(ylmr, ylmc)
+anova(ylmr, ylmcbetter)
+interactionPlots(y = PROFIT ~ SUPPLY + RATIO,
+                                 data = raw2)
+# summary2way
+summary2way(ylmc)
+# with aov you input what you would use for "lm", otherwise you use anova with ylm object
+smav <- aov(PROFIT ~ SUPPLY * RATIO, data = raw2)
+confint(smav)
+
+```
+
+# Step Wise Regression and AIC
+
+```{r}
+water <- myread("WATEROIL.xls")
+cm <- lm(Voltage ~ Volume + Salinity + Surfactant + Volume:Salinity + Volume:Surfactant, water[, -1])
+rm <- lm(Voltage ~ 1, water[, -1])
+step(object = cm, scope = formula(rm), direction = "backward")
+step(rm, scope = formula(cm), direction = "forward")
+```
+
+# Pivot Wider/Longer & Relevel
+
+```{r}
+epoxy <- myread("EPOXY.xls")
+head(epoxy)
+epoxy <- within(epoxy, {
+  `EXP-TIME` <- factor(`EXP-TIME`)
+  SYSTEM <- factor(SYSTEM)
+})
+head(epoxy)
+epoxy1 <- epoxy |>
+  pivot_wider(names_from = SYSTEM, values_from = CORRATE)
+head(epoxy1)
+myrebase <- function(df = epoxy,SYSTEM_base, EXP_base){
+  df$`EXP-TIME` = relevel(df$`EXP-TIME`, as.character(EXP_base))
+  df$SYSTEM = relevel(df$SYSTEM, as.character(SYSTEM_base))
+  df
+}
+df <- myrebase(df = epoxy, SYSTEM_base = 2, EXP_base = 60)
+ylm <- lm(CORRATE ~ SYSTEM + `EXP-TIME`, df)
+summary(ylm)
+scour <- myread("SCOURING.xls")
+scour <- scour[1:5, -c(4, 5)]
+
+df <- scour |>
+  pivot_longer(cols = c("NS", "SS", "DS"),
+               names_to = "SCOURING",
+               values_to = "MOMENT")
+ylm <- lm(MOMENT ~ SCOURING, df)
+summary(ylm)
+cow <- myread("COWSTRESS.xls")
+cow <- cow[, -c(5:7)]
+cow <- cow |>
+    pivot_longer(cols = starts_with("p"),
+               names_to = "PHASE",
+               values_to = "HEART_RATE")
+
+ylm <- lm(HEART_RATE ~ PHASE, cow)
+summary(ylm)
+```
+
+# MLR
+
+```{r}
+smelt <- myread("SMELTPOT.xls")
+head(smelt)
+ylm <- lm(POROSITY ~ DIAMETER, data = smelt) #OBJECT
+pm <- c(-1, 1)
+talpha2 <- qt(1- 0.1/2, ylm$df.residual)
+X <- model.matrix(ylm) #INDEPENDENT VARAIBLE FOR X
+Y <- model.frame(ylm)[,1] #DEPENDENT VARIABLE
+xx <- t(X) %*% X #MULTIPLYING MATRICES
+xy <- t(X) %*% Y
+i <- solve(xx)
+i
+beta <- solve(xx) %*% t(X) %*% Y #INVERSE MATRIX WITH SOLVE AND FINDING BETA VALUES
+RSS <- t(Y) %*% Y - t(beta) %*% t(X) %*% Y #RESIDUAL SUM OF SQUARES
+s2 <- RSS / (length(Y) - length(beta)) #SIGMA SQUARED ESTIMATOR
+sum <- summary(ylm)
+(sum$sigma)^2 #IDENTICAL TO SQUARING SIGMA ESTIMATOR
+stderr <- c(sqrt(s2)) * sqrt(diag(solve(t(X) %*% X))) #ALL STANDARD ERROR
+
+ci <- matrix(ncol = 2, nrow = length(beta)) #ALL BETA CI
+  
+for (i in 1:length(beta)){
+    ci[i,] <- beta[i,1] + pm * talpha2 * stderr[i]
+}
+  
+ci <- data.frame(ci)
+ci
+st_b1 <- sqrt(s2 * solve(xx)[2,2]) #HAND CALCULATING STANDARD ERROR
+sum$coefficients[4] #STANDARD ERROR FROM TABLE
+ci_calc <- beta[2] + pm * talpha2 * c(st_b1)
+cib1 <- sum$coefficients[2] + pm * talpha2 * sum$coefficients[4] #2 METHODS FOR FINDING CONFIDENCE INTERVALS OF BETA
+confint(ylm, level = 0.9)
+```
+
+# Prediction and Estimate
+
+```{r}
+predict(ylm, newdata = data.frame(DIAMETER = 10), interval = "prediction", level = 0.90) #PREDICT NEXT Y VALUE
+predict(ylm, newdata = data.frame(DIAMETER = 10), interval = "confidence", level = 0.90) #EXPECTED VALUE
+```
+

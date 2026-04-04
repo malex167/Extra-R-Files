@@ -1,0 +1,315 @@
+---
+title: 'Lab 4: Multiple Linear Regression Analysis'
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readxl)
+library(MYREAD)
+library(ggplot2)
+```
+
+# Task 1: Question 11.20
+
+## Interstate Highways
+
+### (a)
+
+$$\hat{y}=\beta_0 + \beta_1x_1 + \beta_2x_2\\
+CRASHES=1.81231 + .10875(Length) + .00017(AADT)$$
+
+### (b)
+
+For each unit increase of length (in miles), the dependent variable, represented as the number of crashes per 3 years, goes up by 0.10875 while AADT is held fixed. Additionally, for every unit of average annual daily traffic, the number of crashes per 3 years goes up by 0.00017 when the length is held fixed. These possess standard errors of 0.03166 and 0.00003 respectively along with an initial intercept value of 1.81231 crashes (standard error of 0.50568). 
+
+### (c & d)
+
+```{r}
+pm <- c(-1, 1)
+talpha2 <- qt(1- 0.01/2, 97) #The degrees of freedom were based upon the stated "100" interstates that they looked at and applying df = n - (p + 1)
+ci_b1 <- 0.10875 + pm * talpha2 * 0.03166
+ci_b2 <- 0.00017 + pm * talpha2 * 0.00003
+
+ci_b1
+ci_b2
+```
+
+With 99% confidence, for every unit of length increasing, the number of crashes per 3 years will increase between by 0.02556437 to 0.19193563 crashes while AADT is held fixed. Similarly, while being 99% confident, for every unit of average annual daily traffic that increases, the number of crashes per 3 years will increase between 9.117597e-05 and 2.488240e-04 while length is held fixed. 
+
+## Noninterstate Highways (e)
+
+### (a)
+
+$$\hat{y}=\beta_0 + \beta_1x_1 + \beta_2x_2\\
+CRASHES=1.20785 + .06343(Length) + .00056(AADT)$$
+
+### (b)
+
+For noninterstate highways, for each unit increase of length (in miles), the number of crashes per 3 years, goes up by 0.06343 crashes while AADT is held fixed. Additionally, for every unit of average annual daily traffic, the number of crashes per 3 years goes up by 0.00056 when the length is held fixed. These possess standard errors of 0.01809 and 0.00012 respectively along with an initial intercept value of 1.20785 crashes (standard error of 0.28075).
+
+### (c & d)
+
+```{r}
+pm <- c(-1, 1)
+talpha2 <- qt(1- 0.01/2, 97)
+ci_b1 <- 0.06343 + pm * talpha2 * 0.01809
+ci_b2 <- 0.00056 + pm * talpha2 * 0.00012
+
+ci_b1
+ci_b2
+```
+
+While being 99% confident, for every unit of length increasing, the number of crashes per 3 years will increase between by 0.01589911 and 0.11096089 crashes while AADT is held fixed. Similarly, while being 99% confident, for every unit of average annual daily traffic that increases, the number of crashes per 3 years will increase between 0.0002447039 and 0.0008752961 while length is held fixed. 
+
+# task 2: Question 11.30
+
+```{r}
+drill <- myread("DRILLMETAL.xls")
+head(drill)
+```
+
+
+## (a)
+
+No example has been provided in the text regarding 3 variable interactions, since the question stated to include all 2 variable interactions, the interaction of x1x2x3 was not included or calculated in the proceeding questions. 
+
+$$\hat{y}=\beta_0 + \beta_1x_1 + \beta_2x_2 + \beta_3x_3 + \beta_4x_1x_2 + \beta_5 x_1x_3 + \beta_6x_2x_3\\
+FORCE = \beta_0 + \beta_1(RATE) + \beta_2(PCTWT) + \beta_3(SPEED)+ \beta_4(RATE)(PCTWT) + \beta_5 (RATE)(SPEED) + \beta_6(PCTWT)(SPEED)$$
+
+## (b & c)
+
+When RATE is fixed at 50 mm/minute and SPEED is fixed at 1000 rpm:
+
+$$Estimated\; x_2\; Slope\; (PCTWT)=\beta_2 + \beta_4x_1 + \beta_6x_3\\
+=\beta_2 + \beta_4(RATE) + \beta_6(SPEED)\\
+=\beta_2 + \beta_4(50) + \beta_6(1000)$$
+
+When RATE is fixed at 150 mm/minute and SPEED is fixed at 1000 rpm:
+
+$$Estimated\; x_2\; Slope\; (PCTWT)=\beta_2 + \beta_4x_1 + \beta_6x_3\\
+=\beta_2 + \beta_4(RATE) + \beta_6(SPEED)\\
+=\beta_2 + \beta_4(150) + \beta_6(1000)$$
+
+## (d)
+
+```{r}
+ylm <- lm(FORCE ~ (RATE + PCTWT + SPEED)^2, data = drill)
+summary(ylm)
+```
+
+$$FORCE = 343.1 + 1.988(RATE) + 9.375(PCTWT) + 0.01812(SPEED)+ 0.01250(RATE)(PCTWT) -0.00001250(RATE)(SPEED) -0.0003750(PCTWT)(SPEED)$$
+
+## (e)
+
+Here we are estimating the slope for beta 2 which corresponds to PCTWT, although we have a beta 2 value from the previous part this doesn't take into account the interaction occurring at the other instances. From b and c:
+
+$$Estimated\; x_2\; Slope\; (PCTWT)=\beta_2 + \beta_4(RATE) + \beta_6(SPEED)\\
+=9.375 + 0.01250(50) -0.0003750(1000)$$
+
+$$Estimated\; x_2\; Slope\; (PCTWT)=\beta_2 + \beta_4(RATE) + \beta_6(SPEED)\\
+=9.375 + 0.01250(150) -0.0003750(1000)$$
+
+```{r}
+partb <- 9.375 + (0.01250 * 50) - (0.0003750 * 1000)
+partc <- 9.375 + (0.01250 * 150) - (0.0003750 * 1000)
+partb
+partc
+```
+
+This indicates that, when holding SPEED constant at 1000 rpm and holding RATE at 50 mm/minute, the FORCE will increase by 9.625 Newtons for every 1% increase in weight. When the SPEED is held constant at 1000 rpm and the RATE is held constant at 150 mm/minute, the FORCE will increase by 10.875 Newtons for every 1% increase in the weight. In both instances for part b and c the SPEED was held constant so the only variable that was changed between the 2 instances was RATE. accordingly, this indicates that beta4 is the most important beta to analyze in this instance since it is associated with the interaction between RATE and PCTWT. Before beta4 can be analyzed though an F-test needs to be conducted to ensure model adequacy. An F-statistic of 378.9 on 6 and 9 DF is shown in the summary. The cutoff point accordingly is:
+
+```{r}
+qf(0.95, 6, 9)
+```
+
+For a one-tailed test, at a confidence level of 95%, the null hypothesis is rejected when F-statistic is greater than "qf". In this case F-statistic is bigger and so the null hypothesis (Where beta1=beta2=...=0) is rejected and the model demonstrates adequacy.
+
+Accordingly, the p-value will be assessed to test the null hypothesis regarding beta4 specifically equaling 0. From the summary in part d, beta4 has a p-value of 0.232036, and since it is a two tailed test p will then equal 0.116018, this is greater than an alpha value of 0.05 which indicates that the null hypothesis is not rejected, or rather we accept the null hypothesis regarding beta4 equaling 0. This then indicates that both x values are not important and that this interaction should not be included in the model. 
+
+# Task 3: Question 11.4
+
+```{r}
+wafer <- myread("WAFER.xls")
+head(wafer)
+```
+
+## (a)
+
+```{r}
+plt <- wafer |>
+  ggplot(aes(x = TEMP, y = FAILTIME)) +
+  geom_point(color = 'blue', cex = 2.5) +
+  ggtitle("Scatterplot of FAILTIME ~ TEMP")
+
+plt
+```
+
+The plot appears curvilinear in relation.
+
+## (b)
+
+```{r}
+ylm <- lm(FAILTIME ~ TEMP + I(TEMP^2), data = wafer)
+summary(ylm)
+```
+
+$$y=\beta_0 + \beta_1(TEMP) + \beta_2(TEMP)^2\\
+FAILTIME = 154242.914 -1908.850(TEMP) + 5.929(TEMP)^2$$
+
+## (c)
+
+$$H_0: \beta_2 = 0\\
+H_a: \beta_2 > 0$$
+
+Accordingly, beta2 has a p value of 1.86e-05 as shown in the summary above, since this is a one-tailed T test the p value is 9.3e-06 which is less than the alpha value of 0.05 indicating there is strong evidence supporting the upward curvature where fail times decrease more slowly at higher temperatures as opposed to the high fail times at lower temperatures.
+
+# Task 4: Question 11.47
+
+```{r}
+bay <- myread("BAYPCB.xls")
+head(bay)
+```
+
+## (a)
+
+```{r}
+ylm <- lm(PCB2 ~ PCB1, data = bay)
+summary(ylm)
+range(ylm$residuals)
+```
+
+## (b)
+
+```{r}
+qf(0.95, 1, 35)
+```
+
+The F-statistic shown in the summary in part a is 21.77, this value is greater than the calculated cutoff region of 4.121338 for an alpha value of 0.05 along with 1 and 35 degrees of freedom. Accordingly, the model demonstrates adequacy where at least a beta value does not equal zero in the following hypothesis:
+
+$$H_0: \beta_1=\beta_2=0\\
+H_a: At\; least\; a\; beta\; value\; does\; not\; equal\; 0$$
+
+## (c)
+
+```{r}
+plot(ylm, which = 1)
+```
+
+Boston Harbor possesses a large year 1 value of 17,104.86 which could be heavily influencing the regression and residual plot above.
+
+## (d)
+
+```{r}
+df <- bay[-c(4),]
+
+ylm2 <- lm(PCB2 ~ PCB1, data = df)
+summary(ylm2)
+```
+
+The F-statistic increased tremendously from 21.77 to 297.2 when the Boston Harbor values were removed indicating greater adequacy as well in this model. 
+
+## (e)
+
+```{r}
+ylm <- lm(log(PCB2 + 1) ~ log(PCB1 + 1), bay)
+summary(ylm)
+plot(ylm, which = 1)
+range(ylm$residuals)
+```
+
+The alternative model using natural logs when modeling produced an F-statistic of 251.2 which, although being slightly smaller than removing the Boston Harbor data point, is substantially larger than the model keeping all points and using a first-order model. In the case of the first order model, the Boston Harbor value has a residual of 429.5807 while the natural log model produces a residual of 3.389306 for the same data. While this model has a smaller F-statistic than removing the data point, it appears to be adequate while incorporating all of the data. 
+
+# Task 5: Question 11.61
+
+```{r}
+ftc <- myread("FTC2.xls")
+head(ftc)
+```
+
+## (a)
+
+```{r}
+ylm <- lm(CO ~ TAR, ftc)
+summary(ylm)
+qf(0.95, 1, 23)
+```
+
+The first-order model using TAR as a predictor of carbon monoxide produces an F-statistic of 253.4 which, when assessed for adequacy, is greater than the cut off of 4.279344 indicating the rejection of the null hypothesis and acceptance of model adequacy.
+
+## (b)
+
+```{r}
+ylm <- lm(CO ~ NICOTINE, ftc)
+summary(ylm)
+```
+
+Nicotine also appears to adequately model carbon monoxide with an F-statistic of 138.3 indicating model adequacy although this value is almost half of the F-statistic produced when using TAR to predict carbon monoxide. 
+
+## (c)
+
+```{r}
+ylm <- lm(CO ~ WEIGHT, ftc)
+summary(ylm)
+```
+
+While the F-statistic produced of 6.309 is greater than the cut off of 4.279344 indicating model adequacy, the R-squared value of 0.2153 indicates poor fit and this is a relatively weak assessment of adequacy when compared with the other variables.
+
+## (d)
+
+The beta values corresponding to slope from a, b, and c are 0.80098, 12.3954, and 25.068 respectively. From example 11.14 when all of the variables are used in the model, the slopes are as follows: 0.96257, -2.63166, -0.13048. Here, both nicotine and weight change in sign and also dramatically change in magnitude. This would then indicate multicollinearity when all variables are model in conjunction. 
+
+# Task 6
+
+```{r}
+mydelres <- function(ylm){
+  sum <- summary(ylm)
+  res <- ylm$residuals
+  fit <- ylm$fitted.values
+  pm <- c(-1, 1)
+  plot(fit, res, col = ifelse(res > abs(pm * 3 * sum$sigma), 'red', 
+                              ifelse(res < abs(pm * 2 * sum$sigma), 'green', 'blue')),
+       pch = 19,
+       xlab = "Fitted Value",
+       ylab = "Residuals",
+       main = "Residuals ~ Fitted Values",
+       ylim = range(ylm$residuals) * 1.25)
+  legend("bottomright", legend = paste(c("Outlier", "Possible Outlier", "Mainline")), 
+         col = c('red', 'blue', 'green'), 
+         pch = 19)
+  abline(h = pm * 2 * sum$sigma, lwd = 2)
+  abline(h = pm * 3 * sum$sigma, lwd =2)
+  d <- matrix()
+  mat <- model.frame(ylm)
+  #The function looks at each row and saves the x values for the ith row, then it removes the row and forms a new data frame that is then modeled using lm. The coefficients from the new model are multiplied to the x values (where the intercept is initially removed so that the length is equal and the added later). The observed y value for that specific row has the yhat estimate subtracted (using the new linear model's fit to determine what the yhat value should be) and the difference is saved in the deleted values. 
+  for (i in 1:length(mat[,1])){
+    x <- mat[i, -c(1)]
+    df <- mat[-c(i),]
+    ylm_new <- lm(df)
+    yhat <- sum(data.frame(ylm_new$coefficients)[-c(1),] * x) + data.frame(ylm_new$coefficients)[1,]
+    y <- mat[i,]
+    d[i] <- y[1] - yhat
+  }
+  
+  influence <- influence.measures(ylm)
+  list(residuals = ylm$residuals,
+       deleted_residuals = d,
+       influence = influence)
+}
+```
+
+```{r}
+clerical <- myread("CLERICAL.xls")
+ylm <- lm(`Y-Hours` ~ `X1-Mail` + `X2-Gifts` + `X3-Charge` + `X4-Returns` + `X5-Checks` + `X6-Misc` + `X7-Tickets`, clerical)
+mydelres(ylm)
+```
+
+

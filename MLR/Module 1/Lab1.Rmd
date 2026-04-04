@@ -1,0 +1,469 @@
+---
+title: "Lab 1"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Question 1:
+
+## (a)
+
+![](C:/Users/tcaal/Desktop/R/MLR/Module 1/a.jpg){width=150%}
+
+## (b)
+
+![](C:/Users/tcaal/Desktop/R/MLR/Module 1/b.jpg){width=150%}
+
+## (c)
+
+![](C:/Users/tcaal/Desktop/R/MLR/Module 1/c.jpg){width=150%}
+
+## (d)
+
+![](C:/Users/tcaal/Desktop/R/MLR/Module 1/d.jpg){width=150%}
+
+
+# Question 2:
+
+```{r}
+library(readxl)
+library(ggplot2)
+library(s20x)
+im <- read_xls("C:/Users/tcaal/Desktop/R/MLR/Module 1/IMPELLER.XLS")
+n <- sum(im$DEFECTIVE)
+
+onewayTable <- function(tab, alpha, ...) {
+  
+  mp <- c(-1, 1)
+  z <- qnorm(1 - alpha/2)
+  alphaprime <- alpha/length(tab)
+  bonz <- qnorm(1 - (alphaprime/2))
+  p_i <- tab[1:length(tab)]/n
+  comb <- combn(tab,2)
+  comb_i <- matrix(comb[1:length(comb)]/n, nrow = 2)
+  
+  ci_cell <- matrix(nrow = length(tab), ncol = 2)
+  ci_bon <- matrix(nrow = length(tab), ncol = 2)
+  pair <- matrix(nrow = length(comb_i[1,]))
+  ci_diff <- matrix(nrow = length(pair), ncol = 2)
+  
+  for (i in 1:length(comb_i[1,])){
+    pair[i,] <- comb_i[1, i] - comb_i[2, i]
+  }
+  
+  for (i in 1:length(p_i)){
+    ci_cell[i,] <- p_i[i] +  mp * z * sqrt(p_i[i] * (1 - p_i[i])/n)
+  }
+  
+  for (i in 1:length(p_i)){
+    ci_bon[i,] <- p_i[i] +  mp * bonz * sqrt(p_i[i] * (1 - p_i[i])/n)
+  }
+  
+  for (i in 1:length(pair)){
+    ci_diff[i,] <- pair[i] + mp * z * sqrt((comb_i[1, i] * (1 - comb_i[1, i]) + comb_i[2, i] * (1 - comb_i[2, i]) + 2 * comb_i[1, i] * comb_i[2, i])/n)
+  }
+  
+  df <- data.frame(line = im$LINE, p_i)
+  h <- hist(df$p_i, plot = FALSE)
+  r <- h$density/max(h$density)
+  
+  plt <- df |>
+    ggplot(aes(x = line, y = p_i)) +
+    geom_bar(stat = "identity", fill = rgb(r^2, 0, r), ...) +
+    geom_errorbar(aes(ymin = ci_bon[,1], ymax = ci_bon[,2], col = rgb(r^2, 0, r), width = 0.3), show.legend = FALSE) +
+    ggtitle("Barplot of defective values per line with Bonferonni intervals") +
+    xlab("Line") +
+    ylab("Proportion")
+  
+  print(plt)
+  
+  list(p_i = p_i, 
+       ci_cell = ci_cell, 
+       pair_difference = pair, 
+       combinations = comb_i, 
+       ci_difference = ci_diff, 
+       ci_bonferonni = ci_bon)
+}
+
+onewayTable(im$DEFECTIVE, alpha = 0.05)
+```
+
+# Question 3:
+
+## (a)
+
+H_0: p1=p2=p3=p4 where the probability of a user having a given opinion is equally divided for each of the 4 categories.
+H_A: The probabilities are not equal/evenly divided. 
+
+## (b)
+
+```{r}
+scan <- read_xls("C:/Users/tcaal/Desktop/R/MLR/Module 1/SCAN.XLS")
+```
+
+```{r}
+n <- sum(scan$NUMBER)
+expval <- n * 0.25
+((scan$NUMBER - n * 0.25)^2)/(n * 0.25)
+chisqr <- sum(((scan$NUMBER - n * 0.25)^2)/(n * 0.25))
+chisqr
+expval
+chisq.test(scan$NUMBER)
+```
+
+Chi.sqr(calculated) < chi.sqr(alpha = 0.05), 14.80488 < 14.805 although they are almost equal. This falls within the acceptance region. 
+
+## (c)
+
+A type I error would be rejecting a null hypothesis when it is true, in this case it would be rejecting that the probabilities are equal when they are in fact equal. A type II error would be not rejecting the null hypothesis when it is actually false, in this case it would constitute not rejecting the null hypothesis when the probabilities are not equal to one and other. 
+
+## (d)
+
+The assumption made in part b is that the expected value (E(n_i)) is greater than or equal to 5 for all n_i values. The expected value was calculated and shown in part b where it confirms this assumption but this isn't always practical (or quick) to determine. 
+
+# Question 4:
+
+## (a)
+
+```{r}
+irr <- read_xls("C:/Users/tcaal/Desktop/R/MLR/Module 1/IRRIGATE.XLS")
+```
+
+```{r}
+mp <- c(-1, 1)
+n <- sum(irr$FREQ)
+z <- qnorm(1 - 0.1/2)
+p_i <- irr$FREQ/n
+ci_cell <- matrix(nrow = length(irr$FREQ), ncol = 2)
+colnames(ci_cell) <- c("Lower", "Upper")
+
+for (i in 1:length(irr$FREQ)){
+  ci_cell[i,] <- p_i[i] +  mp * z * sqrt((p_i[i] * (1 - p_i[i]))/n)
+}
+ci_cell
+print("Confidence Interval for PB:")
+print(ci_cell[2,])
+```
+
+## (b)
+
+```{r}
+alpha <- 0.1
+bonz <- qnorm(1 - (alpha/length(irr$FREQ))/2)
+ci_bon <- matrix(nrow = length(irr$FREQ), ncol = 2)
+colnames(ci_bon) <- c("Lower", "Upper")
+for (i in 1:length(p_i)){
+    ci_bon[i,] <- p_i[i] +  mp * bonz * sqrt(p_i[i] * (1 - p_i[i])/n)
+}
+
+ci_bon
+print("Confidence Interval for PB:")
+print(ci_bon[2,])
+```
+
+By using the Bonfferroni correction, the value of alpha is adjusted which, in turn, increases the z value. This results in an increase between the upper and lower limits.
+
+```{r}
+z <- qnorm(1 - 0.1/2)
+bonz <- qnorm(1 - (alpha/length(irr$FREQ))/2)
+z
+bonz
+```
+
+## (d)
+
+```{r}
+tab <- xtabs(FREQ ~ STRATEGY, data = irr)
+tab
+freq1way(tab, hypothprob = c(0.2, 0.2, 0.2, 0.2, 0.2))
+```
+
+## (e)
+
+The null hypothesis states that the probabilities for each of the 5 strategies is equal at 0.2. 
+
+## (f)
+
+```{r}
+f <- freq1way(tab, hypothprob = c(0.2, 0.2, 0.2, 0.2, 0.2))
+f$CIs
+```
+
+The confidence intervals gathered above for each Strategy all contain the null hypothesized probability of 0.2 indicating that this null hypothesis is plausible for every value.
+
+## (g)
+
+```{r}
+n <- sum(irr$FREQ)
+expval <- n * 0.2
+((irr$FREQ - n * 0.2)^2)/(n * 0.2)
+chisqr <- sum(((irr$FREQ - n * 0.2)^2)/(n * 0.2))
+chisqr
+chisq.test(irr$FREQ)
+```
+
+The calculated chi.sqrd value is equal to the chi.sqrd value with alpha = 0.05 although the p value is at 0.3546 which is greater than alpha indicating an acceptance of the null hypothesis from the given data. 
+
+# Task 5
+
+## (a)
+
+The qualitative variables are injury or no injury.
+
+## (b)
+
+```{r}
+col <- data.frame(model = c("Conventional", "Conventional", "Hybrid", "Hybrid"), claim = c("Injury", "No Injury"), Frequency = c(5364, 44768, 137, 1368))
+tab <- xtabs(Frequency ~ claim + model, data = col)
+addmargins(tab)
+```
+
+## (c)
+
+(H_0) The number of claims (injury and no injury) have identical probabilities regardless of whether the vehicle is conventional or hybrid i.e. collision rates are not dependent on model.
+(H_a) The number of claims do not have identical probabilities by model indicating collisions is dependent on model.
+
+## (d)
+
+```{r}
+injury <- 5501
+noinjury <- 46136
+conven <- 50132
+hybrid <- 1505
+n <- conven + hybrid
+
+eci <- (injury * conven)/n
+ehi <- (injury * hybrid)/n
+ecni <- (noinjury * conven)/n
+ehni <- (noinjury * hybrid)/n
+eci
+ehi
+ecni
+ehni
+```
+
+## (e)
+
+```{r}
+library(dplyr)
+col$expectedVal <- c(eci, ecni, ehi, ehni)
+col
+chisqr <- sum((col$Frequency - col$expectedVal)^2/col$expectedVal)
+chisqr
+#3.9139 is provided in the SAS form
+```
+
+## (f)
+
+```{r}
+chisq.test(col$Frequency, col$model)
+```
+
+## (g)
+
+Chi.squared P value: 0.0529
+
+Chi.squared calculated: 3.913917
+
+Chi.squared (alpha = 0.05): 4
+
+The rejection region:
+
+$$X^2 > X_{\alpha}^2$$
+
+Where the degrees of freedom are equal to 1 and X_(alpha)^2 is equal to 4, has a chi squared greater than the experimental chi squared initially indicating that there is insufficient evidence indicating any difference between models. This is further supported with a P value of 0.0529 being greater than alpha, from the given sample size it does not appear that differences exist between models.
+
+## (h)
+
+```{r}
+n <- sum(col$Frequency)
+p_i <- col$Frequency[1]/n
+p_j <-col$Frequency[3]/n
+z <- qnorm(1 - 0.05/2)
+mp <- c(-1, 1)
+
+ci <- (p_i - p_j) + mp * z * sqrt((p_i * (1 - p_i) + p_j * (1 - p_j) + 2 * p_i * p_j)/n)
+ci
+```
+
+At a 95% confidence level, the interval does not contain the value 0 indicating that there is insufficient evidence supporting the claim that they differ. 
+
+# Question 6:
+
+## (a)
+
+### (1)
+
+1. The experiment consists of n identical trials.
+2. There are k possible outcomes to each trial.
+3. The probabilities of the k outcomes, denoted by p1, p2,... pk, remain the same
+from trial to trial, where p1 + p2 +... pk = 1.
+4. The trials are independent.
+5. The random variables of interest are the counts Y1, Y2, ... Yk in each of the k classification
+categories.
+
+### (2)
+
+$$p(y_1,y_2,...,y_k)=\frac{n!}{y_1!y_2!...y_k!}(p_1)^{y_1}(p_2)^{y_2}...(p_k)^{y_k}$$}
+
+### (3)
+
+![](C:/Users/tcaal/Desktop/R/MLR/Module 1/Q6.jpg){width=150%}
+
+## (b)
+
+```{r}
+# You can use a fixed directory like I have done or put all data in the same directory as this rmd file
+
+dird <- "C:/Users/tcaal/Desktop/R/K25936_Downloads/Excel/"
+
+myread <- function(x)
+{
+  library(readxl)
+  read_xls(paste0(dird,x))
+}
+```
+
+```{r}
+harmful <- myread("HARMFUL.xls")
+```
+
+## (c)
+
+### (1)
+
+```{r}
+df <- data.frame(Response = rep(harmful$Response, harmful$Number))
+df |>
+  ggplot() +
+  geom_bar(aes(x = Response, fill = after_stat(count))) +
+  ggtitle("Alex Force: HARMFUL data set count")
+```
+
+### (2)
+
+```{r}
+n <- sum(harmful$Number)
+p_i <- harmful$Number[1]/n
+p_i
+alpha <- 0.05
+z <- qnorm(1 - alpha/2)
+mp <- c(-1, 1)
+
+ci <- p_i + mp * z * sqrt((p_i * (1 - p_i))/n)
+ci
+```
+
+### (3)
+
+```{r}
+n <- sum(harmful$Number)
+p_i <- harmful$Number[4]/n
+p_j <- harmful$Number[2]/n
+alpha <- 0.2
+z <- qnorm(1 - alpha/2)
+mp <- c(-1, 1)
+
+ci <- (p_i - p_j) + mp * z * sqrt((p_i*(1 - p_i) + p_j * (1 - p_j) + 2 * p_i * p_j)/n)
+ci
+```
+
+### (4 & 5)
+
+```{r}
+mypij <- function(pihat,pjhat,alpha,n){
+  mp <- c(-1, 1)
+  z <- qnorm(1 - alpha/2)
+  ci <- (pihat - pjhat) + mp * z * sqrt((pihat*(1 - pihat) + pjhat * (1 - pjhat) + 2 * pihat * pjhat)/n)
+  ci
+}
+```
+
+```{r}
+n <- sum(harmful$Number)
+pihat <- harmful$Number[4]/n
+pjhat <- harmful$Number[2]/n
+
+mypij(pihat = pihat, pjhat = pjhat, alpha = 0.2, n = n)
+```
+
+# Going Further
+
+```{r}
+n=4
+k=3
+grd = expand.grid(y1=0:n,y2=0:n,y3=0:n)
+tail(grd)
+X <- grd[rowSums(grd) == n,] # each row is a possible experiment
+dim(X)
+```
+
+```{r}
+P <- apply(X, 1, dmultinom, p = rep(1/k,k))
+P
+sum(P)
+sum(P[P<=P[1]])
+```
+
+```{r}
+names(P)=1:15
+barplot(cumsum(sort(P)))
+abline(h=0.05)
+```
+
+```{r}
+library(EMT)
+```
+
+```{r}
+n=965
+k=4
+
+X <- grd[rowSums(grd) == n,]
+dim(X)
+X
+multinomial.test(c(4,0,0),rep(1/3,3))
+X[1,]
+```
+
+```{r, eval = FALSE}
+multinomial.test(df$Number,rep(1/4,4), MonteCarlo = TRUE)
+chisq.test(df$Number)
+```
+
+```{r}
+slime <- myread("Slimemold.xls")
+slime2 <-  data.frame(species=rep(slime$SPECIES,slime$BEETLES))
+
+b = ggplot(slime2,aes(x=species,fill=..count..))
+b = b+geom_bar()
+print(b)
+```
+
+```{r}
+tabsl <- xtabs(BEETLES ~ SPECIES, data = slime)
+sum(tabsl)
+```
+
+```{r, eval = FALSE}
+n <- 19
+k <- 6
+
+grd <- expand.grid(AC = 0:n, AD = 0:n, HC = 0:n, HS = 0:n, LE = 0:n, TM = 0:n)
+X = grd[rowSums(grd) == n,]
+apply(X,1, dmultinom, p = rep(1/k,k))
+```
+
+
+
+
+
+

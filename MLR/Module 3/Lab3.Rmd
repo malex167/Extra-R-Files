@@ -1,0 +1,303 @@
+---
+title: "Lab 3"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(MYREAD)
+```
+
+
+# Task 1: Question 11.1 SMELTPOT
+
+```{r}
+smelt <- myread("SMELTPOT.xls")
+head(smelt)
+```
+
+## (a)
+
+```{r}
+ylm <- lm(POROSITY ~ DIAMETER, data = smelt)
+X <- model.matrix(ylm)
+Y <- model.frame(ylm)[,1]
+X
+Y
+```
+
+## (b)
+
+```{r}
+xx <- t(X) %*% X
+xy <- t(X) %*% Y
+xx
+xy
+```
+
+## (c)
+
+```{r}
+i <- solve(xx)
+i
+```
+
+## (d)
+
+```{r}
+beta <- solve(xx) %*% t(X) %*% Y
+beta
+```
+
+## (e)
+
+```{r}
+RSS <- t(Y) %*% Y - t(beta) %*% t(X) %*% Y
+s2 <- RSS / (length(Y) - length(beta))
+RSS
+s2
+sum <- summary(ylm)
+(sum$sigma)^2
+```
+
+The s^2 estimate that I calculated matches the sigma estimate squared from the linear model. 
+
+## (f)
+
+```{r}
+st_b1 <- sqrt(s2 * i[2,2])
+st_b1
+sum$coefficients[4]
+```
+
+These also match indicating is was done correctly.
+
+## (g)
+
+```{r}
+pm <- c(-1, 1)
+talpha2 <- qt(1- 0.1/2, ylm$df.residual)
+talpha2
+ci_calc <- beta[2] + pm * talpha2 * c(st_b1)
+cib1 <- sum$coefficients[2] + pm * talpha2 * sum$coefficients[4]
+ci_calc
+cib1
+```
+
+Both methods worked correctly in producing the confidence interval for beta_1.
+
+## (h)
+
+```{r}
+R2 <- sum$r.squared
+R2
+```
+
+An R^2 value of 0.6427379 indicates that the sum of the residuals for this given linear model accounts for approximately 64% of the total sum of squares across all values. 
+
+## (i)
+
+```{r}
+predict(ylm, newdata = data.frame(DIAMETER = 10), interval = "prediction", level = 0.90)
+```
+
+When the diameter is equal to 10, where we are 90% confident, the next y value will fall within the range of (8.559721, 23.39593).
+
+# Task 2: Question 11.3 CORTBONE
+
+```{r}
+cort <- myread("CORTBONE.xls")
+head(cort)
+```
+
+## (a)
+
+```{r}
+ylm <- lm(Young ~ Fractal, data = cort)
+X <- model.matrix(ylm)
+Y <- model.frame(ylm)[,1]
+X
+Y
+```
+
+## (b)
+
+```{r}
+xx <- t(X) %*% X
+xy <- t(X) %*% Y
+xx
+xy
+```
+
+## (c)
+
+```{r}
+beta <- solve(xx) %*% xy
+beta
+```
+
+## (d)
+
+```{r}
+RSS <- t(Y) %*% Y - t(beta) %*% t(X) %*% Y
+s2 <- RSS / (length(Y) - length(beta))
+RSS
+s2
+```
+
+## (e)
+
+```{r}
+i <- solve(xx)
+st_b1 <- sqrt(s2 * i[2,2])
+T_calc <- beta[2] / st_b1
+talpha2 <- qt( 1- 0.1/2, ylm$df.residual)
+T_calc
+talpha2
+```
+
+For this one-tailed t test, the null hypothesis is rejected if the calculated statistic is greater than that of the t value when alpha is equal to 0.1. In this case, the calculated T value is -3.784564 which is less than the t alpha value of 1.859548 indicating the null hypothesis is accepted. Accordingly, the test indicates that there is no evidence to support Fractal being a predictor for this model. 
+
+## (f)
+
+```{r}
+R2 <- summary(ylm)$r.squared
+R2
+```
+
+The r squared value indicates that for this linear fit, the sum of squares associated with the residuals account for 64% of the total sum of squares.
+
+## (g)
+
+```{r}
+predict(ylm, newdata = data.frame(Fractal = 2.5), interval = "prediction", level = 0.95)
+```
+
+With 95% confidence, the next value of Young's modulus (y) when the Fractal dimension is 2.5 will fall between 4.537068 and 30.30278 (with a fit of 17.41992 accordingly). 
+
+# Task 3: Question 11.6 BUBBLE2
+
+```{r}
+bubble <- myread("BUBBLE2.xls")
+head(bubble)
+```
+
+## (a, b, & c)
+
+```{r}
+ylm <- lm(Diameter ~ MassFlux + HeatFlux, data = bubble)
+ylm2 <- lm(Density ~ MassFlux + HeatFlux, data = bubble)
+summary(ylm)
+summary(ylm2)
+```
+
+```{r}
+qf(0.95, 2, 15)
+```
+
+
+Just through the comparison of the adjusted R-squared values, the initial model where y1 is equal to Diameter contains an adjusted R-squared of 7.021e-06. Overall, this is a poor fit and indicates that the residuals account for a low portion of the total sum of squares. The second model where y2 is equal to Density contains an adjusted R-squared value of 0.934 indicating that the residuals account for 93.4% of the total sum of squares. Accordingly, MassFlux and HeatFlux are a greater predictor of Density rather than diameter. On the basis of the F-statistic, the first model associated with Diameter contains a value of 1 for 2 and 15 degrees of freedom, this correlates to a value of 1 which is then used to assess the null hypothesis regarding all beta values equaling 0. The calculated F-statistic for alpha equaling 0.05 is 3.68232 so on the first model we accept the null hypothesis indicating we reject the model (the model is not adequate). On the second model regarding Density, the F-statistic is 121.3 indicating we reject the null hypothesis and accept that the model's adequacy. 
+
+# Task 4: 11.15
+
+## (a)
+
+It follows from section 11.4 that, since the least-squares estimators (beta values), are normally distributed indicating that the y hat equation is normally distributed. The difference then between the y hat distribution and the y future observation (which also takes a normal distribution of possible outcomes) would then also take a normal distribution. The mean, variance, and covariance of the beta estimators are given as follows:
+
+$$E(\hat{\beta_i})= \beta_i \\
+V(\hat{\beta_i})=c_{ii} \sigma^2 \\
+Cov(\hat{\beta_i}, \hat{\beta_j})=c_{ij} \sigma^2$$
+
+## (b)
+
+$$E(\hat{y} - y)=E(\hat{y})-E(y)=[\beta_0+x_1\beta_1+...+x_k\beta_k] - [\beta_0+x_1\beta_1+...+x_k\beta_k] = 0$$
+Since y hat is an unbiased estimator. 
+
+## (c)
+
+$$V(\hat{y} - y)=V(\hat{y}) + V(y) - 2 Cov(\hat{y},y)\\
+=V(\hat{y}) + V(\epsilon)\\
+=\sigma^2 + V(a'\hat{\beta}) = \sigma^2 + a'Cov(\hat{\beta})a$$
+
+Where epsilon is normally distributed with a mean of 0 and a variance of sigma squared and "a" is the matrix of x values as follows:
+
+$$a = \begin{bmatrix}
+1\\
+x_1\\
+x_2\\
+\vdots \\
+x_k
+\end{bmatrix}$$
+
+$$V(\hat{y} - y)=\sigma^2 + a'Cov(\hat{\beta})a\\
+=\sigma^2 + a'(X'X)^{-1}X'Cov(Y)[(X'X)^{-1}X']'a\\
+=\sigma^2+\sigma^2a'(X'X)^{-1}a\\
+=\sigma^2[1+a'(X'X)^{-1}a]$$
+
+# Task 5: Question 11.16
+
+The general formula for the student T distribution is:
+
+$$T = \frac{\bar{Y} - \mu}{s/ \sqrt{n}}$$
+
+To calculate the degrees of freedom:
+
+$$df = n - p$$
+
+Where n is the sample size and p is the number of parameters, in the following case:
+
+$$T = \frac{\hat{y} - y}{s \sqrt{1+a'(X'X)^{-1}a}}$$
+
+There are multiple parameters to take into account, this is supported in the adjusted R-squared where:
+
+$$R_a^2=1-\frac{n-1}{n - (k + 1)} \frac{RSS}{SSyy}=1-\frac{n-1}{n - (k + 1)} (1 - R^2)$$
+
+This is a continuation on the logic used for simple linear regression corresponding to a degrees of freedom equation of "n - 2" where simple linear regression contains 2 parameters (intercept and slope). In the case of multiple linear regression there are "k" terms that are each associated with a beta (b1, b2, ..., bk) and then the intercept (b0) for a total of k + 1. 
+
+# Task 6: Question 11.17
+
+$$P(-t_{\alpha/2} \le T \le t_{\alpha/2})=1-\alpha\\
+P(-t_{\alpha/2} \le \frac{\hat{y} - y}{s \sqrt{1+a'(X'X)^{-1}a}} \le t_{\alpha/2})=1-\alpha\\
+P(-t_{\alpha/2} s \sqrt{1+a'(X'X)^{-1}a}\le \hat{y} - y \le t_{\alpha/2}s \sqrt{1+a'(X'X)^{-1}a})=1-\alpha\\
+P(y-t_{\alpha/2} s \sqrt{1+a'(X'X)^{-1}a}\le \hat{y} \le y + t_{\alpha/2}s \sqrt{1+a'(X'X)^{-1}a})=1-\alpha$$
+
+Confidence Interval:
+
+$$\hat{y} \pm t_{\alpha/2}s \sqrt{1+a'(X'X)^{-1}a}$$
+
+
+# Task 7
+
+```{r}
+mytest <- function(obj = double(), alpha = double()){
+  data <- model.frame(obj)
+  X <- model.matrix(obj)
+  Y <- data[,1]
+  ylms <- summary(obj)
+  xx <- t(X) %*% X
+  xy <- t(X) %*% Y
+  beta <- solve(xx) %*% xy
+  p_value <- 2 * pt(ylms$coefficients[6], obj$df.residual)
+  test <- ifelse(p_value < alpha, "The test is likely adequate", "The test is likely not adequate")
+  
+  list(data = data, 
+       X = X,
+       ylms = ylms,
+       estimates = beta,
+       p_value = p_value,
+       test = test)
+}
+
+hash <- myread("HASH.xls")
+ylm <- lm(PERFORM ~ `LN-LENGTH`, hash)
+mytest(obj = ylm, alpha = 0.05)
+```
+

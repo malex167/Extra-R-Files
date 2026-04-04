@@ -1,0 +1,376 @@
+---
+title: "Project"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(MYREAD)
+library(ggplot2)
+library(dplyr)
+library(readxl)
+library(stats)
+library(nortest)
+library(car)
+library(tidyr)
+```
+
+**In task 1 and task 2 Kolmogorov-Smirnov Test was not used since it resulted in a warning associated with ties (which, after some research I found to be repeating values) within the column of interest.**
+
+# Task 1: MS 14.65
+
+```{r}
+gas <- myread("GASTURBINE.xls")
+head(gas)
+gas <- within(gas, {
+  ENGINE <- factor(ENGINE)
+})
+```
+
+## 1. Normality
+
+```{r}
+qqnorm(gas$HEATRATE,
+       main = "HEATRATE for ENGINE Data")
+qqline(gas$HEATRATE)
+
+shapiro.test(gas$HEATRATE)
+ad.test(gas$HEATRATE)
+```
+
+Visually from the qqnorm function, with a line overlayed through the 1st and 3rd quartile relating to a normal distribution, heat rate deviates from normality. This conclusion was also derived through the Shapiro-Wilk normality test where we have between 3 and 5,000 non missing values and the Anderson-Darling normality test where we have over 7 data values. Both of these tests resulted in p-values of 0.0002379 and 0.0004425 respectively which, at an alpha value of 0.05, rejects the null hypothesis concluding that heat rate takes a non normal distribution. 
+
+## Equality of Variances
+
+```{r}
+gas |>
+  ggplot(aes(x = ENGINE, y = HEATRATE, fill = ENGINE)) +
+  geom_boxplot(outlier.colour = 'purple',
+               outlier.size = 3) +
+  ggtitle("BOXPLOT for HEATRATE per ENGINE")
+
+bartlett.test(HEATRATE ~ ENGINE, gas)
+leveneTest(HEATRATE ~ ENGINE, gas)
+```
+
+Visually, the box plots show inconsistencies between variances. This generalization is supported both through the Bartlett test of homogeneity of variances and Levene's Test for Homogeneity of Variance with p-values of 1.13e-05 and 0.001971, respectively, where (at an alpha value of 0.05) reject the null hypothesis concluding unequal variances. From these conclusions, ANOVA would not be an acceptable test where, for a completely randomized design, the Kruskal-Wallis rank sum test would be utilized as follows:
+
+```{r}
+kruskal.test(HEATRATE ~ ENGINE, gas)
+```
+
+The resulting p-value of 4.719e-07 is substantially lower than the alpha value of 0.05 concluding that there is a statistical difference between engines and resulting heat rates. 
+
+# Task 2: MS 14.66
+
+```{r}
+till <- myread("TILLRATIO.xls")
+till <- within(till, {
+  BOREHOLE <- factor(BOREHOLE)
+})
+head(till)
+```
+
+## Normality 
+
+```{r}
+qqnorm(till$RATIO,
+       main = "RATIO for BOREHOLE")
+qqline(till$RATIO)
+
+shapiro.test(till$RATIO)
+ad.test(till$RATIO)
+```
+
+Unlike the prior question, the data appears more in line with normality from the qqnorm function. This is supported in the Shapiro-Wilk and Anderson-Darling normality test with p-values of 0.8764 and 0.7025, respectively, concluding that the data is normally distributed. 
+
+## Equality of Variances
+
+```{r}
+till |>
+  ggplot(aes(x = BOREHOLE, y = RATIO, fill = BOREHOLE)) +
+  geom_boxplot(outlier.colour = 'orange',
+               outlier.size = 3) +
+  ggtitle("RATIO per BOREHOLE for TILL dataset")
+
+bartlett.test(RATIO ~ BOREHOLE, till)
+leveneTest(RATIO ~ BOREHOLE, till)
+```
+
+The Bartlett test and Levene's test for Homogeneity of Variance both conclude that the variances aren't significantly different from one and other. Visually, the boxplots show little variance apart from UMRB-2. Accordingly, ANOVA can be used to analyze the data as follows:
+
+```{r}
+ylm <- lm(RATIO ~ BOREHOLE, till)
+summary(ylm)
+anova(ylm)
+```
+
+The p-value of 0.0007843 for borehole from the ANOVA shown above is less than the alpha value of 0.05 indicating that the mean differences between boreholes are statistically different.
+
+# Task 3: MS 14.68
+
+```{r}
+gene <- myread("GENEDARK.xls")
+gene$`Gene ID` <- as.factor(gene$`Gene ID`)
+head(gene)
+```
+
+## Normality 
+
+```{r}
+qqnorm(gene$`FULL-DARK`,
+       main = "FULL-DARK")
+qqline(gene$`FULL-DARK`)
+
+shapiro.test(gene$`FULL-DARK`)
+ad.test(gene$`FULL-DARK`)
+
+qqnorm(gene$`TR-LIGHT`,
+       main = "TR-LIGHT")
+qqline(gene$`TR-LIGHT`)
+
+shapiro.test(gene$`TR-LIGHT`)
+ad.test(gene$`TR-LIGHT`)
+
+qqnorm(gene$`TR-DARK`,
+       main = "TR-DARK")
+qqline(gene$`TR-DARK`)
+
+shapiro.test(gene$`TR-DARK`)
+ad.test(gene$`TR-DARK`)
+```
+
+As exciting as it is to analyze each individual block's distribution and come to the conclusion that the data is not normally distributed both from a visual inspection of qqnorm and through the 2 tests (Shapiro-Wilk and Anderson-Darling), pivoting all 3 together came to the same conclusion shown below. 
+
+```{r}
+gene <- gene |>
+  pivot_longer(cols = c(`FULL-DARK`, `TR-LIGHT`, `TR-DARK`),
+               names_to = "GENE",
+               values_to = "VALUE")
+gene$GENE <- as.factor(gene$GENE)
+
+qqnorm(gene$VALUE,
+       main = "GENE VALUES")
+qqline(gene$VALUE)
+
+shapiro.test(gene$VALUE)
+ad.test(gene$VALUE)
+```
+
+## Equality of Variances
+
+```{r}
+gene |>
+  ggplot(aes(x = GENE, y = VALUE, fill = GENE)) +
+  geom_boxplot(outlier.colour = 'red',
+               outlier.size = 2) +
+  ggtitle("BOXPLOT per GENE")
+
+bartlett.test(VALUE ~ GENE, gene)
+leveneTest(VALUE ~ GENE, gene)
+```
+
+Both the visual inspection of the boxplots along with the statistical analysis of variances using Bartlett and Levene's test conclude that the genes do not possess equal variances and ANOVA cannot be used. Accordingly, since the experiment is a random block design, the Friedman Fr test is utilized as follows:
+
+```{r}
+friedman.test(VALUE ~ GENE | `Gene ID`, gene)
+```
+
+At an alpha value of 0.05, the Friedman rank sum test concludes that the relative frequency distribution for the genes are identical and that the genes do not differ. It is worth noting that the observed p-value of 0.05929 is considerably close to the alpha value. 
+
+# Task 4: MS 14.70
+
+```{r}
+burn <- myread("BURNIN.xls")
+burn <- within(burn, {
+  INSLEVEL <- factor(INSLEVEL)
+  BURNIN <- factor(BURNIN)
+})
+head(burn)
+```
+
+## Normality 
+
+```{r}
+qqnorm(burn$FAILURES,
+       main = "FAILURES Associated with BURNIN dataset")
+qqline(burn$FAILURES)
+
+shapiro.test(burn$FAILURES)
+ad.test(burn$FAILURES)
+
+failures <- burn$FAILURES
+ks.test(failures, "pnorm")
+ks.test(unique(failures), "pnorm")
+```
+
+From the plot it is difficult to visually determine whether or not the data is truly normal or not. The Shapiro-Wilk normality test correlated to a p-value of 0.01775 indicating the data is not normally distributed while the Anderson-Darling normality test correlated to a p-value of 0.05058 indicating the data is normally distributed. To further assess normality, an Exact one-sample Kolmogorov-Smirnov test was conducted both with the complete data set and with only unique values. In both instances, a p-value of 2.2e-16 was observed indicating that the data is not normally distributed.
+
+## Equality of Variances
+
+```{r}
+burn |>
+  ggplot(aes(x = INSLEVEL, y = FAILURES, fill = INSLEVEL)) +
+  geom_boxplot(outlier.colour = 'yellow',
+               outlier.size = 4) +
+  ggtitle("BOXPLOT per INSLEVELS")
+
+bartlett.test(FAILURES ~ INSLEVEL, burn)
+leveneTest(FAILURES ~ INSLEVEL, burn)
+```
+
+From the boxplots, along with the Bartlett test and Levene's test, the INSLEVEL do possess equal variances which would infer ANOVA could be utilized but the test for normality indicates that ANOVA cannot be used. Since all assumptions are not met from the Shapiro-Wilk and Kolmogorov-Smirnov test, ANOVA would not be an appropriate test. Since the samples are independent for each INSLEVEL, a completely randomized design can be used along with the Kruskal-Wallis rank sum test.
+
+```{r}
+kruskal.test(FAILURES ~ INSLEVEL, burn)
+```
+
+The resulting p-value is substantially less than the alpha value of 0.05 indicating there is a statistical difference between INSLEVEL. 
+
+With respect to the Anderson-Darling normality test alone, along with the Bartlett and Levene's tests, ANOVA would be an appropriate test as follows: 
+
+```{r}
+ylm <- lm(FAILURES ~ INSLEVEL, burn)
+summary(ylm)
+anova(ylm)
+```
+
+The p-value shown is 1.314e-05 indicating a statistical difference in INSLEVELS. 
+
+# Task 5 Pollutants at a Housing Development
+
+```{r}
+pah <- myread("PAH.xls")
+head(pah)
+pah <- within(pah, {
+  SITE <- factor(SITE)
+  INDUSTRY <- factor(INDUSTRY)
+})
+```
+
+## 6 t tests
+
+**There was probably a more simple way of going about filtering and analyzing 2 levels at a time but this ended up working.**
+
+```{r}
+df <- pah |>
+  filter(INDUSTRY == 'Development' | INDUSTRY == 'IndustryA')
+t.test(PAH2 ~ INDUSTRY,
+       df,
+       var.equal = TRUE)
+df <- pah |>
+  filter(INDUSTRY == 'Development' | INDUSTRY == 'IndustryB')
+t.test(PAH2 ~ INDUSTRY,
+       df,
+       var.equal = TRUE)
+df <- pah |>
+  filter(INDUSTRY == 'Development' | INDUSTRY == 'IndustryC')
+t.test(PAH2 ~ INDUSTRY,
+       df,
+       var.equal = TRUE)
+df <- pah |>
+  filter(INDUSTRY == 'IndustryA' | INDUSTRY == 'IndustryB')
+t.test(PAH2 ~ INDUSTRY,
+       df,
+       var.equal = TRUE)
+df <- pah |>
+  filter(INDUSTRY == 'IndustryA' | INDUSTRY == 'IndustryC')
+t.test(PAH2 ~ INDUSTRY,
+       df,
+       var.equal = TRUE)
+df <- pah |>
+  filter(INDUSTRY == 'IndustryB' | INDUSTRY == 'IndustryC')
+t.test(PAH2 ~ INDUSTRY,
+       df,
+       var.equal = TRUE)
+```
+
+
+## ANOVA
+
+```{r}
+ylm1 <- lm(PAH1 ~ SITE, pah)
+ylm2 <- lm(PAH2 ~ SITE, pah)
+
+anova(ylm1)
+anova(ylm2)
+```
+
+With each instance of the t test the chance for error increases rendering it less accurate and can result in false conclusions. As stated in the book, the probability of a Type I error for 6 t tests is 0.265. Anova reduces the probability associated with a Type I error when related to multiple t tests and also takes into account the variances in relation to each location. 
+
+## Plots
+
+The figures shown below are virtually identical to those shown in the examples, the only difference that I couldn't discern was the error bar associated with industry C where the example has a massive error bar and the one I generated isn't that substantial. The other error bars appear to match though. 
+
+```{r}
+means <- c(mean(pah$PAH1[pah$INDUSTRY == 'Development']),
+          mean(pah$PAH1[pah$INDUSTRY == 'IndustryA']),
+          mean(pah$PAH1[pah$INDUSTRY == 'IndustryB']),
+          mean(pah$PAH1[pah$INDUSTRY == 'IndustryC']))
+standard <- c(sd(pah$PAH1[pah$INDUSTRY == 'Development']),
+           sd(pah$PAH1[pah$INDUSTRY == 'IndustryA']),
+           sd(pah$PAH1[pah$INDUSTRY == 'IndustryB']),
+           sd(pah$PAH1[pah$INDUSTRY == 'IndustryC']))
+df <- data.frame(INDUSTRY = c("Development", "IndustryA", "IndustryB", "IndustryC"),
+                 PAH1 = means,
+                 sd = standard)
+df |>
+  ggplot(aes(x = INDUSTRY, y = PAH1)) +
+  ylim(0.5, 0.8) +
+  geom_point(stat = "summary",
+             fun = "mean",
+             shape = 1,
+             size = 3) +
+  geom_line(aes(group = 1)) +
+  geom_errorbar(aes(x = INDUSTRY,
+                    ymin = PAH1-sd,
+                    ymax = PAH1+sd),
+                width = 0.1,
+                col = 'blue') +
+  ggtitle("Mean values of PAH1 by Industry with Error Bars") +
+  annotate("text", x = 'Development', y = 0.5, label = "n = 7") +
+  annotate("text", x = 'IndustryA', y = 0.5, label = "n = 8") +
+  annotate("text", x = 'IndustryB', y = 0.5, label = "n = 5") +
+  annotate("text", x = 'IndustryC', y = 0.5, label = "n = 2")
+
+
+
+means2 <- c(mean(pah$PAH2[pah$INDUSTRY == 'Development']),
+          mean(pah$PAH2[pah$INDUSTRY == 'IndustryA']),
+          mean(pah$PAH2[pah$INDUSTRY == 'IndustryB']),
+          mean(pah$PAH2[pah$INDUSTRY == 'IndustryC']))
+standard2 <- c(sd(pah$PAH2[pah$INDUSTRY == 'Development']),
+           sd(pah$PAH2[pah$INDUSTRY == 'IndustryA']),
+           sd(pah$PAH2[pah$INDUSTRY == 'IndustryB']),
+           sd(pah$PAH2[pah$INDUSTRY == 'IndustryC']))
+df2 <- data.frame(INDUSTRY = c("Development", "IndustryA", "IndustryB", "IndustryC"),
+                 PAH2 = means2,
+                 sd = standard2)
+df2 |>
+  ggplot(aes(x = INDUSTRY, y = PAH2)) +
+    ylim(0.8, 1.4) +
+  geom_point(stat = "summary",
+             fun = "mean",
+             shape = 1,
+             size = 3) +
+  geom_line(aes(group = 1)) +
+  geom_errorbar(aes(x = INDUSTRY,
+                    ymin = PAH2-sd,
+                    ymax = PAH2+sd),
+                width = 0.1,
+                col = 'purple') +
+  ggtitle("Mean values of PAH2 by Industry with Error Bars") +
+  annotate("text", x = 'Development', y = 0.8, label = "n = 7") +
+  annotate("text", x = 'IndustryA', y = 0.8, label = "n = 8") +
+  annotate("text", x = 'IndustryB', y = 0.8, label = "n = 5") +
+  annotate("text", x = 'IndustryC', y = 0.8, label = "n = 2")
+```
+

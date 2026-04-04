@@ -1,0 +1,296 @@
+---
+title: "Lab 5"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(MYREAD)
+library(dplyr)
+library(readxl)
+library(scatterplot3d)
+library(ggplot2)
+```
+
+# Task 1: Question 12.1
+
+## (a)
+
+The nitrate concentration, milligrams per liter, is the dependent variable.
+
+## (b)
+
+Water source is the independent variable and is categorized as qualitative where it can either be groundwater, subsurface flow, or overground flow.
+
+# Task 2: Question 12.2
+
+## (a)
+
+Diesel fuel type (HSD, MO, MB100, SRO, or B20): These are qualitative since they do not contain numerical values but are rather described in levels with various labels.
+
+## (b)
+
+Water content (parts per million): Water content is a quantitative variable since it is a numerical value that can be measured, in this case it is in units of ppm. THe corresponding levels would then take a specific range of values that would fit accordingly to the test. 
+
+## (c)
+
+Flash point temperature (degrees Centigrade): This is also a quantitative variable where flash point temperature (temperature being the key point) is a numerical value, in units of centigrade, with levels corresponding to the range of temperature values you would associate with the flash point. 
+
+## (d)
+
+Fuel density (kilograms per cubic meter): Another instance of a quantitative variable, numerical value corresponding to density using units of kg/m^3 with numerical levels corresponding to the range of values representing fuel density.
+
+## (e)
+
+Location of soot deposits (cylinder head, piston crown, or fuel injector): Location is a qualitative variable since it is non numeric and possesses levels associated with the labels of location (cylinder head, piston crown, or fuel injector).
+
+# Task 3: Question 12.3
+
+## (a)
+
+Type of sheathing (Bare, Gypsum, or OSB): Qualitative, non numeric variable that contains levels in association with the labels Bare, Gypsum, and OSB.
+
+## (b)
+
+Limit state observed at peak strength (local buckling, weak-axis flexural, or flexural-torsional): Also qualitative, non numeric values but rather labels of local buckling, weak-axis flexural, or flexural-torsional. 
+
+## (c)
+
+Peak load of single stud (kilo-Newtons): Quantitative, numerical value with units of kilo-newtons and levels in a range associated with the leak load for a single stud.
+
+## (d)
+
+Linear position transducer displacement (millimeters): Also quantitative where a numerical value, in millimeters, measured while containing levels in a range for linear position transducer displacement. 
+
+# Task 4: Question 12.8
+
+![](C:/Users/tcaal/Desktop/R/MLR/Module 5/Q12.8.png){width=200%}
+
+## (a, b, and c)
+
+Both i and iii are first-order since they are linear except beta1 for i is positive and beta1 for iii is negative, iv is a second-order (with downward curve where Beta2 < 0) and ii is a third-order (beta3 > 0).
+
+$$i: \; E(y)=\beta_0 + \beta_1x\\
+ii: \; E(y) = \beta_0 + \beta_1x + \beta_2x^2 + \beta_3x^3\\
+iii: \; E(y) = \beta_0 - \beta_1x\\
+iv: \; E(y) = \beta_0 + \beta_1x - \beta_2x^2$$
+
+# Task 5: Question 12.13
+
+$$\hat{y} = 0.46 - 0.0000764x + 0.00000000627x^2\\
+R^2 = 0.73$$
+
+## (a)
+
+An R-squared value of 0.73 indicates that the sum of squares for the residuals account for 73% of the total sum of squares or rather, for this regression model, a proportion of 0.73 for the variation in our y variable lane utilization is predicted in this model. 
+
+## (b)
+
+```{r}
+R2 <- 0.73
+qf(0.99, 1, 1999)
+F_stat <- ((R2 / (1 - R2)) *(1997))/2
+F_stat
+```
+
+The F-statistic is larger than the cut off region indicating that the null hypothesis, where beta1=beta2=...=0, is rejected and we accept model adequacy.
+
+## (c)
+
+This model has upward curving, accordingly:
+
+$$E(y) = \beta_0 + \beta_1x + \beta_2x^2$$
+
+# Task 6: Question 12.18
+
+$$E(y)=4 - x_1 + 2x_2$$
+
+## (a)
+
+The first-order model describes 2 independent variables that do not interact, the first of which (x1) possesses a negative slope of 1 while the second possesses a positive slope of 2 along with an overall intercept of 4. The response surface would then have values of y increasing as x1 increases (holding x2 fixed) and have y decreasing when x2 increases (while holding x1 fixed).
+
+## (b & c)
+
+```{r}
+myfun <- function(obj){
+  x1 <- obj[1]
+  x2 <- obj[2]
+  4 - x1 + 2 * x2
+}
+
+grd <- expand.grid(x1 = c(2, 3, 4), 
+                   x2 = seq(0,5, length = 100))
+
+z <- apply(grd, 1, myfun)
+
+plot(grd$x2, 
+     z,
+     xlab = "x2 between 0 and 5",
+     ylab = "E(y)")
+
+grd2 <- expand.grid(x1 = seq(0,5, length = 100), 
+                   x2 = c(2, 3, 4))
+
+z2 <- apply(grd2, 1, myfun)
+
+plot(grd2$x1,
+     z2,
+     xlab = "x1 between 0 and 5",
+     ylab = "E(y)")
+```
+
+## (d)
+
+While testing the values of 2, 3, and 4 for x1 over an x2 range of 0 to 5, the contour lines correlated to an increase of E(y) as x2 increased. When the values of 2, 3, and 4 were tested for x2 over the range of 0 to 5 for x1, the contour lines correlated to a decrease in E(y) as x1 increased. 
+
+## (e)
+
+```{r}
+scatterplot3d(grd$x1,
+              grd$x2,
+              z,
+              xlab = "x_1",
+              ylab = "x_2",
+              zlab = "E(y)",
+              color = 'blue')
+scatterplot3d(grd2$x1,
+              grd2$x2,
+              z2,
+              xlab = "x_1",
+              ylab = "x_2",
+              zlab = "E(y)",
+              color = 'blue')
+initial <- 4 - 4 + 2 * 1
+final <- 4 - 2 + 2 * 2
+final - initial
+```
+
+From the plots previously generated, when x1 is at 4 and x2 is at 1 then y is equal to 2, when x1 goes to 2 and x2 changes simultaneously to 2 as well then y is equal to 6 for a total increase of 4. This is mathematically supported above as well using the same initial and final conditions. 
+
+# Task 7: Question 12.24
+
+```{r}
+wafer <- myread("WAFER2.xls")
+
+head(wafer)
+```
+
+
+## (a)
+
+$$E(y)=\beta_0 + \beta_1x_1 + \beta_2x_2 + \beta_3x_1x_2 + \beta_4x_1^2 + \beta_5x_2^2\\
+POLYSIL = \beta_0 + \beta_1(OXIDE) + \beta_2(TIME) + \beta_3(OXIDE)(TIME) + \beta_4(OXIDE)^2 + \beta_5(TIME)^2$$
+
+## (b)
+
+```{r}
+ylm <- lm(POLYSIL ~ OXIDE + TIME + OXIDE:TIME + I(OXIDE^2) + I(TIME^2), data = wafer)
+summary(ylm)
+```
+
+$$POLYSIL = \beta_0 + \beta_1(OXIDE) + \beta_2(TIME) + \beta_3(OXIDE)(TIME) + \beta_4(OXIDE)^2 + \beta_5(TIME)^2\\
+=210.4 - 0.4634(OXIDE) + 45.21(TIME) + 0.0001824(OXIDE)(TIME) - 0.3019(OXIDE)^2 - 0.007509(TIME)^2$$
+
+## (c)
+
+The p values corresponding to the quadratic terms are as follows: 0.12914 for oxide squared, 0.00698 for time squared, and 0.00654 for the interaction between oxide and time. Both the interaction and the p value for time squared are less than the alpha value of 0.05 indicating that the null hypothesis is rejected and the data is statistically significant as far the p value alone is able to demonstrate. Accordingly, the p value for exclusively the oxide squared value is greater than the alpha value of 0.05 indicating that the null hypothesis is accepted where this particular beta value is not contributing significantly to the model. 
+
+## (d)
+
+At an alpha value of 0.05, the p value for the interaction between oxide and time is 0.00654 indicating the data is significant and should be included. 
+
+## (e)
+
+As stated prior, the tests conducted in the previous parts indicate that the quadratic term associated OXIDE should be removed from the model while the interaction term, along with the other quadratic term for TIME, should remain. This newly fitted model is shown below where an overall F-statistic increase was observed going from 209.2 to 238.9 demonstrating an increase in model adequacy. It is worth noting that this newly developed model possesses a p value for oxide greater than 0.05 and a slight decrease in the R-squared value as well though. It was also found that the correlation coefficient between OXIDE and TIME is not indicative of any true correlation with a value of 0.0020393.
+
+```{r}
+ylm <- lm(POLYSIL ~ OXIDE + TIME + OXIDE:TIME + I(TIME^2), data = wafer)
+summary(ylm)
+cor(wafer$OXIDE, wafer$TIME)
+```
+
+# Task 8: Question 12.28
+
+```{r}
+team <- myread("TEAMPERF.xls")
+head(team)
+```
+
+## (a)
+
+$$E(y)=\beta_0 + \beta_1x_1 + \beta_2x_2 + \beta_3x_3 + \beta_4x_1x_2 + \beta_5x_1x_3 + \beta_6x_2x_3 + \beta_7x_1^2 + \beta_8x_2^2 + \beta_9x_3^2\\
+Project = \beta_0 + \beta_1(IntraPers) + \beta_2(StressMan) + \beta_3(MOOD) + \beta_4(IntraPers)(StressMan) + \beta_5(IntraPers)(MOOD) + \beta_6(StressMan)(MOOD) + \beta_7(IntraPers)^2 + \beta_8(StressMan)^2 + \beta_9(MOOD)^2$$
+
+## (b)
+
+```{r}
+ylm <- lm(Project ~ IntraPers + StressMan + Mood + IntraPers:StressMan + IntraPers:Mood + StressMan:Mood + I(IntraPers^2) + I(StressMan^2) + I(Mood^2), data = team)
+summary(ylm)
+```
+
+## (c)
+
+```{r}
+qf(0.95, 9, 13)
+```
+
+The cut off for the F-statistic is at 2.714356, the model returned a value of 0.6599 indicating the null hypothesis is accepted where the model is not adequate. All of the p values for each of the betas is also greater than the alpha value of 0.05 and the model possesses an R-squared value of 0.3136. Collectively this indicates that the model provided is a poor fit. 
+
+## (d)
+
+```{r}
+ylm <- lm(Project ~ IntraPers + I(IntraPers^2), data = team)
+summary(ylm)
+
+plot(team$IntraPers, 
+     team$Project,
+     xlab = "Interpersonal Scores",
+     ylab = "Average Project Score",
+     main = "Project ~ InterPers",
+     col = 'blue',
+     pch = 19)
+```
+
+The model associated with exclusively interpersonal scores related to average project score, at an alpha level of 0.01, indicates that the data overall is not curvilinear in nature. The model, with an F-statistic of 1.693, is not adequate and the beta 2 value possesses a p value of 0.641 which then indicates the null hypothesis is accepted and the quadratic portion is not contributing to the model (this is also true for the beta 1 value). Visually, the interpersonal scores vs project data appears random and supports the lack of curvilinearity previously mentioned. 
+
+## (e)
+
+```{r}
+ylm <- lm(Project ~ StressMan + I(StressMan^2), data = team)
+summary(ylm)
+
+plot(team$StressMan, 
+     team$Project,
+     xlab = "Stress management",
+     ylab = "Average Project Score",
+     main = "Project ~ StressMan",
+     col = 'green',
+     pch = 19)
+```
+
+The data observed from modeling stress management as an indicator for average project score, along with plotting and visualizing the data, resembles that of the previous part. Here, an F-statistic of 1.21 indicates poor model adequacy along with a low R-squared value of 0.108. The curvilinear p-value related to beta 2 is 0.610 which, when evaluated at an alpha value of 0.01, indicates this section is not contributing to the overall model where the null hypothesis is stating beta2 = 0 (this is also observed in the beta 1 value). 
+
+## (f)
+
+```{r}
+ylm <- lm(Project ~ Mood + I(Mood^2), data = team)
+summary(ylm)
+
+plot(team$Mood, 
+     team$Project,
+     xlab = "Mood Scores",
+     ylab = "Average Project Score",
+     main = "Project ~ Mood",
+     col = 'red',
+     pch = 19)
+```
+
+The same conclusions deducted in the prior 2 parts were concluded where mood score is not related to project score. Overall, poor model adequacy, low R-squared value, and p values in relation to both beta 1 and the curvilinear beta 2 are above the alpha value of 0.01 indicating the null hypothesis is accepted (both are not contributing to the model overall). Modelling each component individually and collectively using the complete second-order model both yielded the same results; the independent variables, regardless of interaction with one and other or influencing project score individually, are poor indicators of project score values. 

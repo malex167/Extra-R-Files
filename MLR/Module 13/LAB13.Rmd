@@ -1,0 +1,384 @@
+---
+title: "Lab 13"
+author: "Alex Force"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+library(MYREAD)
+library(readxl)
+library(dplyr)
+library(qcc)
+library(tidyr)
+```
+
+# Task 1: MS 16.2 CARBON2
+
+```{r}
+carbon <- myread("CARBON2.xls")
+head(carbon)
+```
+
+```{r}
+m <- mean(carbon$CARBPCT)
+sd <- sd(carbon$CARBPCT)
+carbon |>
+  ggplot(aes(x = SAMPLE, y = CARBPCT)) +
+  geom_point() +
+  geom_hline(yintercept = (m - 3 * sd), linetype = "dashed", col = 'red') +
+  geom_hline(yintercept = (m + 3 * sd), linetype = "dashed", col = 'red') +
+  geom_hline(yintercept = m) +
+  annotate("text", x = 40, y = 4, label = "UCL") +
+  annotate("text", x = 40, y = 3.4, label = "Mean") +
+  annotate("text", x = 40, y = 2.8, label = "LCL")
+```
+
+The process appears subject to random variation indicating it is in control and there are no observations that violate the control limits. 
+
+# Task 2: 16.4 URI
+
+```{r}
+uri <- myread("URI.xls")
+head(uri)
+```
+
+## (a)
+
+```{r}
+URI <- uri$DAYS
+qcc(URI, type = "xbar.one")
+```
+
+The process appears subject to random variation although there are violations to the control limits indicating it is not in control.
+
+## (b)
+
+For an exponential distribution:
+
+$$mean = 1/\lambda\\
+Center=\theta ln(2)\\
+LCL = 0.001351(\theta)\\
+UCL = 6.60773(\theta)$$
+
+The probability of being above the UCL for an exponential distribution is equal to 1 - F(UCL) where F is the cumulative distribution. Similarly, the probability of being below the LCL is F(LCL). 
+
+```{r}
+#For an arbitrary mean of 1 the values are approximately 0.001
+1 - pexp(6.60773, 1)
+pexp(0.001351, 1)
+#For a mean of 0.21 as shown in the next question:
+1 - pexp(6.60773 * 0.21, 1/0.21)
+pexp(0.001351 * 0.21, 1/0.21)
+#Since rate is equal to lambda and the mean is 1/lambda
+
+#For the center line:
+pexp(log(2), 1)
+pexp(log(2) * 0.21, 1/0.21)
+```
+
+## (c)
+
+```{r}
+uri |>
+  ggplot(aes(x = ORDER, y = DAYS)) +
+  geom_point() +
+  geom_hline(yintercept = (0.001351 * 0.21), linetype = "dashed", col = 'red') +
+  geom_hline(yintercept = (6.60773 * 0.21), linetype = "dashed", col = 'red') +
+  geom_hline(yintercept = 0.21 * log(2)) +
+  annotate("text", x = 60, y = (6.60773 * 0.21), label = "UCL") +
+  annotate("text", x = 60, y = 0.21 * log(2), label = "Mean") +
+  annotate("text", x = 60, y = (0.001351 * 0.21), label = "LCL")
+```
+
+Yes, now the process appears to be in control. 
+
+# Task 3: 16.6 RUBBERJNT
+
+```{r}
+rubber <- myread("RUBBERJNT.xls")
+head(rubber)
+```
+
+## (a, b, & c)
+
+```{r}
+diameter <- rubber$Diameter
+
+qcc(diameter, type = "xbar.one")
+```
+
+The center line is at 4.971667 while the LCL and UCL are 4.647682 & 5.295651, respectively. The data appears to have random variation and is within the control limits indicating it is within control.
+
+# Task 4: 16.9 ICUPAIN
+
+```{r}
+icu <- myread("ICUPAIN.xls")
+head(icu)
+```
+
+## (a)
+
+```{r}
+center <- mean(icu$XBAR)
+center
+```
+
+## (b)
+
+```{r}
+RBAR <- mean(icu$RANGE)
+RBAR
+```
+
+## (c)
+
+Since the problem specifies that there were 10 patients being examined, each xbar value correlates to n = 10 and a control limit factor A2 of 0.308:
+
+```{r}
+A2 <- 0.308
+LCL <- center - A2 * RBAR
+UCL <- center + A2 * RBAR
+LCL
+UCL
+```
+
+## (d)
+
+```{r}
+icu |>
+  ggplot(aes(x = WEEK, y = XBAR)) +
+  geom_point() +
+  geom_hline(yintercept = center) +
+  geom_hline(yintercept = LCL, linetype = "dashed", col = 'red') +
+  geom_hline(yintercept = UCL, linetype = "dashed", col = 'red')
+
+```
+
+The variation appears random and the values are within the control limits indicating that the process overall, is in control. 
+
+## (e)
+
+```{r}
+new <- c(71,72, 69, 67, 66, 65, 64, 62)
+df <- data.frame(XBAR = new,
+                 WEEK = c(21:28))
+icu |>
+  ggplot(aes(x = WEEK, y = XBAR)) +
+  geom_point() +
+  geom_hline(yintercept = center) +
+  geom_hline(yintercept = LCL, linetype = "dashed", col = 'red') +
+  geom_hline(yintercept = UCL, linetype = "dashed", col = 'red') +
+  geom_point(data = df,
+             col = 'blue')
+```
+
+The mean pain levels after the intervention, shown in blue above, show a decreasing trend compared to the prior 20 weeks. 
+
+# Task 5: 16.14 CO2
+
+```{r}
+co2 <- myread("CO2.xls")
+head(co2)
+```
+
+## (a)
+
+```{r}
+center <- mean(co2$CO2)
+LCL <- 12.26
+UCL <- 13.76
+
+co2 |>
+  ggplot(aes(x = DAY, y = CO2)) +
+  geom_point() +
+  geom_hline(yintercept = center) +
+  geom_hline(yintercept = LCL, linetype = "dashed", col = 'red') +
+  geom_hline(yintercept = UCL, linetype = "dashed", col = 'red')
+```
+
+The data appears relatively random although there is a point below the LCL.
+
+## (c)
+
+```{r}
+df <- data.frame(CO2 = c(12.7, 12.1, 12.0, 12.0, 11.8, 11.7, 11.6, 11.7, 11.8, 11.7),
+                 DAY = c(31:40))
+
+co2 |>
+  ggplot(aes(x = DAY, y = CO2)) +
+  geom_point() +
+  geom_hline(yintercept = center) +
+  geom_hline(yintercept = LCL, linetype = "dashed", col = 'red') +
+  geom_hline(yintercept = UCL, linetype = "dashed", col = 'red') +
+  geom_point(data = df,
+             col = 'blue')
+```
+
+Apart from a single value, the rest of the points for this 10 day period are under the LCL indicating that the RATA testing could actually have issues under reporting at least for the data provided in this 10 day period.
+
+# Task 6: MS 16.16 CHUNKY
+
+```{r}
+chunky <- myread("CHUNKY.xls")
+head(chunky)
+```
+
+## (a)
+
+```{r}
+df <- chunky |>
+  pivot_longer(cols = c("X1", "X2", "X3"),
+               names_to = "Quality",
+               values_to = "Values")
+chunk <- with(df, qcc.groups(Values, Sample))
+qcc(chunk, type = "xbar")
+```
+
+## (b)
+
+```{r}
+df <- chunky |>
+  mutate(X1 = round(X1, digits = 0),
+         X2 = round(X2, digits = 0),
+         X3 = round(X3, digits = 0)) |>
+  pivot_longer(cols = c("X1", "X2", "X3"),
+               names_to = "Quality",
+               values_to = "Values")
+
+chunk <- with(df, qcc.groups(Values, Sample))
+qcc(chunk, type = "xbar")
+```
+
+When the values are rounded to whole integers, violations occur as shown above. Multiple data points are outside the LCL and the UCL. 
+
+# Task 7: MS 16.18 ICUPAIN
+
+```{r}
+icu <- myread("ICUPAIN.xls")
+head(icu)
+```
+
+```{r}
+icuRANGE <- with(icu, qcc.groups(RANGE, WEEK))
+qcc(icuRANGE, type = "xbar.one")
+```
+
+Since R bar was provided, the qcc figure shown above was conducted using xbar.one except it is with respect to the R bar values provided (since X bar and R bar were already calculated for us). Accordingly, the center is at 32.5 while the LCL is 18.64222 and UCL is 46.35778 with no violations or values out of bounds. 
+
+# Task 8: MS 16.27
+
+## (a)
+
+Sequence length is 11 but it does have 5 consecutive negatives which correlates to a probability of:
+
+```{r}
+0.5^5
+```
+
+Although this was not listed in book as a discernible cause of trending.  
+
+## (b)
+
+7/12 positive values, but 4 consecutive positive which has a probability of 0.0625. This is higher than the previous question's probability and also not listed in the book as potentially being associated with trending. 
+
+## (c)
+
+5 consecutive negatives and then 5 consecutive positive each with a probability of 0.03125, not an indicator of trending.
+
+## (d)
+
+15 points in total with 13 out of 14 consecutive being positive indicating trending is occurring.
+
+## (e)
+
+No trends
+
+## (f)
+
+9 consecutive postives indicating a trend. 
+
+# Task 9: MS 16.33
+
+```{r}
+chunky <- myread("CHUNKY.xls")
+head(chunky)
+chunky <- chunky[,1:4]
+head(chunky)
+```
+
+```{r}
+df <- chunky |>
+  pivot_longer(cols = c("X1", "X2", "X3"),
+               names_to = "Quality",
+               values_to = "Values")
+chunk <- with(df, qcc.groups(Values, Sample))
+qcc(chunk, type = "xbar")
+qcc(chunk, type = "R")
+
+df <- chunky |>
+  mutate(X1 = round(X1, digits = 0),
+         X2 = round(X2, digits = 0),
+         X3 = round(X3, digits = 0)) |>
+  pivot_longer(cols = c("X1", "X2", "X3"),
+               names_to = "Quality",
+               values_to = "Values")
+
+chunk <- with(df, qcc.groups(Values, Sample))
+qcc(chunk, type = "xbar")
+qcc(chunk, type = "R")
+
+```
+
+When the data is analyzed without rounding, the variable run chart appears random in variation and in control for both the xbar and R charts. When the data points are rounded to the nearest integer then there are various points outside the LCL and UCL for the xbar chart and R chart. There is also a trend violation on the R chart when rounded due to 7 consecutive points that are above the center line (group 11-17). 
+
+# Task 10: MS 16.38
+
+```{r}
+tires <- myread("DEFTIRES.xls")
+head(tires)
+```
+
+## (a)
+
+```{r}
+tires <- tires |>
+  mutate(Size = 120)
+head(tires)
+with(tires, qcc(Defects, sizes = Size, type = "p"))
+```
+
+## (b)
+
+All values fall within the control limits indicating the process is in control overall.
+
+## (c)
+
+Yes, the control limits shown are between 0 (since it can't be less than 0) and 0.1416986 and since there weren't any values outside of the control limits (which would require adjusting the control limits with these values removed), the limits shown can be used to monitor future processes. 
+
+## (d)
+
+No, the chart was used by sampling 120 tires for a given day, it is not representative of an hour-to-hour defect. 
+
+# Task 11: MS 16.44 AIRALIGN
+
+```{r}
+air <- myread("AIRALIGN.xls")
+head(air)
+```
+
+## (a, b, & c)
+
+```{r}
+with(air, qcc(AlignErrors, type = "c"))
+```
+
+The center is at 8 while the LCL is 0 and the UCL is 16.48528. The process appears in control where the variation is random with no trends or violations/beyond limit values indicating the the LCL and UCL can be used for future data. 
